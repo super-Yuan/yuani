@@ -65,7 +65,7 @@ async function select(framework) {
   $('#usage').textContent = vue
     ? '在 Vue 3.5 的 <script setup> 中引入开关组件'
     : '在 React 19 的 JSX 或 TSX 文件中引入开关组件'
-  $('#install span').textContent = file
+  $('#install span').textContent = pkg
   $('#snippet span').textContent = "'" + pkg + "/ui/Switch'"
   if (state.motion && !motionPreference.matches) {
     for (const el of document.querySelectorAll('.steps code, #controls')) {

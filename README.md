@@ -1,6 +1,6 @@
 <div align="center">
 
-<img src="./public/yuani.svg" width="68" height="68" alt="yuani" />
+<img src="https://raw.githubusercontent.com/super-Yuan/yuani/main/public/yuani.svg" width="68" height="68" alt="yuani" />
 
 # yuani
 
@@ -22,7 +22,14 @@
 
 yuani 提供 **197 个主组件**。React 和 Vue 两套 SDK 共享组件名、设计变量和布局约定。Vue 包使用 Vue 3 运行时，应用端无需安装 React。
 
-从 [GitHub Releases](https://github.com/super-Yuan/yuani/releases) 下载已构建的 [React 安装包](https://github.com/super-Yuan/yuani/releases/latest/download/yuani.tgz)、[Vue 安装包](https://github.com/super-Yuan/yuani/releases/latest/download/yuani-vue.tgz) 或 [独立 CSS](https://github.com/super-Yuan/yuani/releases/latest/download/yuani-base.css)，可直接跳到[安装](#安装)。
+在已有应用的根目录中，按框架选择一个包安装。
+
+| 框架 | npm 包 | 安装命令 |
+| --- | --- | --- |
+| React 19 | [yuani](https://www.npmjs.com/package/yuani) | `npm install yuani` |
+| Vue 3.5 | [yuani-vue](https://www.npmjs.com/package/yuani-vue) | `npm install yuani-vue` |
+
+也可以从 [GitHub Releases](https://github.com/super-Yuan/yuani/releases) 下载 [React 安装包](https://github.com/super-Yuan/yuani/releases/latest/download/yuani.tgz)、[Vue 安装包](https://github.com/super-Yuan/yuani/releases/latest/download/yuani-vue.tgz) 或 [独立 CSS](https://github.com/super-Yuan/yuani/releases/latest/download/yuani-base.css)。
 
 | 分类 | 主组件 | 可以用来做什么 |
 | --- | ---: | --- |
@@ -58,9 +65,9 @@ npm run build
 
 ## 安装
 
-欢迎页的「下载组件包」和上方的下载链接指向 GitHub 最新发布版。要使用 `main` 里尚未发布的改动，请先[构建组件库](#构建组件库)，使用 `dist/downloads/` 下的文件。
+通过 npm 安装后，可直接查看 [React](#react) 或 [Vue](#vue) 的按需引入方式。React 项目需要支持 JSX 或 TSX，Vue 项目需要支持 `.vue` 单文件组件。以下示例可直接替换对应 Vite 项目的 `App.tsx` 或 `App.vue`。
 
-将安装包放到**接入组件的应用**中，与该应用的 `package.json` 同级。在应用目录执行下表中对应的命令。React 项目需要支持 JSX 或 TSX，Vue 项目需要支持 `.vue` 单文件组件。以下示例可直接替换对应 Vite 项目的 `App.tsx` 或 `App.vue`。
+如果选择本地安装，将欢迎页下载的压缩包放到应用的 `package.json` 同级目录，执行下表中对应的命令。欢迎页下载的是 GitHub 最新发布版。要使用 `main` 里尚未发布的改动，请先[构建组件库](#构建组件库)，使用 `dist/downloads/` 下的文件。
 
 | 使用场景 | 文件 | 在应用目录中执行 |
 | --- | --- | --- |
