@@ -4,7 +4,7 @@ export function vueContext(context: ReturnType<typeof getUiContext>) {
   return {
     ...context,
     package: 'yuani-vue',
-    imports: context.imports.map((name) => name.replace(/^yuani\//, 'yuani-vue/')),
+    imports: context.imports.map((name) => name.replace(/^yuani-react\//, 'yuani-vue/')),
   }
 }
 

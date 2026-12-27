@@ -9,8 +9,8 @@ React 和 Vue 3 使用同一套键盘约定。示例使用单组件入口，自�
 ### React
 
 ```tsx
-import { Radio } from 'yuani/ui/Radio'
-import { ConfigProvider } from 'yuani/ui/ConfigProvider'
+import { Radio } from 'yuani-react/ui/Radio'
+import { ConfigProvider } from 'yuani-react/ui/ConfigProvider'
 
 export function TeamField() {
   return (

@@ -8536,7 +8536,7 @@ const records: Record<string, Documentation> = {
       [
         "data",
         "Dataset",
-        "用 yuani/tabular 的 parseDataset 解析表头、行和数值列。切换数据源时请同步更换 key。"
+        "用 tabular 子路径 的 parseDataset 解析表头、行和数值列。切换数据源时请同步更换 key。"
       ],
       [
         "view",

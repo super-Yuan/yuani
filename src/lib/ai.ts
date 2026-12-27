@@ -24,12 +24,12 @@ export function getUiContext(value: UiPlan) {
       modes: c.modes?.filter((m) => c.cases.some((item) => selected.has(item.path) && item.mode === m.value)),
     }))
   return {
-    package: 'yuani',
+    package: 'yuani-react',
     imports: [
-      'yuani/ui',
-      'yuani/ui.css',
-      ...(components.some((c) => isAssemblyControl(c.id)) ? ['yuani/page'] : []),
-      ...(components.some((c) => c.id === 'DataExplorer') ? ['yuani/tabular'] : []),
+      'yuani-react/ui',
+      'yuani-react/ui.css',
+      ...(components.some((c) => isAssemblyControl(c.id)) ? ['yuani-react/page'] : []),
+      ...(components.some((c) => c.id === 'DataExplorer') ? ['yuani-react/tabular'] : []),
     ],
     plan,
     responsive: responsiveLayout,

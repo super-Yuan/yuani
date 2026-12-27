@@ -6,12 +6,12 @@
 
 ## 直接接入
 
-React 从 `yuani/ui/ConfigProvider` 引入组件。从 `yuani/config` 引入预设和计算函数。
+React 从 `yuani-react/ui/ConfigProvider` 引入组件。从 `yuani-react/config` 引入预设和计算函数。
 
 ```tsx
-import { ConfigProvider } from 'yuani/ui/ConfigProvider'
-import { Button } from 'yuani/ui/Button'
-import { themePresets, type YuaniConfig } from 'yuani/config'
+import { ConfigProvider } from 'yuani-react/ui/ConfigProvider'
+import { Button } from 'yuani-react/ui/Button'
+import { themePresets, type YuaniConfig } from 'yuani-react/config'
 
 const settings: YuaniConfig = {
   ...themePresets.forest,

@@ -26,10 +26,10 @@ export function vueModule(source, file) {
   let js = ts
     .transpileModule(source, { compilerOptions: options, fileName: file })
     .outputText.replace(/from (['"])lucide-react\1/g, "from 'lucide-vue-next'")
-    .replace(/(['"])yuani\//g, '$1yuani-vue/')
+    .replace(/(['"])yuani-react\//g, '$1yuani-vue/')
     .replace(/(['"])(\.\.?\/[^'"\n]+)\.tsx?\1/g, '$1$2.js$1')
     .replace(/\.nativeEvent\b/g, '')
-  if (file.endsWith('/lib/ai.ts')) js = js.replace("package: 'yuani'", "package: 'yuani-vue'")
+  if (file.endsWith('/lib/ai.ts')) js = js.replace("package: 'yuani-react'", "package: 'yuani-vue'")
   if (file.endsWith('controlDocs.ts') || /Docs\.ts$/.test(file)) {
     js = vueDoc(js)
   }

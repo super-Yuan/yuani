@@ -4,10 +4,12 @@ import { existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, 
 import { join } from 'node:path'
 import { execFileSync } from 'node:child_process'
 import { build } from 'vite'
-import { getUiContext, parseUiPlan, applyUiChange } from 'yuani/ai'
+import { getUiContext, parseUiPlan, applyUiChange } from 'yuani-react/ai'
+import { getUiContext as getVueContext } from '../dist/vue-sdk/lib/ai.js'
 import { siteUrl } from './site-url.mjs'
 
 const read = path => readFileSync(path, 'utf8')
+const archives = { 'yuani-react': 'yuani.tgz', 'yuani-vue': 'yuani-vue.tgz' }
 const react = JSON.parse(read('dist/sdk/yuani.catalog.json'))
 const vue = JSON.parse(read('dist/vue-sdk/yuani.catalog.json'))
 const paths = docs => docs.flatMap(c => c.cases.map(d => d.path))
@@ -22,8 +24,8 @@ test('both distributions and the standalone stylesheet carry the UI license', ()
   assert.ok(read('README.md').includes('blob/main/LICENSE'))
   const css = read('dist/downloads/yuani-base.css')
   assert.ok(css.includes('/*!\n' + license + '\n*/'))
-  for (const pkg of ['yuani', 'yuani-vue']) {
-    const file = 'dist/downloads/' + pkg + '.tgz'
+  for (const [pkg, archive] of Object.entries(archives)) {
+    const file = 'dist/downloads/' + archive
     const extract = path => execFileSync('tar', ['-xOf',file,'package/' + path], {encoding:'utf8'})
     const manifest = JSON.parse(extract('package.json'))
     assert.equal(manifest.name, pkg)
@@ -88,16 +90,16 @@ test('source tree and installable packages exclude gallery code and demo assets'
   }
 })
 test('on-demand imports from both packed SDKs include control styles without the primitive bundle', async t => {
-  // Give the consumer its own package scope, so "yuani" cannot resolve back
+  // Give the consumer its own package scope, so "yuani-react" cannot resolve back
   // to the source repository. Only the framework runtimes come from npm ci.
   const dir = mkdtempSync(join(process.cwd(), 'output', 'consumer-'))
   t.after(() => rmSync(dir, { recursive: true, force: true }))
   writeFileSync(join(dir, 'package.json'), '{"name":"ui-consumer","private":true,"type":"module"}')
   const entry = join(dir, 'entry.js')
-  for (const pkg of ['yuani', 'yuani-vue']) {
+  for (const [pkg, archive] of Object.entries(archives)) {
     const dest = join(dir, 'node_modules', pkg)
     mkdirSync(dest, { recursive: true })
-    execFileSync('tar', ['-xf', 'dist/downloads/' + pkg + '.tgz', '-C', dest, '--strip-components=1'])
+    execFileSync('tar', ['-xf', 'dist/downloads/' + archive, '-C', dest, '--strip-components=1'])
     writeFileSync(entry, ['Switch', 'Segmented'].map(name =>
       "export { " + name + " } from '" + pkg + "/ui/" + name + "'"
     ).join('\n'))
@@ -142,7 +144,12 @@ test('UI plans accept registered paths and reject unknown or repeated keys', () 
   const plan = parseUiPlan({version:1,layout:'auto',items})
   const changed = applyUiChange(plan,{type:'move',path:items[1],to:0})
   assert.equal(changed.items[0],items[1])
-  assert.equal(getUiContext(changed).components.length,2)
+  for (const [pkg, context] of [['yuani-react', getUiContext(changed)], ['yuani-vue', getVueContext(changed)]]) {
+    assert.equal(context.components.length, 2)
+    assert.equal(context.package, pkg)
+    assert.ok(context.imports.includes(pkg + '/ui'))
+    assert.ok(context.imports.every(path => path.startsWith(pkg + '/')))
+  }
   assert.throws(() => parseUiPlan({...plan,items:['Unknown/Example']}))
   assert.throws(() => parseUiPlan({...plan,items:[plan.items[0],plan.items[0]]}))
 })

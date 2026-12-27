@@ -53,8 +53,8 @@ async function select(framework) {
   }
   active = framework
   const vue = active === 'vue'
-  const pkg = vue ? 'yuani-vue' : 'yuani'
-  const file = pkg + '.tgz'
+  const pkg = vue ? 'yuani-vue' : 'yuani-react'
+  const file = vue ? 'yuani-vue.tgz' : 'yuani.tgz'
   choices.forEach(button => button.setAttribute('aria-pressed', button.dataset.framework === active))
   $('.framework').dataset.selected = active
   $('#filename').textContent = file

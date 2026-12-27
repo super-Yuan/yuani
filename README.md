@@ -26,7 +26,7 @@ yuani 提供 **197 个主组件**。React 和 Vue 两套 SDK 共享组件名、�
 
 | 框架 | npm 包 | 安装命令 |
 | --- | --- | --- |
-| React 19 | [yuani](https://www.npmjs.com/package/yuani) | `npm install yuani` |
+| React 19 | [yuani-react](https://www.npmjs.com/package/yuani-react) | `npm install yuani-react` |
 | Vue 3.5 | [yuani-vue](https://www.npmjs.com/package/yuani-vue) | `npm install yuani-vue` |
 
 也可以从 [GitHub Releases](https://github.com/super-Yuan/yuani/releases) 下载 [React 安装包](https://github.com/super-Yuan/yuani/releases/latest/download/yuani.tgz)、[Vue 安装包](https://github.com/super-Yuan/yuani/releases/latest/download/yuani-vue.tgz) 或 [独立 CSS](https://github.com/super-Yuan/yuani/releases/latest/download/yuani-base.css)。
@@ -67,6 +67,8 @@ npm run build
 
 通过 npm 安装后，可直接查看 [React](#react) 或 [Vue](#vue) 的按需引入方式。React 项目需要支持 JSX 或 TSX，Vue 项目需要支持 `.vue` 单文件组件。以下示例可直接替换对应 Vite 项目的 `App.tsx` 或 `App.vue`。
 
+React 安装包沿用文件名 `yuani.tgz`，从 1.11.1 起导入路径使用 `yuani-react`。从 1.11.0 升级时，请把代码中的 `yuani/*` 导入改为 `yuani-react/*`。Vue 导入路径保持不变。
+
 如果选择本地安装，将欢迎页下载的压缩包放到应用的 `package.json` 同级目录，执行下表中对应的命令。欢迎页下载的是 GitHub 最新发布版。要使用 `main` 里尚未发布的改动，请先[构建组件库](#构建组件库)，使用 `dist/downloads/` 下的文件。
 
 | 使用场景 | 文件 | 在应用目录中执行 |
@@ -75,7 +77,7 @@ npm run build
 | Vue 3.5 | `yuani-vue.tgz` | `npm install ./yuani-vue.tgz` |
 | 纯 HTML 和 CSS | `yuani-base.css` | 用 `<link>` 引入 |
 
-单组件入口会引入所需样式，适合 Vite 等支持 CSS 导入的打包器。如果从 `yuani/ui` 或 `yuani-vue/ui` 集中导入，请同时导入 `yuani/ui.css` 或 `yuani-vue/ui.css`。
+单组件入口会引入所需样式，适合 Vite 等支持 CSS 导入的打包器。如果从 `yuani-react/ui` 或 `yuani-vue/ui` 集中导入，请同时导入 `yuani-react/ui.css` 或 `yuani-vue/ui.css`。
 
 ### React
 
@@ -83,7 +85,7 @@ npm run build
 
 ```tsx
 import { useState } from 'react'
-import { Segmented } from 'yuani/ui/Segmented'
+import { Segmented } from 'yuani-react/ui/Segmented'
 
 export default function App() {
   const [status, setStatus] = useState('全部')
@@ -130,7 +132,7 @@ const status = ref('全部')
 
 | 框架 | 导入路径 | 发送 | 停止 |
 | --- | --- | --- | --- |
-| React | `yuani/ui/Sender` | `onSend={handleSend}` | `onStop={handleStop}` |
+| React | `yuani-react/ui/Sender` | `onSend={handleSend}` | `onStop={handleStop}` |
 | Vue | `yuani-vue/ui/Sender` | `@send="handleSend"` | `@stop="handleStop"` |
 
 应用负责发送、重试和模型调用。浏览器仅请求业务 API，模型密钥保存在服务端。工具授权、文件上传和数据写入需要服务端再次校验。
@@ -145,11 +147,11 @@ const status = ref('全部')
 
 ### 用结构化方案组合已注册的界面
 
-`yuani/ai` 与 `yuani-vue/ai` 提供组件检索和方案校验。为兼容已有方案，`uiCatalog` 保留轻量路径索引。路径只用于标识方案中的组件配置，具体渲染器、数据和事件处理函数由宿主应用提供。
+`yuani-react/ai` 与 `yuani-vue/ai` 提供组件检索和方案校验。为兼容已有方案，`uiCatalog` 保留轻量路径索引。路径只用于标识方案中的组件配置，具体渲染器、数据和事件处理函数由宿主应用提供。
 
 1. 从 `uiCatalog` 选择允许使用的路径，在应用的 `registry` 中为每条路径注册 `{ title, component }`。只向模型提供已注册的选项。构建后可在 `dist/downloads/` 获取 `yuani.catalog.json` 和 `yuani.plan.schema.json`。
 2. 用 `parseUiPlan` 校验返回的 JSON 对象。`version` 为 `1`，`layout` 支持 `auto` 自适应分栏和 `stack` 纵向排列，`items` 按显示顺序列出 1 到 6 条不重复的路径。可用 `applyUiChange` 修改方案，用 `getUiContext` 获取选中组件的上下文。
-3. 确认所有路径都已在应用中注册。将 `plan` 和 `registry` 传给 `UiComposition`。React 从 `yuani/compose` 导入组件并引入 `yuani/compose.css`，Vue 使用 `yuani-vue/compose` 和 `yuani-vue/compose.css`。
+3. 确认所有路径都已在应用中注册。将 `plan` 和 `registry` 传给 `UiComposition`。React 从 `yuani-react/compose` 导入组件并引入 `yuani-react/compose.css`，Vue 使用 `yuani-vue/compose` 和 `yuani-vue/compose.css`。
 
 请处理校验异常，不要执行模型生成的脚本，也不要按模型返回的路径动态导入模块。
 
@@ -164,7 +166,7 @@ const status = ref('全部')
 | `density` | `compact`、`standard`、`relaxed` | 控件密度 |
 | `contrast` | `normal`、`high` | 提升文字和边框对比度 |
 | `motion` | `normal`、`reduced` | 减少非必要动效 |
-| `locale` | 从 `yuani/locale` 或 `yuani-vue/locale` 导入的 `zhCN`、`enUS` | 内置界面语言，保留用户原始数据 |
+| `locale` | 从 `yuani-react/locale` 或 `yuani-vue/locale` 导入的 `zhCN`、`enUS` | 内置界面语言，保留用户原始数据 |
 
 进一步阅读 [主题与对比度](docs/themes.md)、[键盘与读屏支持](docs/accessibility.md)、[组件异常隔离](docs/isolation.md)。
 

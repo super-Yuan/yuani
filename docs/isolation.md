@@ -6,7 +6,7 @@
 
 ```tsx
 import { useState } from 'react'
-import { ComponentBoundary } from 'yuani/ui/ComponentBoundary'
+import { ComponentBoundary } from 'yuani-react/ui/ComponentBoundary'
 
 function WeeklyReport({ failed }: { failed: boolean }) {
   if (failed) throw new Error('Report unavailable')
