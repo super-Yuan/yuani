@@ -1,0 +1,155 @@
+.yuani-time [data-empty] {
+  color: var(--yuani-muted);
+}
+.yuani-time .yuani-select-value,
+.yuani-time-panel {
+  font-variant-numeric: tabular-nums;
+}
+.yuani-time-panel[data-open] {
+  display: grid;
+}
+.yuani-time-panel {
+  height: 286px;
+  grid-template-rows: auto minmax(44px, 1fr) auto;
+  padding: 0;
+}
+.yuani-time-panel::before {
+  content: none;
+}
+.yuani-time-caption {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  text-align: center;
+  padding: 10px 12px;
+  border-bottom: 1px solid var(--yuani-border);
+  font-size: var(--yuani-text-xs);
+  color: var(--yuani-muted);
+}
+.yuani-time-caption strong {
+  font-size: var(--yuani-text-lg);
+  font-weight: 600;
+  color: var(--yuani-text);
+}
+.yuani-time-columns {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  min-height: 0;
+}
+.yuani-time-column {
+  position: relative;
+  overflow: auto;
+  min-height: 0;
+  scrollbar-width: thin;
+  overscroll-behavior: contain;
+  scrollbar-color: var(--yuani-border) transparent;
+  padding: var(--yuani-space-2);
+}
+.yuani-time-column + .yuani-time-column {
+  border-inline-start: 1px solid var(--yuani-border);
+}
+.yuani-time-column::before {
+  content: '';
+  position: absolute;
+  inset: 0 var(--yuani-space-2) auto;
+  pointer-events: none;
+  height: var(--yuani-option-height);
+  transform: translateY(var(--yuani-option-y));
+  border-radius: var(--yuani-radius-md);
+  background: var(--yuani-primary-soft);
+}
+.yuani-time-panel button {
+  box-sizing: border-box;
+  display: grid;
+  place-items: center;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: var(--yuani-radius-md);
+  background: transparent;
+  color: var(--yuani-text);
+  font: inherit;
+  font-variant-numeric: tabular-nums;
+  height: 34px;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+.yuani-time-column button {
+  position: relative;
+  width: 100%;
+}
+.yuani-time-column button + button {
+  margin-top: 2px;
+}
+.yuani-time-panel button:enabled:hover {
+  background: var(--yuani-canvas);
+  color: var(--yuani-primary);
+}
+.yuani-time-panel button:disabled {
+  color: var(--yuani-muted);
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+.yuani-time-column button[aria-selected='true']:enabled {
+  background: transparent;
+  color: var(--yuani-primary);
+  font-weight: 600;
+}
+.yuani-time-panel button:focus-visible {
+  outline: 2px solid var(--yuani-primary);
+  outline-offset: -2px;
+}
+.yuani-time-actions {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: var(--yuani-space-1);
+  padding: var(--yuani-space-2);
+  border-top: 1px solid var(--yuani-border);
+}
+.yuani-time-actions button {
+  font-size: var(--yuani-text-sm);
+  height: 32px;
+  padding-inline: var(--yuani-space-3);
+  color: var(--yuani-muted);
+  font-weight: 500;
+}
+.yuani-time-actions button:first-child:nth-last-child(3) {
+  margin-inline-end: auto;
+}
+.yuani-time-actions button:last-child {
+  background: var(--yuani-primary);
+  color: var(--yuani-on-primary);
+}
+.yuani-time-actions button:last-child:hover {
+  background: var(--yuani-primary-hover);
+  color: var(--yuani-on-primary);
+}
+.yuani-time-actions button:last-child:focus-visible {
+  outline-offset: 1px;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .yuani-time-column[data-tracking]::before {
+    transition: transform var(--yuani-duration-base) var(--yuani-ease-out);
+  }
+  .yuani-time-panel button {
+    transition: var(--yuani-duration-base) var(--yuani-ease-out);
+    transition-property: color, background-color, opacity, scale;
+  }
+  .yuani-time-panel button:enabled:active {
+    scale: 0.94;
+    transition-duration: var(--yuani-duration-fast);
+  }
+  .yuani-time-panel[data-open] strong {
+    animation: yuani-value-in var(--yuani-duration-base) var(--yuani-ease-out);
+  }
+}
+@media (forced-colors: active) {
+  .yuani-time-panel button[aria-selected='true'] {
+    border: 2px solid Highlight;
+  }
+  .yuani-time-panel button:disabled {
+    opacity: 1;
+    color: GrayText;
+  }
+}

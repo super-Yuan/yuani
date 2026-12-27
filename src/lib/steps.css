@@ -1,0 +1,198 @@
+.yuani-steps {
+  display: flex;
+  align-items: stretch;
+  list-style: none;
+  box-sizing: border-box;
+  min-width: 0;
+  width: 100%;
+  margin: 0;
+  padding: 2px;
+  overflow-x: auto;
+  scrollbar-width: thin;
+  scrollbar-color: var(--yuani-border) transparent;
+  font: 500 var(--yuani-text-sm) / 1.5 var(--yuani-font);
+  color: var(--yuani-text);
+}
+.yuani-steps > li {
+  position: relative;
+  flex: 1 0 54px;
+}
+.yuani-step {
+  display: flex;
+  flex-direction: column;
+  gap: var(--yuani-space-2);
+  align-items: center;
+  border: none;
+  background: transparent;
+  margin: 0;
+  width: 100%;
+  padding: var(--yuani-space-1);
+  font: inherit;
+  color: var(--yuani-muted);
+  text-align: center;
+  box-sizing: border-box;
+  border-radius: var(--yuani-radius-md);
+}
+button.yuani-step {
+  cursor: pointer;
+  touch-action: manipulation;
+}
+button.yuani-step:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+button.yuani-step:focus-visible {
+  outline: 2px solid var(--yuani-primary);
+  outline-offset: -2px;
+}
+.yuani-step-label {
+  overflow-wrap: anywhere;
+  min-width: 0;
+  text-wrap: balance;
+}
+.yuani-step-state {
+  position: absolute;
+  height: 1px;
+  width: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+.yuani-step-hint {
+  display: block;
+  margin-top: 2px;
+  color: var(--yuani-muted);
+  font-size: var(--yuani-text-xs);
+  font-weight: 400;
+}
+.yuani-step-dot {
+  flex: none;
+  box-sizing: border-box;
+  width: 28px;
+  height: 28px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  color: var(--yuani-muted);
+  background-color: var(--yuani-canvas);
+  border: 1px solid var(--yuani-border);
+  font-variant-numeric: tabular-nums;
+  font-weight: 600;
+}
+.yuani-step-dot > span {
+  display: grid;
+  place-items: center;
+}
+.yuani-steps > [data-status='finish'] > .yuani-step {
+  color: var(--yuani-text);
+}
+.yuani-steps > [data-status='finish'] .yuani-step-dot {
+  color: var(--yuani-primary);
+  background-color: var(--yuani-primary-soft);
+  border-color: transparent;
+}
+.yuani-steps > [data-status='process'] > .yuani-step,
+button.yuani-step:enabled:hover {
+  color: var(--yuani-primary);
+}
+.yuani-steps > [data-status='process'] .yuani-step-dot {
+  color: var(--yuani-on-primary);
+  background-color: var(--yuani-primary);
+  border-color: transparent;
+  box-shadow: 0 0 0 4px var(--yuani-primary-soft);
+}
+.yuani-steps > [data-status='error'] > .yuani-step {
+  color: var(--yuani-danger-text);
+}
+.yuani-steps > [data-status='error'] .yuani-step-dot {
+  color: var(--yuani-danger-text);
+  background-color: var(--yuani-danger-soft);
+  border-color: transparent;
+}
+.yuani-steps > li:not(:last-child)::before,
+.yuani-steps > li:not(:last-child)::after {
+  content: '';
+  position: absolute;
+  pointer-events: none;
+  background-color: var(--yuani-border);
+  border-radius: 2px;
+  inset-inline-start: calc(50% + 22px);
+  top: 17px;
+  height: 2px;
+  width: calc(100% - 44px);
+}
+.yuani-steps > li:not(:last-child)::after {
+  background-color: var(--yuani-primary);
+  transform-origin: left;
+  scale: 0 1;
+}
+.yuani-steps:dir(rtl) > li:not(:last-child)::after {
+  transform-origin: right;
+}
+.yuani-steps[data-direction='vertical'] {
+  flex-direction: column;
+}
+.yuani-steps[data-direction='vertical'] > li {
+  flex: 0 0 auto;
+}
+.yuani-steps[data-direction='vertical'] > li:not(:last-child) {
+  padding-bottom: var(--yuani-space-5);
+}
+.yuani-steps[data-direction='vertical'] .yuani-step {
+  flex-direction: row;
+  text-align: start;
+  gap: var(--yuani-space-3);
+}
+.yuani-steps[data-direction='vertical'] .yuani-step-dot {
+  align-self: flex-start;
+}
+.yuani-steps[data-direction='vertical'] > li:not(:last-child)::before,
+.yuani-steps[data-direction='vertical'] > li:not(:last-child)::after {
+  top: 39px;
+  inset-inline-start: 17px;
+  height: calc(100% - 42px);
+  width: 2px;
+}
+.yuani-steps[data-direction='vertical'] > li:not(:last-child)::after {
+  transform-origin: top;
+  scale: 1 0;
+}
+.yuani-steps[data-direction] > li[data-status='finish']:not(:last-child)::after {
+  scale: 1;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .yuani-steps > li:not(:last-child)::after {
+    transition: scale var(--yuani-duration-slow) var(--yuani-ease-out);
+  }
+  .yuani-step,
+  .yuani-step-dot {
+    transition: var(--yuani-duration-base) var(--yuani-ease-out);
+    transition-property: background-color, color, box-shadow, border-color, scale;
+  }
+  .yuani-step-dot > span {
+    animation: yuani-step-mark var(--yuani-duration-slow) cubic-bezier(0.2, 0.9, 0.28, 1.25);
+  }
+  @media (hover: hover) {
+    button.yuani-step:enabled:hover .yuani-step-dot {
+      scale: 1.06;
+    }
+  }
+  button.yuani-step:enabled:active .yuani-step-dot {
+    scale: 0.92;
+  }
+  @keyframes yuani-step-mark {
+    from {
+      opacity: 0;
+      scale: 0.6;
+      translate: 0 2px;
+    }
+  }
+}
+@media (forced-colors: active) {
+  .yuani-steps > li[aria-current] .yuani-step-dot,
+  button.yuani-step[aria-current] .yuani-step-dot {
+    outline: 2px solid Highlight;
+  }
+  .yuani-step-dot {
+    border: 1px solid ButtonText;
+  }
+}

@@ -1,0 +1,437 @@
+.yuani-think,
+.yuani-stream-text {
+  width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
+  color: var(--yuani-text);
+  text-align: start;
+  overflow-wrap: anywhere;
+  font: var(--yuani-text-md) / 1.75 var(--yuani-font);
+}
+.yuani-think {
+  --yast-ink: var(--yuani-muted);
+  --yast-tint: var(--yuani-canvas);
+  border: 1px solid var(--yuani-border);
+  border-radius: var(--yuani-radius-lg);
+  background: var(--yuani-surface);
+  font-size: var(--yuani-text-sm);
+  container-type: inline-size;
+}
+.yuani-think[data-status='running'] {
+  --yast-ink: var(--yuani-primary);
+  --yast-tint: var(--yuani-primary-soft);
+}
+.yuani-think[data-status='done'] {
+  --yast-ink: var(--yuani-success-text);
+  --yast-tint: var(--yuani-success-soft);
+}
+.yuani-think[data-status='error'] {
+  --yast-ink: var(--yuani-danger-text);
+  --yast-tint: var(--yuani-danger-soft);
+}
+.yast-head,
+.yast-title,
+.yast-meta,
+.yast-controls {
+  display: flex;
+  align-items: center;
+  gap: var(--yuani-space-2);
+  flex-wrap: wrap;
+  min-width: 0;
+}
+.yast-head {
+  gap: var(--yuani-space-1);
+  padding: var(--yuani-space-2);
+}
+.yast-fold,
+.yast-action {
+  border: 0;
+  border-radius: var(--yuani-radius-md);
+  font: inherit;
+  text-align: start;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  color: inherit;
+  background: transparent;
+}
+.yast-fold {
+  gap: var(--yuani-space-3);
+  flex: 1 1 155px;
+  min-width: 0;
+  padding: 6px var(--yuani-space-2);
+}
+.yast-orb {
+  flex: none;
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  color: var(--yast-ink);
+  background: var(--yast-tint);
+}
+.yast-title {
+  row-gap: 0;
+}
+.yast-title strong {
+  font-weight: 600;
+}
+.yast-meta {
+  gap: var(--yuani-space-1);
+  font-variant-numeric: tabular-nums;
+  font-size: var(--yuani-text-xs);
+  color: var(--yuani-muted);
+}
+.yast-meta [role='status'] {
+  color: var(--yast-ink);
+}
+.yast-chevron {
+  margin-inline-start: auto;
+  color: var(--yuani-muted);
+  flex: none;
+}
+.yast-fold[aria-expanded='true'] .yast-chevron {
+  transform: rotate(180deg);
+}
+.yast-body {
+  display: grid;
+  grid-template-rows: 1fr;
+}
+.yast-body[aria-hidden='true'] {
+  grid-template-rows: 0fr;
+  opacity: 0;
+}
+.yast-body > div {
+  min-height: 0;
+  min-width: 0;
+  overflow: hidden;
+}
+.yast-summary {
+  white-space: pre-wrap;
+  color: var(--yuani-muted);
+  margin: 0 var(--yuani-space-4) var(--yuani-space-4) 28px;
+  padding-inline-start: var(--yuani-space-6);
+  border-inline-start: 2px solid var(--yuani-border);
+}
+.yast-extra {
+  display: flex;
+  align-items: center;
+  gap: var(--yuani-space-2);
+  flex-wrap: wrap;
+  padding: 0 var(--yuani-space-4) var(--yuani-space-4);
+}
+.yast-output {
+  min-height: 1.75em;
+}
+.yast-output .ym-reader {
+  padding: 0;
+  height: auto;
+  color: inherit;
+}
+.yast-plain {
+  white-space: pre-wrap;
+}
+.yuani-stream-text[data-status='streaming'] :is(.yast-plain, .yuani-prose > p:last-child)::after {
+  content: '';
+  display: inline-block;
+  background: var(--yuani-primary);
+  border-radius: 2px;
+  width: 3px;
+  height: 1em;
+  margin-inline-start: 3px;
+  vertical-align: -0.12em;
+}
+.yast-wait {
+  display: inline-flex;
+  gap: 4px;
+  vertical-align: middle;
+}
+.yast-wait i {
+  width: 5px;
+  height: 5px;
+  background: var(--yuani-primary);
+  border-radius: 50%;
+}
+.yast-controls {
+  margin-block-start: var(--yuani-space-2);
+  font-size: var(--yuani-text-xs);
+  color: var(--yuani-muted);
+  min-height: 32px;
+  gap: var(--yuani-space-1);
+}
+.yast-controls [role='status'] {
+  margin-inline-end: auto;
+}
+.yast-action {
+  gap: var(--yuani-space-1);
+  padding: var(--yuani-space-1) var(--yuani-space-2);
+  justify-content: center;
+  min-height: 32px;
+  color: var(--yuani-primary);
+  background: var(--yuani-primary-soft);
+}
+:is(.yast-action, .yast-fold):focus-visible {
+  outline: 2px solid var(--yuani-primary);
+  outline-offset: 2px;
+}
+:is(.yast-action, .yast-fold):disabled {
+  cursor: not-allowed;
+  opacity: 0.58;
+}
+@container (max-width: 280px) {
+  .yast-summary {
+    padding-inline-start: var(--yuani-space-3);
+    margin-inline-start: var(--yuani-space-4);
+  }
+  .yast-head .yast-action {
+    flex: 1 1 auto;
+  }
+  .yast-fold {
+    gap: var(--yuani-space-2);
+  }
+}
+@media (hover: hover) {
+  .yast-fold:enabled:hover {
+    background: var(--yuani-canvas);
+  }
+  .yast-action:enabled:hover {
+    color: var(--yuani-primary-hover);
+    background: color-mix(in srgb, var(--yuani-primary) 13%, var(--yuani-surface));
+  }
+}
+@media (pointer: coarse) {
+  .yast-fold,
+  .yast-action,
+  .yast-controls {
+    min-height: 44px;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .yast-body {
+    transition:
+      grid-template-rows var(--yuani-ai-suggest-duration) var(--yuani-ai-ease),
+      opacity var(--yuani-duration-base) var(--yuani-ease-out);
+  }
+  .yast-fold,
+  .yast-action,
+  .yast-chevron {
+    transition: var(--yuani-duration-base) var(--yuani-ease-out);
+    transition-property: color, background-color, transform;
+  }
+  .yast-action:enabled:active {
+    transform: scale(0.96);
+  }
+  .yast-orb {
+    animation: yast-arrive var(--yuani-duration-slow) var(--yuani-ease-out);
+  }
+  .yuani-stream-text[data-status='streaming'] .yast-wait i {
+    animation: yast-dot var(--yuani-ai-scan-duration) ease-in-out 2;
+  }
+  .yuani-stream-text[data-status='streaming'] .yast-wait i:nth-child(2) {
+    animation-delay: calc(var(--yuani-ai-scan-duration) / 8);
+  }
+  .yuani-stream-text[data-status='streaming'] .yast-wait i:nth-child(3) {
+    animation-delay: calc(var(--yuani-ai-scan-duration) / 4);
+  }
+  .yuani-stream-text[data-status='streaming'] :is(.yast-plain, .yuani-prose > p:last-child)::after {
+    animation: yast-blink var(--yuani-ai-scan-duration) ease-in-out 4 alternate;
+  }
+  @keyframes yast-arrive {
+    from {
+      opacity: 0.35;
+      transform: scale(0.8);
+    }
+    60% {
+      transform: scale(1.08);
+    }
+  }
+  @keyframes yast-blink {
+    to {
+      opacity: 0.3;
+    }
+  }
+  @keyframes yast-dot {
+    0%,
+    66%,
+    100% {
+      opacity: 0.55;
+      transform: translateY(0);
+    }
+    33% {
+      opacity: 1;
+      transform: translateY(-3px);
+    }
+  }
+}
+@media (forced-colors: active) {
+  .yast-action {
+    outline: 1px solid ButtonText;
+  }
+  .yast-wait i {
+    background: Highlight;
+  }
+}
+
+.yast-milestones {
+  margin: 0 var(--yuani-space-4) var(--yuani-space-4);
+  background: var(--yuani-canvas);
+  padding: var(--yuani-space-3);
+  border-radius: var(--yuani-radius-md);
+}
+.yast-progress {
+  height: 5px;
+  background: var(--yuani-border);
+  border-radius: 8px;
+  overflow: hidden;
+}
+.yast-progress i {
+  display: block;
+  height: 100%;
+  transform-origin: left;
+  background: linear-gradient(to right, var(--yuani-primary), var(--yuani-success));
+}
+.yast-milestones ol {
+  margin: 12px 0 0;
+  padding: 0;
+  list-style: none;
+}
+.yast-milestones li {
+  display: grid;
+  grid-template-columns: 24px minmax(0, 1fr) auto;
+  gap: 8px;
+  color: var(--yuani-muted);
+  padding: 8px 0;
+  align-items: start;
+  font-variant-numeric: tabular-nums;
+}
+.yast-milestones li strong {
+  color: var(--yuani-text);
+}
+.yast-milestones li > span:last-child {
+  font-size: var(--yuani-text-xs);
+}
+.yast-milestones li + li {
+  border-top: 1px solid var(--yuani-border);
+}
+.yast-counter {
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  background: var(--yuani-surface);
+  font-size: 12px;
+}
+.yast-milestones [data-phase='running'] .yast-counter {
+  background: var(--yuani-primary);
+  color: var(--yuani-on-primary);
+}
+.yast-milestones [data-phase='done'] .yast-counter {
+  background: var(--yuani-success-soft);
+  color: var(--yuani-success-text);
+}
+.yast-milestones [data-phase='error'] .yast-counter {
+  background: var(--yuani-danger-soft);
+  color: var(--yuani-danger-text);
+}
+.yast-code,
+.yast-edit,
+.yast-preview {
+  min-width: 0;
+  max-width: 100%;
+  box-sizing: border-box;
+}
+.yast-language {
+  display: block;
+  width: fit-content;
+  color: var(--yuani-muted);
+  padding-bottom: 6px;
+  font-size: var(--yuani-text-xs);
+}
+.yast-code [data-token='number'] {
+  color: var(--yuani-warning-text);
+}
+.yast-code [data-token='field'],
+.yast-code [data-token='keyword'] {
+  color: var(--yuani-primary);
+  font-weight: 600;
+}
+.yast-code [data-token='string'] {
+  color: var(--yuani-success-text);
+}
+.yast-code [data-token='comment'] {
+  color: var(--yuani-muted);
+  font-style: italic;
+}
+.yast-output math {
+  font-size: 1.15em;
+  max-width: 100%;
+  overflow: auto;
+}
+.yast-output math[display='block'] {
+  display: block math;
+  margin-block: 8px;
+  padding: 12px;
+  background: var(--yuani-canvas);
+  border-radius: var(--yuani-radius-md);
+}
+.yast-output .ym-table {
+  max-width: 100%;
+  border-radius: var(--yuani-radius-md);
+}
+.yast-output .ym-table th {
+  background: var(--yuani-primary-soft);
+}
+.yast-edit {
+  padding-top: 10px;
+  margin-top: 12px;
+  border-top: 1px solid var(--yuani-border);
+  font-size: var(--yuani-text-sm);
+}
+.yast-preview {
+  white-space: pre-wrap;
+  max-height: 12em;
+  overflow: auto;
+  padding: 12px;
+  background: var(--yuani-primary-soft);
+  border-left: 2px solid var(--yuani-primary);
+  border-radius: var(--yuani-radius-md);
+  font: inherit;
+  margin-block: 8px;
+}
+@container (max-width:350px) {
+  .yast-milestones li {
+    grid-template-columns: 24px minmax(0, 1fr);
+    row-gap: 3px;
+  }
+  .yast-milestones li > span:last-child {
+    grid-column: 2;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .yast-progress i {
+    transition: transform var(--yuani-ai-accept-duration) var(--yuani-ai-ease);
+  }
+  .yast-counter {
+    transition:
+      background-color var(--yuani-duration-base),
+      color var(--yuani-duration-base);
+  }
+  .yast-preview,
+  .yast-edit,
+  .yast-output .ym-table tbody tr,
+  .yast-output math {
+    animation: yast-extend var(--yuani-ai-suggest-duration) var(--yuani-ai-ease) backwards;
+  }
+  @keyframes yast-extend {
+    from {
+      opacity: 0;
+      transform: translateY(4px);
+    }
+    to {
+      opacity: 1;
+      transform: none;
+    }
+  }
+}

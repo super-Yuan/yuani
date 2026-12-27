@@ -1,0 +1,252 @@
+.yuani-drag {
+  display: grid;
+  gap: var(--yuani-space-3);
+  grid-template-columns: minmax(0, 1fr);
+  min-width: 0;
+  color: var(--yuani-text);
+  font: var(--yuani-text-md) / 1.5 var(--yuani-font);
+}
+.yuani-drag-announcement {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  clip-path: inset(50%);
+  overflow: hidden;
+  white-space: nowrap;
+}
+.yuani-drag-stage,
+.yuani-drag-track {
+  position: relative;
+  min-width: 0;
+}
+.yuani-drag-track {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--yuani-space-2);
+}
+.yuani-drag-row {
+  display: flex;
+  align-items: center;
+  position: relative;
+  gap: var(--yuani-space-2);
+  padding: var(--yuani-space-2) var(--yuani-space-2) var(--yuani-space-2) var(--yuani-space-3);
+  border: 1px solid var(--yuani-border);
+  border-radius: var(--yuani-radius-md);
+  background: var(--yuani-surface);
+  box-sizing: border-box;
+}
+.yuani-draggable-tree .yuani-drag-row {
+  gap: var(--yuani-space-1);
+  padding: var(--yuani-space-1) var(--yuani-space-2) var(--yuani-space-1) var(--yuani-space-1);
+}
+.yuani-drag-row:has(.yuani-drag-grip:enabled:hover),
+.yuani-drag-row[data-dragging] {
+  border-color: color-mix(in srgb, var(--yuani-primary) 47%, var(--yuani-border));
+  background: color-mix(in srgb, var(--yuani-primary-soft) 46%, var(--yuani-surface));
+}
+.yuani-drag-row[data-dragging] {
+  box-shadow: 0 3px 12px color-mix(in srgb, var(--yuani-primary) 11%, transparent);
+}
+.yuani-drag-row[data-landing='inside'] {
+  background: var(--yuani-primary-soft);
+  border-color: var(--yuani-primary);
+  color: var(--yuani-primary-hover);
+}
+.yuani-drag-row:is([data-landing='before'], [data-landing='after'])::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: 2px;
+  border-radius: 3px;
+  background: var(--yuani-primary);
+  pointer-events: none;
+}
+.yuani-drag-row[data-landing='before']::after {
+  top: -6px;
+}
+.yuani-drag-row[data-landing='after']::after {
+  bottom: -6px;
+}
+.yuani-drag-body {
+  min-width: 0;
+  flex: 1;
+  overflow-wrap: anywhere;
+}
+.yuani-drag-name {
+  display: flex;
+  align-items: center;
+  gap: var(--yuani-space-2);
+}
+.yuani-drag-name > span:first-child {
+  display: grid;
+  place-items: center;
+  flex: none;
+  color: var(--yuani-muted);
+}
+.yuani-drag-name[data-folder] {
+  font-weight: 600;
+}
+.yuani-drag-name[data-folder] > span:first-child {
+  color: var(--yuani-primary);
+}
+.yuani-drag-name small {
+  margin-inline-start: auto;
+  font-size: var(--yuani-text-xs);
+  font-variant-numeric: tabular-nums;
+  color: var(--yuani-muted);
+  font-weight: 400;
+}
+.yuani-drag-toggle,
+.yuani-drag-grip,
+.yuani-drag-branch {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 26px;
+  height: 32px;
+  font: inherit;
+  padding: 0;
+  color: var(--yuani-muted);
+  background: transparent;
+  border: none;
+  border-radius: var(--yuani-radius-sm);
+  box-sizing: border-box;
+}
+.yuani-drag-branch::after {
+  content: '';
+  width: 5px;
+  height: 6px;
+  border-inline-start: 1px solid var(--yuani-control-border);
+  border-block-end: 1px solid var(--yuani-control-border);
+  border-end-start-radius: 3px;
+}
+.yuani-drag-toggle {
+  cursor: pointer;
+  touch-action: manipulation;
+}
+.yuani-drag-toggle[aria-expanded='true'] svg {
+  transform: rotate(90deg);
+}
+.yuani-drag-grip {
+  width: 32px;
+  cursor: grab;
+  user-select: none;
+  touch-action: none;
+  -webkit-touch-callout: none;
+}
+.yuani-drag-grip:active {
+  cursor: grabbing;
+}
+.yuani-drag-row[aria-disabled='true'] {
+  color: var(--yuani-muted);
+  background-color: var(--yuani-canvas);
+}
+.yuani-drag-grip:disabled,
+.yuani-drag-toggle:disabled {
+  opacity: 0.46;
+  cursor: default;
+  touch-action: auto;
+}
+:is(.yuani-drag-grip, .yuani-drag-toggle):enabled:is(:hover, :focus-visible, [aria-pressed='true']) {
+  background: var(--yuani-primary-soft);
+  color: var(--yuani-primary);
+}
+:is(.yuani-drag-grip, .yuani-drag-toggle):enabled:focus-visible {
+  outline: 2px solid var(--yuani-primary);
+  outline-offset: 1px;
+}
+.yuani-drag-chip {
+  display: flex;
+  gap: var(--yuani-space-1);
+  align-items: center;
+  justify-content: center;
+  position: absolute;
+  top: 0;
+  inset-inline-end: var(--yuani-space-2);
+  max-width: 70%;
+  padding: 0 var(--yuani-space-3) 0 var(--yuani-space-2);
+  box-sizing: border-box;
+  height: 30px;
+  z-index: 2;
+  font-weight: 500;
+  color: var(--yuani-on-primary);
+  background: var(--yuani-primary);
+  border-radius: var(--yuani-radius-md);
+  pointer-events: none;
+  font-size: var(--yuani-text-sm);
+  box-shadow: 0 5px 16px color-mix(in srgb, var(--yuani-primary) 26%, transparent);
+}
+.yuani-drag-chip[data-reject] {
+  background: var(--yuani-muted);
+}
+.yuani-drag-chip span {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.yuani-drag-chip svg {
+  flex: none;
+}
+.yuani-drag-controls {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--yuani-space-2);
+}
+.yuani-drag-controls small {
+  color: var(--yuani-primary-hover);
+  font-size: var(--yuani-text-sm);
+  overflow-wrap: anywhere;
+}
+.yuani-drag-controls > div {
+  display: flex;
+  margin-inline-start: auto;
+  gap: var(--yuani-space-1);
+  flex-wrap: wrap;
+}
+.yuani-drag-controls .yuani-button {
+  padding: 0;
+  width: 32px;
+  min-height: 32px;
+}
+.yuani-drag-empty {
+  text-align: center;
+  padding: var(--yuani-space-3);
+  color: var(--yuani-muted);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .yuani-drag[data-animated]
+    :is(.yuani-drag-row, .yuani-drag-toggle, .yuani-drag-grip, .yuani-drag-toggle svg) {
+    transition:
+      background-color var(--yuani-duration-fast),
+      color var(--yuani-duration-fast),
+      box-shadow var(--yuani-duration-base),
+      border-color var(--yuani-duration-base),
+      transform var(--yuani-duration-base) var(--yuani-ease-out);
+  }
+  .yuani-drag[data-animated] .yuani-drag-grip:enabled:hover svg {
+    scale: 1.09;
+  }
+  .yuani-drag[data-animated] .yuani-drag-grip svg {
+    transition: scale var(--yuani-duration-fast) var(--yuani-ease-out);
+  }
+  .yuani-drag[data-animated] .yuani-drag-row[data-landing]::after {
+    animation: yuani-drag-mark var(--yuani-duration-base) var(--yuani-ease-out);
+  }
+  .yuani-drag[data-animated] :is(.yuani-drag-chip, .yuani-drag-row, .yuani-drag-controls) {
+    animation: yuani-drag-appear var(--yuani-duration-base) var(--yuani-ease-out);
+  }
+  @keyframes yuani-drag-mark {
+    from {
+      opacity: 0;
+      scale: 0.88 1;
+    }
+  }
+  @keyframes yuani-drag-appear {
+    from {
+      opacity: 0;
+      translate: 0 3px;
+    }
+  }
+}

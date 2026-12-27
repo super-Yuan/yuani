@@ -1,0 +1,132 @@
+.yuani-period-grid [role='rowgroup'] {
+  display: grid;
+  grid-auto-rows: 1fr;
+  height: 192px;
+  margin-top: var(--yuani-space-2);
+}
+.yuani-period-grid [role='row'] {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  margin: 0;
+}
+.yuani-period-grid [role='gridcell'] {
+  width: 100%;
+  height: calc(100% - 4px);
+  align-content: center;
+  gap: 2px;
+}
+.yuani-period-grid [role='gridcell'] small {
+  font-size: var(--yuani-text-xs);
+  font-weight: 450;
+}
+.yuani-range-calendar .yuani-period-grid button[data-band]:first-child {
+  border-start-start-radius: var(--yuani-radius-md);
+  border-end-start-radius: var(--yuani-radius-md);
+}
+.yuani-range-calendar .yuani-period-grid button[data-band]:last-child {
+  border-start-end-radius: var(--yuani-radius-md);
+  border-end-end-radius: var(--yuani-radius-md);
+}
+.yuani-period-grid[data-period='quarter'] [role='row'] {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.yuani-period-grid[data-period='quarter'] [role='rowgroup'] {
+  height: 164px;
+}
+.yuani-period-grid[data-period='week'] [role='rowgroup'] {
+  height: 214px;
+}
+.yuani-period-grid[data-period='week'] [role='row'] {
+  grid-template-columns: minmax(0, 1fr);
+}
+.yuani-period-grid[data-period='week'] button {
+  display: flex;
+  justify-content: space-between;
+  padding-inline: var(--yuani-space-4);
+}
+.yuani-period-grid[data-period='week'] [aria-current='date']::after {
+  left: 50%;
+  top: calc(50% - 2px);
+}
+.yuani-date-shortcuts {
+  display: flex;
+  align-items: center;
+  gap: var(--yuani-space-1);
+  padding: 5px 3px 3px;
+  overflow: auto;
+  scrollbar-width: thin;
+}
+.yuani-date-shortcuts button {
+  flex: none;
+  width: auto;
+  padding-inline: var(--yuani-space-2);
+  height: 28px;
+  white-space: nowrap;
+  background-color: var(--yuani-canvas);
+  font-size: var(--yuani-text-xs);
+  color: var(--yuani-muted);
+}
+.yuani-date-count {
+  padding: 2px 6px;
+  border-radius: var(--yuani-radius-sm);
+  background: var(--yuani-primary-soft);
+  color: var(--yuani-primary);
+  font-size: var(--yuani-text-xs);
+  white-space: nowrap;
+}
+.yuani-dates-actions {
+  margin-top: var(--yuani-space-2);
+  padding: var(--yuani-space-2) 0 0;
+}
+.yuani-dates-actions button {
+  width: auto;
+  padding-inline: var(--yuani-space-2);
+}
+.yuani-dates-actions button:last-child:enabled:hover {
+  color: var(--yuani-on-primary);
+  background: var(--yuani-primary-hover);
+}
+.yuani-datetime.yuani-date-range .yuani-select-value span {
+  white-space: nowrap;
+}
+.yuani-datetime-panel[data-range] {
+  grid-template-rows: auto auto minmax(80px, 1fr) auto;
+}
+.yuani-datetime-panel[data-shortcuts] {
+  grid-template-rows: auto minmax(80px, 1fr) auto auto;
+}
+.yuani-datetime-panel[data-range][data-shortcuts] {
+  grid-template-rows: auto auto minmax(80px, 1fr) auto auto;
+}
+.yuani-datetime-endpoints {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--yuani-space-2);
+}
+.yuani-datetime-endpoints button {
+  height: 48px;
+  align-content: center;
+  justify-items: start;
+  padding-inline: var(--yuani-space-2);
+  border: 1px solid var(--yuani-border);
+  font-size: var(--yuani-text-xs);
+  color: var(--yuani-muted);
+}
+.yuani-datetime-endpoints small {
+  font: inherit;
+}
+.yuani-datetime-endpoints button[aria-pressed='true'] {
+  border-color: var(--yuani-primary);
+  color: var(--yuani-primary);
+  background-color: var(--yuani-primary-soft);
+  font-weight: 600;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .yuani-datetime-endpoints button {
+    transition-property: color, border-color, background-color, scale;
+  }
+}
+@media (forced-colors: active) {
+  .yuani-datetime-endpoints button[aria-pressed='true'] {
+    border: 2px solid Highlight;
+  }
+}

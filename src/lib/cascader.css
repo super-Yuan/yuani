@@ -1,0 +1,143 @@
+.yuani-cascader .yuani-select-value[data-empty] {
+  color: var(--yuani-muted);
+}
+.yuani-cascade-panel {
+  padding: 0;
+  outline: none;
+  container-type: inline-size;
+}
+.yuani-cascade-panel::before {
+  display: none;
+}
+.yuani-cascade-panel button {
+  appearance: none;
+  display: flex;
+  align-items: center;
+  flex: none;
+  gap: 6px;
+  border: none;
+  border-radius: var(--yuani-radius-md);
+  box-sizing: border-box;
+  min-height: var(--yuani-control-height);
+  padding: 6px var(--yuani-space-2);
+  margin: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  text-align: start;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+.yuani-cascade-panel button svg {
+  flex: none;
+}
+.yuani-cascade-heading {
+  display: flex;
+  align-items: center;
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  padding: var(--yuani-space-1) var(--yuani-space-2);
+  gap: var(--yuani-space-1);
+  min-height: var(--yuani-control-height);
+  border-bottom: 1px solid var(--yuani-border);
+  background-color: var(--yuani-surface);
+  color: var(--yuani-muted);
+  font-size: var(--yuani-text-sm);
+}
+.yuani-cascade-heading span {
+  flex: 1;
+  min-width: 0;
+  padding-inline: var(--yuani-space-2);
+  overflow-wrap: anywhere;
+}
+.yuani-cascade-heading button:last-child {
+  color: var(--yuani-primary);
+}
+.yuani-cascade-columns {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(max(120px, 33.333%), 1fr);
+  overflow: auto;
+  overscroll-behavior: contain;
+}
+@container (max-width: 363px) {
+  .yuani-cascade-columns {
+    grid-auto-columns: minmax(50%, 1fr);
+  }
+}
+.yuani-cascade-list {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 6px;
+  overflow: auto;
+  overscroll-behavior: contain;
+  max-height: 226px;
+  box-sizing: border-box;
+}
+.yuani-cascade-list + .yuani-cascade-list {
+  border-inline-start: 1px solid var(--yuani-border);
+}
+.yuani-cascade-list,
+.yuani-cascade-columns {
+  scrollbar-width: thin;
+  scrollbar-color: var(--yuani-border) transparent;
+}
+.yuani-cascade-list button > span {
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.yuani-cascade-list [aria-selected='true'] {
+  color: var(--yuani-primary);
+  font-weight: 550;
+}
+.yuani-cascade-panel button:focus-visible {
+  outline: 2px solid var(--yuani-primary);
+  outline-offset: -2px;
+}
+.yuani-cascade-panel button:disabled {
+  cursor: not-allowed;
+  opacity: 0.5;
+}
+@media (hover: hover) {
+  .yuani-cascade-panel button:enabled:hover {
+    background: var(--yuani-canvas);
+  }
+}
+.yuani-cascade-panel button[aria-selected='true']:enabled {
+  background-color: var(--yuani-primary-soft);
+  color: var(--yuani-primary);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .yuani-cascade-panel[data-open] .yuani-cascade-list {
+    animation: yuani-cascade-reveal var(--yuani-duration-base) var(--yuani-ease-out);
+  }
+  @keyframes yuani-cascade-reveal {
+    from {
+      opacity: 0.45;
+      translate: 7px 0;
+    }
+  }
+  .yuani-cascade-panel button,
+  .yuani-cascade-panel svg {
+    transition:
+      color var(--yuani-duration-fast),
+      background-color var(--yuani-duration-fast),
+      scale var(--yuani-duration-base) var(--yuani-ease-out),
+      translate var(--yuani-duration-base) var(--yuani-ease-out);
+  }
+  .yuani-cascade-list button:enabled:hover .lucide-chevron-right {
+    translate: 2px 0;
+  }
+  .yuani-cascade-panel button:enabled:active {
+    scale: 0.96;
+  }
+}
+@media (forced-colors: active) {
+  .yuani-cascade-panel button[aria-selected='true'] {
+    outline: 1px solid Highlight;
+    outline-offset: -4px;
+  }
+}

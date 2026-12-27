@@ -1,0 +1,160 @@
+.yuani-textarea,
+.yuani-search-input {
+  position: relative;
+  display: inline-block;
+  box-sizing: border-box;
+  min-width: 0;
+  width: 100%;
+  vertical-align: middle;
+}
+.yuani-field:has(:is(.yuani-textarea, .yuani-search-input) [aria-invalid='true']) {
+  color: var(--yuani-danger-text);
+}
+.yuani-textarea textarea.yuani-input {
+  display: block;
+  padding-block: var(--yuani-space-2);
+  resize: none;
+  line-height: 1.7;
+  overflow-y: auto;
+  scrollbar-width: thin;
+  scrollbar-color: var(--yuani-control-border) transparent;
+}
+.yuani-textarea-count {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 6px;
+  margin-top: var(--yuani-space-2);
+  color: var(--yuani-muted);
+  font: 400 var(--yuani-text-xs) / 1.5 var(--yuani-font);
+  font-variant-numeric: tabular-nums;
+}
+.yuani-textarea-count svg {
+  color: var(--yuani-primary);
+}
+.yuani-textarea-count[data-full],
+.yuani-textarea-count[data-full] svg {
+  color: var(--yuani-warning-text);
+}
+.yuani-search-input input.yuani-input {
+  display: block;
+  appearance: none;
+  padding-inline: 38px 42px;
+}
+.yuani-search-input[data-clear] input.yuani-input {
+  padding-inline-end: 74px;
+}
+.yuani-search-input input::-webkit-search-cancel-button,
+.yuani-search-input input::-webkit-search-decoration,
+.yuani-search-input input::-webkit-search-results-button {
+  appearance: none;
+  display: none;
+}
+.yuani-search-symbol {
+  position: absolute;
+  pointer-events: none;
+  inset-block-start: 50%;
+  inset-inline-start: var(--yuani-space-3);
+  translate: 0 -50%;
+  color: var(--yuani-muted);
+}
+.yuani-search-input input:focus + .yuani-search-symbol {
+  color: var(--yuani-primary);
+}
+.yuani-search-input input:disabled + .yuani-search-symbol {
+  opacity: 0.5;
+}
+.yuani-search-actions {
+  position: absolute;
+  inset-block: 0;
+  inset-inline-end: var(--yuani-space-1);
+  display: flex;
+  align-items: center;
+  gap: var(--yuani-space-1);
+}
+.yuani-search-actions button {
+  display: inline-grid;
+  place-items: center;
+  box-sizing: border-box;
+  border: 0;
+  border-radius: var(--yuani-radius-sm);
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  font: inherit;
+  cursor: pointer;
+  color: var(--yuani-muted);
+  background: transparent;
+}
+.yuani-search-actions button:focus-visible {
+  outline: 2px solid var(--yuani-primary);
+  outline-offset: 0;
+}
+.yuani-search-actions button:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+.yuani-search-actions .yuani-search-clear:hover {
+  color: var(--yuani-text);
+  background: var(--yuani-canvas);
+}
+.yuani-search-actions .yuani-search-submit {
+  color: var(--yuani-primary);
+  background: var(--yuani-primary-soft);
+}
+.yuani-search-actions .yuani-search-submit:hover:enabled,
+.yuani-search-input:focus-within .yuani-search-submit:enabled {
+  color: var(--yuani-on-primary);
+  background: var(--yuani-primary);
+}
+.yuani-search-input input[aria-busy] ~ .yuani-search-actions .yuani-search-submit {
+  opacity: 1;
+  cursor: progress;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .yuani-textarea-count,
+  .yuani-textarea-count svg,
+  .yuani-search-symbol {
+    transition: color var(--yuani-duration-base);
+  }
+  .yuani-textarea-count circle {
+    transition: stroke-dashoffset var(--yuani-duration-base) var(--yuani-ease-out);
+  }
+  .yuani-search-actions button {
+    transition:
+      scale var(--yuani-duration-fast),
+      color var(--yuani-duration-base),
+      background-color var(--yuani-duration-base);
+  }
+  .yuani-search-clear {
+    animation: yuani-clear-appear var(--yuani-duration-base) var(--yuani-ease-out);
+  }
+  .yuani-search-actions button:enabled:active {
+    scale: 0.9;
+  }
+  .yuani-search-submit:enabled svg {
+    transition: translate var(--yuani-duration-base) var(--yuani-ease-out);
+  }
+  .yuani-search-submit:enabled:hover svg {
+    translate: 2px 0;
+  }
+  .yuani-search-input input[aria-busy] ~ .yuani-search-actions .yuani-search-submit svg {
+    animation: yuani-search-spin 0.85s linear infinite;
+  }
+  @keyframes yuani-search-spin {
+    to {
+      rotate: 360deg;
+    }
+  }
+  @keyframes yuani-clear-appear {
+    from {
+      opacity: 0;
+      scale: 0.7;
+    }
+  }
+}
+@media (forced-colors: active) {
+  .yuani-search-actions .yuani-search-submit {
+    border: 1px solid ButtonText;
+  }
+}

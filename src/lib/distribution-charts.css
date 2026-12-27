@@ -1,0 +1,56 @@
+.yd-area-key,
+.yd-area-key span {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  flex-wrap: wrap;
+}
+.yd-area-key {
+  margin-top: 10px;
+  gap: 6px 14px;
+  font-size: var(--yuani-text-xs);
+  color: var(--yuani-muted);
+  overflow-wrap: anywhere;
+}
+.yuani-chart-key + .yd-area-key {
+  margin-top: 4px;
+}
+.yd-area-key i {
+  display: block;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: var(--yuani-primary-soft);
+  box-shadow: inset 0 0 0 1px var(--yuani-control-border);
+}
+.yuani-bubble text,
+.yuani-histogram text {
+  pointer-events: none;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .yuani-chart[data-motion='true'] :is(.yd-bubble, .yd-label, .yd-bar) {
+    transition: opacity var(--yuani-duration-base) var(--yuani-ease-out);
+  }
+  .yuani-chart[data-motion='true'] .yd-disc {
+    transition: fill var(--yuani-duration-slow) var(--yuani-ease-out);
+  }
+  .yuani-chart[data-motion='true'] .yd-ring {
+    transform-origin: center;
+    transform-box: fill-box;
+    animation: yd-focus var(--yuani-duration-slow) var(--yuani-ease-out);
+  }
+  .yuani-chart[data-motion='true'] .yd-band {
+    transition:
+      x var(--yuani-duration-base) var(--yuani-ease-out),
+      width var(--yuani-duration-base) var(--yuani-ease-out);
+  }
+  @keyframes yd-focus {
+    0% {
+      opacity: 0.35;
+      scale: 0.8;
+    }
+    58% {
+      scale: 1.09;
+    }
+  }
+}

@@ -1,0 +1,335 @@
+.yuani-tag-group {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  position: relative;
+  min-width: 0;
+  max-width: 100%;
+  vertical-align: middle;
+}
+.yuani-tag,
+.yuani-tag-more,
+.yuani-tag-empty {
+  font: 500 var(--yuani-text-sm) / 1.4 var(--yuani-font);
+  display: inline-flex;
+  max-width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
+  align-items: center;
+  vertical-align: middle;
+  border-radius: var(--yuani-radius-md);
+}
+.yuani-tag {
+  --tag-color: var(--yuani-primary);
+  --tag-soft: var(--yuani-primary-soft);
+  background: var(--tag-soft);
+  color: var(--tag-color);
+  border: 1px solid color-mix(in srgb, var(--tag-color) 20%, transparent);
+}
+.yuani-tag[data-tone='neutral'] {
+  --tag-color: var(--yuani-muted);
+  --tag-soft: var(--yuani-canvas);
+}
+.yuani-tag[data-tone='success'] {
+  --tag-color: var(--yuani-success-text);
+  --tag-soft: var(--yuani-success-soft);
+}
+.yuani-tag[data-tone='danger'] {
+  --tag-color: var(--yuani-danger-text);
+  --tag-soft: var(--yuani-danger-soft);
+}
+.yuani-tag[data-tone='warning'] {
+  --tag-color: var(--yuani-warning-text);
+  --tag-soft: var(--yuani-warning-soft);
+}
+.yuani-tag[data-tone='info'] {
+  --tag-color: var(--yuani-info-text);
+  --tag-soft: var(--yuani-info-soft);
+}
+.yuani-tag[data-selected='false'] {
+  color: var(--yuani-muted);
+  background: var(--yuani-surface);
+  border-color: var(--yuani-border);
+}
+.yuani-tag[data-selected='true'] {
+  border-color: var(--tag-color);
+}
+.yuani-tag .yuani-tag-main,
+.yuani-tag-close,
+.yuani-inline-trigger,
+.yuani-inline-actions button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  min-width: 0;
+  font: inherit;
+  background: transparent;
+  color: inherit;
+  border: 0;
+  margin: 0;
+  padding: 0;
+  border-radius: inherit;
+}
+.yuani-tag .yuani-tag-main {
+  min-height: 28px;
+  padding: 4px 10px;
+}
+.yuani-tag-main:has(+ .yuani-tag-close) {
+  padding-inline-end: 3px;
+}
+.yuani-tag-label {
+  min-width: 0;
+  overflow-wrap: anywhere;
+  text-align: start;
+}
+.yuani-tag-icon,
+.yuani-tag-check {
+  display: inline-flex;
+  flex: none;
+  margin-inline-end: 5px;
+}
+.yuani-tag-check {
+  width: 14px;
+  overflow: hidden;
+}
+.yuani-tag-check svg {
+  flex: none;
+}
+.yuani-tag[data-selected='false'] .yuani-tag-check {
+  width: 0;
+  margin-inline-end: 0;
+  opacity: 0;
+}
+.yuani-tag-close {
+  flex: none;
+  width: 25px;
+  min-height: 25px;
+  margin-inline-end: 2px;
+}
+.yuani-tag-more {
+  gap: 4px;
+  min-height: 30px;
+  padding: 4px 9px;
+  color: var(--yuani-muted);
+  border: 1px dashed var(--yuani-control-border);
+  background: var(--yuani-surface);
+}
+.yuani-tag-more[aria-expanded='true'] svg {
+  rotate: 180deg;
+}
+.yuani-tag-more span {
+  font-size: var(--yuani-text-xs);
+  color: var(--yuani-primary);
+}
+.yuani-tag-empty {
+  color: var(--yuani-muted);
+}
+.yuani-tag-sr,
+.yuani-inline-sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+.yuani-inline-edit {
+  display: inline-grid;
+  position: relative;
+  max-width: 100%;
+  min-width: 0;
+  grid-template-columns: minmax(0, 1fr);
+  vertical-align: middle;
+  color: var(--yuani-text);
+  font: inherit;
+}
+.yuani-inline-edit[data-editing] {
+  width: min(100%, 28em);
+}
+.yuani-inline-edit[data-multiline] {
+  width: 100%;
+}
+.yuani-inline-trigger {
+  border-radius: var(--yuani-radius-sm);
+  min-height: 32px;
+  text-align: start;
+  gap: 10px;
+  justify-content: space-between;
+  padding: 4px 6px;
+  line-height: 1.5;
+  width: 100%;
+}
+.yuani-inline-trigger span {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  min-width: 0;
+}
+.yuani-inline-trigger[data-empty],
+.yuani-inline-trigger svg {
+  color: var(--yuani-muted);
+}
+.yuani-inline-trigger svg {
+  flex: none;
+}
+.yuani-inline-box {
+  display: grid;
+  gap: 6px;
+  min-width: 0;
+  grid-template-columns: minmax(0, 1fr);
+  container: yuani-inline / inline-size;
+}
+.yuani-inline-controls,
+.yuani-inline-actions,
+.yuani-inline-hint,
+.yuani-inline-error {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+}
+.yuani-inline-controls {
+  align-items: flex-start;
+  flex-wrap: wrap;
+}
+.yuani-inline-controls .yuani-input {
+  flex: 1 1 96px;
+}
+.yuani-inline-controls textarea.yuani-input {
+  resize: vertical;
+  min-height: 62px;
+  padding-block: 8px;
+}
+.yuani-inline-actions {
+  margin-inline-start: auto;
+}
+.yuani-inline-actions button {
+  width: 34px;
+  height: var(--yuani-control-height);
+  border-radius: var(--yuani-radius-md);
+}
+.yuani-inline-actions button:first-child {
+  background: var(--yuani-primary);
+  color: var(--yuani-on-primary);
+}
+.yuani-inline-actions button:last-child {
+  background: var(--yuani-canvas);
+  color: var(--yuani-muted);
+}
+.yuani-inline-hint,
+.yuani-inline-error {
+  font: var(--yuani-text-xs) / 1.5 var(--yuani-font);
+  overflow-wrap: anywhere;
+}
+.yuani-inline-hint {
+  justify-content: space-between;
+  flex-wrap: wrap;
+  color: var(--yuani-muted);
+}
+.yuani-inline-error {
+  align-items: flex-start;
+  color: var(--yuani-danger-text);
+}
+.yuani-inline-error svg {
+  flex: none;
+  margin-top: 2px;
+}
+.yuani-tag button,
+.yuani-tag-more,
+.yuani-inline-edit button {
+  cursor: pointer;
+}
+.yuani-tag[data-disabled],
+.yuani-tag-more:disabled,
+.yuani-inline-trigger:disabled {
+  opacity: 0.55;
+}
+.yuani-tag button:disabled,
+.yuani-tag-more:disabled,
+.yuani-inline-trigger:disabled {
+  cursor: not-allowed;
+}
+.yuani-inline-actions button[aria-disabled='true'] {
+  cursor: progress;
+  opacity: 0.72;
+}
+.yuani-tag button:focus-visible,
+.yuani-tag-more:focus-visible,
+.yuani-inline-edit button:focus-visible {
+  outline: 2px solid var(--yuani-primary);
+  outline-offset: 2px;
+}
+.yuani-tag:has(button:enabled:hover) {
+  border-color: var(--tag-color);
+  color: var(--tag-color);
+}
+.yuani-tag-close:enabled:hover {
+  background: color-mix(in srgb, currentColor 12%, transparent);
+}
+.yuani-tag-more:enabled:hover,
+.yuani-inline-trigger:enabled:hover,
+.yuani-inline-actions button:last-child:hover {
+  background: var(--yuani-primary-soft);
+  color: var(--yuani-primary);
+}
+.yuani-inline-actions button:first-child:not([aria-disabled='true']):hover {
+  background: var(--yuani-primary-hover);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .yuani-tag,
+  .yuani-tag-check,
+  .yuani-tag-close,
+  .yuani-tag-more,
+  .yuani-tag-more svg,
+  .yuani-inline-edit button,
+  .yuani-inline-trigger svg {
+    transition:
+      color var(--yuani-duration-fast),
+      background-color var(--yuani-duration-fast),
+      border-color var(--yuani-duration-fast),
+      rotate var(--yuani-duration-base) var(--yuani-ease-out),
+      opacity var(--yuani-duration-fast),
+      translate var(--yuani-duration-base),
+      scale var(--yuani-duration-fast);
+  }
+  .yuani-tag,
+  .yuani-inline-box,
+  .yuani-inline-trigger,
+  .yuani-inline-error {
+    animation: yuani-label-in var(--yuani-duration-base) var(--yuani-ease-out);
+  }
+  .yuani-tag[data-selected='true'] .yuani-tag-check svg {
+    animation: yuani-label-check var(--yuani-duration-base) var(--yuani-ease-out);
+  }
+  .yuani-tag:has(button:enabled:active),
+  .yuani-inline-actions button:active,
+  .yuani-tag-more:enabled:active {
+    scale: 0.96;
+  }
+  .yuani-inline-trigger:enabled:hover svg {
+    rotate: -12deg;
+    translate: 1px -1px;
+  }
+  .yuani-inline-actions button[aria-disabled='true'] svg {
+    animation: yuani-inline-spin 0.85s linear infinite;
+  }
+  @keyframes yuani-inline-spin {
+    to {
+      rotate: 1turn;
+    }
+  }
+  @keyframes yuani-label-in {
+    from {
+      opacity: 0.2;
+      translate: 0 3px;
+    }
+  }
+  @keyframes yuani-label-check {
+    from {
+      scale: 0.6;
+      rotate: -24deg;
+      opacity: 0.1;
+    }
+  }
+}

@@ -1,0 +1,173 @@
+.yuani-tree-table {
+  --yuani-tree-step: 18px;
+}
+.yuani-tree-table > tbody {
+  position: relative;
+}
+.yuani-tree-cell {
+  display: flex;
+  align-items: center;
+  gap: var(--yuani-space-1);
+  min-height: 28px;
+}
+.yuani-tree-toggle,
+.yuani-tree-leaf {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+}
+.yuani-tree-toggle,
+.yuani-edit-value {
+  padding: 0;
+  border: 0;
+  border-radius: var(--yuani-radius-sm);
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+.yuani-tree-toggle {
+  color: var(--yuani-muted);
+}
+.yuani-tree-toggle[aria-expanded='true'] {
+  color: var(--yuani-primary);
+}
+.yuani-tree-toggle[aria-expanded='true'] > svg {
+  transform: rotate(90deg);
+}
+.yuani-tree-leaf::before {
+  content: '';
+  width: 5px;
+  height: 5px;
+  border-inline-start: 1px solid var(--yuani-control-border);
+  border-block-end: 1px solid var(--yuani-control-border);
+  border-end-start-radius: 3px;
+  translate: 2px -2px;
+}
+.yuani-tree-cell-label {
+  min-width: 0;
+  overflow-wrap: anywhere;
+  border-radius: var(--yuani-radius-sm);
+}
+.yuani-tree-level {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+tr[data-branch] > td > .yuani-tree-cell > .yuani-tree-cell-label {
+  font-weight: 600;
+}
+.yuani-edit-value {
+  display: inline-flex;
+  gap: 6px;
+  align-items: center;
+  justify-content: center;
+  text-align: inherit;
+  min-height: 32px;
+  padding-inline: var(--yuani-space-1);
+  margin-inline: calc(-1 * var(--yuani-space-1));
+  vertical-align: middle;
+  overflow-wrap: anywhere;
+}
+.yuani-edit-value > svg {
+  flex: none;
+  color: var(--yuani-muted);
+}
+.yuani-edit-value:disabled {
+  cursor: default;
+}
+.yuani-edit-value:disabled > svg {
+  opacity: 0;
+}
+.yuani-edit-field {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: var(--yuani-space-2);
+  min-width: 68px;
+}
+.yuani-edit-field > .yuani-input {
+  flex: 1 0 60px;
+  width: 0;
+  padding-inline: var(--yuani-space-2);
+  font: inherit;
+  min-height: 32px;
+  text-align: inherit;
+}
+.yuani-edit-actions {
+  display: flex;
+  gap: 6px;
+}
+.yuani-edit-actions > .yuani-button {
+  min-height: 30px;
+  width: 30px;
+  padding: 0;
+}
+.yuani-edit-field > [role='alert'] {
+  flex-basis: 100%;
+  overflow-wrap: anywhere;
+  text-align: start;
+  font-size: var(--yuani-text-xs);
+  color: var(--yuani-danger-text);
+}
+.yuani-tree-toggle:is(:hover, :focus-visible),
+.yuani-edit-value:enabled:is(:hover, :focus-visible) {
+  color: var(--yuani-primary);
+  background: var(--yuani-primary-soft);
+}
+.yuani-edit-value:enabled:is(:hover, :focus-visible) > svg {
+  color: inherit;
+  transform: translateY(-1px) rotate(-10deg);
+}
+.yuani-tree-toggle:focus-visible,
+.yuani-tree-cell-label:focus-visible,
+.yuani-edit-value:focus-visible {
+  outline: 2px solid var(--yuani-primary);
+  outline-offset: 1px;
+}
+@container yuani-table (max-width:355px) {
+  .yuani-tree-table {
+    --yuani-tree-step: 10px;
+  }
+  .yuani-tree-toggle,
+  .yuani-tree-leaf {
+    width: 24px;
+  }
+  .yuani-edit-value {
+    gap: var(--yuani-space-1);
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .yuani-tree-toggle,
+  .yuani-tree-toggle > svg,
+  .yuani-edit-value,
+  .yuani-edit-value > svg {
+    transition:
+      color var(--yuani-duration-fast),
+      background-color var(--yuani-duration-fast),
+      opacity var(--yuani-duration-fast),
+      transform var(--yuani-duration-base) var(--yuani-ease-out);
+  }
+  .yuani-tree-toggle:active,
+  .yuani-edit-value:enabled:active {
+    transform: scale(0.95);
+  }
+  .yuani-edit-field,
+  .yuani-edit-field > [role='alert'],
+  .yuani-edit-value {
+    animation: yuani-edit-open var(--yuani-duration-base) var(--yuani-ease-out);
+  }
+  @keyframes yuani-edit-open {
+    from {
+      opacity: 0.3;
+      translate: 0 3px;
+    }
+  }
+}

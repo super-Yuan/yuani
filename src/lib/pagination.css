@@ -1,0 +1,169 @@
+.yuani-pagination {
+  container: yuani-pages / inline-size;
+  width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
+  color: var(--yuani-text);
+  font: 500 var(--yuani-text-sm) / 1.5 var(--yuani-font);
+  font-variant-numeric: tabular-nums;
+  --yuani-page-size: 34px;
+  --yuani-page-gap: var(--yuani-space-1);
+}
+.yuani-pagination[data-wide] {
+  --yuani-page-size: 40px;
+}
+.yuani-pagination-controls,
+.yuani-pagination-pages {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--yuani-page-gap);
+}
+.yuani-pagination-controls button {
+  box-sizing: border-box;
+  display: grid;
+  place-items: center;
+  padding: 0;
+  width: var(--yuani-page-size);
+  height: 34px;
+  border: 0;
+  border-radius: var(--yuani-radius-md);
+  font: inherit;
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+.yuani-pagination-controls > button {
+  border: 1px solid var(--yuani-border);
+  color: var(--yuani-muted);
+  background: var(--yuani-surface);
+}
+.yuani-pagination-controls button:disabled {
+  cursor: not-allowed;
+  opacity: 0.45;
+}
+.yuani-pagination-controls button:enabled:hover:not([aria-current]) {
+  background: var(--yuani-primary-soft);
+  color: var(--yuani-primary);
+}
+.yuani-pagination-controls :is(button, .yuani-page-status):focus-visible {
+  outline: 2px solid var(--yuani-primary);
+  outline-offset: 2px;
+}
+.yuani-pagination-pages {
+  isolation: isolate;
+  --yuani-page-slot: 0;
+  --yuani-page-offset: calc(var(--yuani-page-slot) * (100% + var(--yuani-page-gap)));
+}
+.yuani-pagination-pages::before {
+  content: '';
+  position: absolute;
+  inset-inline-start: 0;
+  top: 0;
+  width: var(--yuani-page-size);
+  height: 100%;
+  transform: translateX(var(--yuani-page-offset));
+  background: var(--yuani-primary);
+  box-shadow: 0 2px 5px color-mix(in srgb, var(--yuani-primary) 20%, transparent);
+  border-radius: var(--yuani-radius-md);
+  z-index: -1;
+}
+.yuani-pagination[aria-disabled] .yuani-pagination-pages::before {
+  opacity: 0.55;
+}
+.yuani-pagination-pages > button[aria-current] {
+  cursor: default;
+  color: var(--yuani-on-primary);
+  opacity: 1;
+}
+.yuani-pagination-controls:dir(rtl) svg {
+  transform: scaleX(-1);
+}
+.yuani-pagination-pages:dir(rtl)::before {
+  transform: translateX(calc(-1 * var(--yuani-page-offset)));
+}
+.yuani-page-jump > svg {
+  grid-area: 1 / 1;
+}
+.yuani-page-jump > svg:last-child,
+.yuani-page-jump:enabled:is(:focus-visible, :hover) > svg:first-child {
+  opacity: 0;
+  scale: 0.7;
+}
+.yuani-page-jump:enabled:is(:focus-visible, :hover) > svg:last-child {
+  opacity: 1;
+  scale: 1;
+}
+.yuani-page-status {
+  /* Keep page changes announced when focus stays on the next or previous button. */
+  display: flex;
+  position: absolute;
+  clip-path: inset(50%);
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 6px;
+  min-width: 80px;
+  color: var(--yuani-muted);
+  border-radius: var(--yuani-radius-sm);
+}
+.yuani-page-status strong {
+  color: var(--yuani-primary);
+}
+.yuani-pagination[data-compact] .yuani-page-status {
+  position: static;
+  clip-path: none;
+}
+.yuani-pagination[data-compact] .yuani-pagination-pages {
+  display: none;
+}
+@container yuani-pages (max-width: 345px) {
+  .yuani-page-status {
+    position: static;
+    clip-path: none;
+  }
+  .yuani-pagination-pages {
+    display: none;
+  }
+}
+@container yuani-pages (max-width: 400px) {
+  .yuani-pagination[data-wide] .yuani-page-status {
+    position: static;
+    clip-path: none;
+  }
+  .yuani-pagination[data-wide] .yuani-pagination-pages {
+    display: none;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .yuani-pagination-pages::before {
+    transition: transform var(--yuani-duration-slow) var(--yuani-ease-out);
+  }
+  .yuani-pagination-controls button,
+  .yuani-page-jump > svg {
+    transition:
+      color var(--yuani-duration-fast),
+      opacity var(--yuani-duration-fast),
+      background-color var(--yuani-duration-fast),
+      scale var(--yuani-duration-base) var(--yuani-ease-out);
+  }
+  .yuani-pagination-controls button:enabled:active {
+    scale: 0.91;
+  }
+  .yuani-page-status > strong {
+    animation: yuani-page-in var(--yuani-duration-base) var(--yuani-ease-out);
+  }
+  @keyframes yuani-page-in {
+    from {
+      opacity: 0.3;
+      translate: 0 4px;
+    }
+  }
+}
+@media (forced-colors: active) {
+  .yuani-pagination-pages > button[aria-current] {
+    border: 2px solid Highlight;
+  }
+}

@@ -1,0 +1,280 @@
+.yuani-eval-review {
+  --yev-edge: 1px solid var(--yuani-border);
+  --yev-gap: var(--yuani-space-3);
+  container: eval-review / inline-size;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--yuani-space-4);
+  box-sizing: border-box;
+  min-width: 0;
+  max-width: 100%;
+  padding: var(--yuani-space-4);
+  border: var(--yev-edge);
+  border-radius: var(--yuani-radius-lg);
+  background: var(--yuani-surface);
+  color: var(--yuani-text);
+  font: var(--yuani-text-md) / 1.55 var(--yuani-font);
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+}
+.yuani-eval-review :where(div, small, button, input, textarea, span, strong) {
+  min-width: 0;
+  box-sizing: border-box;
+}
+.yuani-eval-review :where(button, input, textarea) {
+  font: inherit;
+  color: inherit;
+  max-width: 100%;
+  border: var(--yev-edge);
+  border-radius: var(--yuani-radius-md);
+  background: var(--yuani-surface);
+}
+.yuani-eval-review :where(input, textarea) {
+  width: 100%;
+  padding: 8px 10px;
+  border-color: var(--yuani-control-border);
+  resize: vertical;
+}
+.yuani-eval-review textarea[aria-invalid='true'] {
+  --yuani-input-edge: var(--yuani-danger);
+  --yuani-input-halo: var(--yuani-input-error-halo);
+  --yuani-input-bloom: none;
+  border-color: var(--yuani-danger);
+}
+.yev-add input:focus,
+.yev-decision textarea:focus {
+  border-color: var(--yuani-input-edge);
+  outline: none;
+  box-shadow: var(--yuani-input-halo);
+  animation: var(--yuani-input-bloom);
+}
+@media (forced-colors: active) {
+  .yev-add input:focus,
+  .yev-decision textarea:focus {
+    outline: 2px solid Highlight;
+    outline-offset: 2px;
+  }
+}
+.yuani-eval-review button:focus-visible {
+  outline: 2px solid var(--yuani-primary);
+  outline-offset: 2px;
+}
+.yuani-eval-review button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  min-height: var(--yuani-control-height);
+  cursor: pointer;
+  padding: 6px 10px;
+  font-size: var(--yuani-text-sm);
+  font-weight: 550;
+  overflow-wrap: anywhere;
+}
+.yuani-eval-review button:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+.yuani-eval-review button[aria-pressed='true'] {
+  background: var(--yuani-primary-soft);
+  border-color: var(--yuani-primary);
+  color: var(--yuani-primary);
+}
+.yuani-eval-review button.yev-primary,
+.yev-scale button[aria-pressed='true'] {
+  background: var(--yuani-primary);
+  border-color: transparent;
+  color: var(--yuani-on-primary);
+}
+.yuani-eval-review svg {
+  flex: none;
+}
+.yuani-eval-review small,
+.yev-context span,
+.yev-empty {
+  color: var(--yuani-muted);
+  font-size: var(--yuani-text-sm);
+}
+.yev-empty {
+  text-align: center;
+  padding-block: var(--yuani-space-4);
+}
+.yev-head,
+.yev-line,
+.yev-actions,
+.yev-error,
+.yev-add {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--yuani-space-2);
+}
+.yev-line {
+  justify-content: space-between;
+}
+.yev-head {
+  gap: var(--yev-gap);
+}
+.yev-head > div {
+  display: grid;
+  flex: 1 1 8em;
+}
+.yev-head strong {
+  font-size: var(--yuani-text-lg);
+}
+.yev-head .yev-score {
+  color: var(--yuani-primary);
+  font-size: var(--yuani-text-xl);
+}
+.yev-icon {
+  width: 36px;
+  height: 36px;
+  border-radius: var(--yuani-radius-md);
+  background: var(--yuani-primary-soft);
+  color: var(--yuani-primary);
+  display: grid;
+  place-items: center;
+  flex: none;
+}
+.yev-axis,
+.yev-context,
+.yev-decision {
+  display: grid;
+  gap: var(--yuani-space-2);
+  grid-template-columns: minmax(0, 1fr);
+}
+.yev-context {
+  padding: var(--yev-gap);
+  background: var(--yuani-canvas);
+  border-radius: var(--yuani-radius-md);
+  white-space: pre-wrap;
+  overflow: auto;
+  max-height: 14em;
+}
+.yev-context small {
+  border-top: var(--yev-edge);
+  padding-top: var(--yuani-space-2);
+}
+.yev-axis strong span,
+.yev-axis .yev-line small {
+  color: var(--yuani-primary);
+}
+.yev-track {
+  height: 6px;
+  border-radius: 6px;
+  background: var(--yuani-primary-soft);
+  overflow: hidden;
+}
+.yev-track span {
+  display: block;
+  height: 100%;
+  background: linear-gradient(90deg, var(--yuani-info), var(--yuani-primary));
+  transform-origin: left;
+  border-radius: inherit;
+}
+.yev-scale {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 5px;
+}
+.yev-scale button {
+  padding-inline: 2px;
+}
+.yev-add input {
+  flex: 1 1 10em;
+}
+.yev-choices button {
+  flex: auto;
+}
+.yev-result,
+.yuani-eval-review .yev-tag {
+  border-radius: 99px;
+  padding-inline: var(--yev-gap);
+}
+.yev-result {
+  padding-block: 5px;
+  background: var(--yuani-primary-soft);
+  color: var(--yuani-primary);
+  font-size: var(--yuani-text-sm);
+}
+.yev-result[data-verdict='退回'] {
+  background: var(--yuani-warning-soft);
+  color: var(--yuani-warning-text);
+}
+.yev-result[data-verdict='通过'] {
+  background: var(--yuani-success-soft);
+  color: var(--yuani-success-text);
+}
+.yev-error {
+  color: var(--yuani-danger-text);
+  font-size: var(--yuani-text-sm);
+}
+.yev-bottom,
+.yev-decision {
+  border-top: var(--yev-edge);
+  padding-top: var(--yev-gap);
+}
+@container eval-review (max-width:300px) {
+  .yev-choices button,
+  .yev-add button,
+  .yev-actions:has(.yev-primary),
+  .yev-actions .yev-primary {
+    flex-grow: 1;
+  }
+}
+@media (pointer: coarse) {
+  .yuani-eval-review :is(button, input) {
+    min-height: 44px;
+  }
+}
+@media (hover: hover) {
+  .yuani-eval-review button:enabled:hover {
+    border-color: var(--yuani-primary);
+    box-shadow: 0 2px 8px color-mix(in srgb, var(--yuani-primary) 12%, transparent);
+  }
+  .yuani-eval-review button.yev-primary:enabled:hover {
+    background: var(--yuani-primary-hover);
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .yuani-eval-review button {
+    transition:
+      color var(--yuani-duration-fast),
+      background-color var(--yuani-duration-base),
+      border-color var(--yuani-duration-base),
+      box-shadow var(--yuani-duration-base),
+      transform var(--yuani-duration-fast);
+  }
+  .yuani-eval-review button:enabled:active {
+    transform: scale(0.97);
+  }
+  .yev-track span {
+    transition: transform var(--yuani-ai-link-duration) var(--yuani-ai-ease);
+  }
+  .yev-context,
+  .yev-axis .yev-line small,
+  .yev-error,
+  .yev-decision,
+  .yev-tag svg {
+    animation: yev-enter var(--yuani-ai-suggest-duration) var(--yuani-ai-ease) backwards;
+  }
+  .yev-score,
+  .yev-result {
+    animation: yev-commit var(--yuani-ai-accept-duration) var(--yuani-ai-ease) backwards;
+  }
+  @keyframes yev-enter {
+    from {
+      opacity: 0;
+      transform: translateY(5px);
+    }
+  }
+  @keyframes yev-commit {
+    from {
+      opacity: 0;
+      transform: translateY(4px) scale(0.92);
+    }
+    60% {
+      transform: scale(1.03);
+    }
+  }
+}

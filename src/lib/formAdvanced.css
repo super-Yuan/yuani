@@ -1,0 +1,268 @@
+.yuani-form-step:not([hidden]),
+.yuani-form [data-form-when]:not([hidden]),
+.yuani-form-list,
+.yuani-form-row-body {
+  display: grid;
+  min-width: 0;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--yuani-space-5);
+}
+.yuani-form-step:focus {
+  outline: none;
+}
+.yuani-form-step:focus-visible {
+  outline: 2px solid var(--yuani-primary);
+  outline-offset: 4px;
+  border-radius: var(--yuani-radius-md);
+}
+.yuani-form-actions,
+.yuani-form-check,
+.yuani-form-list-title,
+.yuani-form-row-tools {
+  display: flex;
+  align-items: center;
+  gap: var(--yuani-space-2);
+  overflow-wrap: anywhere;
+}
+.yuani-form-actions {
+  justify-content: flex-end;
+  flex-wrap: wrap;
+}
+.yuani-form-actions > button {
+  min-width: min(100%, 100px);
+}
+.yuani-form-check {
+  font-size: var(--yuani-text-sm);
+  color: var(--yuani-primary);
+}
+.yuani-form-list {
+  gap: var(--yuani-space-3);
+}
+.yuani-form-list > [data-row] {
+  border: 1px solid var(--yuani-border);
+  border-radius: var(--yuani-radius-lg);
+  padding: var(--yuani-space-3) var(--yuani-space-4) var(--yuani-space-4);
+  min-width: 0;
+  background: var(--yuani-surface);
+}
+.yuani-form-list > [data-row]:focus-within {
+  border-color: var(--yuani-primary);
+  box-shadow: 0 0 0 3px var(--yuani-primary-soft);
+}
+.yuani-form-list-title > span {
+  color: var(--yuani-muted);
+  font-size: var(--yuani-text-sm);
+  font-variant-numeric: tabular-nums;
+  margin-inline-start: auto;
+}
+.yuani-form-row-tools {
+  font-size: var(--yuani-text-sm);
+  margin-bottom: var(--yuani-space-3);
+  gap: var(--yuani-space-1);
+}
+.yuani-form-row-tools > strong {
+  color: var(--yuani-primary);
+  margin-inline-end: auto;
+}
+.yuani-form-row-tools > button {
+  flex: none;
+  cursor: pointer;
+  box-sizing: border-box;
+  padding: 0;
+  width: 32px;
+  height: 32px;
+  display: grid;
+  place-items: center;
+  background: transparent;
+  color: var(--yuani-muted);
+  border: 0;
+  border-radius: var(--yuani-radius-md);
+  touch-action: manipulation;
+}
+.yuani-form-row-tools > button:disabled {
+  cursor: not-allowed;
+  opacity: 0.38;
+}
+.yuani-form-row-tools > button:enabled:hover {
+  color: var(--yuani-primary);
+  background: var(--yuani-primary-soft);
+}
+.yuani-form-row-tools > button:last-child:enabled:hover {
+  color: var(--yuani-danger-text);
+  background: var(--yuani-danger-soft);
+}
+.yuani-form-row-tools > button:focus-visible {
+  outline: 2px solid var(--yuani-primary);
+}
+.yuani-form-row-body {
+  gap: var(--yuani-space-3);
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 168px), 1fr));
+  align-items: start;
+}
+.yuani-form-list > .yuani-form-add {
+  border-style: dashed;
+}
+.yuani-form-announce {
+  position: absolute;
+  clip-path: inset(50%);
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+}
+@container yuani-form (width < 400px) {
+  .yuani-form-actions > button {
+    flex: 1 1 auto;
+    min-width: 0;
+  }
+  .yuani-form-list > [data-row] {
+    padding: var(--yuani-space-3);
+  }
+  .yuani-form-row-tools,
+  .yuani-form-list-title {
+    flex-wrap: wrap;
+  }
+  .yuani-form-row-body > .yuani-form-field {
+    grid-column: 1/-1;
+  }
+}
+@container yuani-form (width < 280px) {
+  .yuani-form-row-tools > strong {
+    flex-basis: 100%;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .yuani-form-step:not([hidden]) {
+    animation: yuani-step-in var(--yuani-duration-slow) var(--yuani-ease-out);
+  }
+  .yuani-form-list > [data-row],
+  .yuani-form-check,
+  .yuani-form [data-form-when]:not([hidden]) {
+    animation: yuani-field-in var(--yuani-duration-base) var(--yuani-ease-out);
+  }
+  .yuani-form-list > [data-row],
+  .yuani-form-row-tools > button {
+    transition: var(--yuani-duration-fast) var(--yuani-ease-out);
+    transition-property: box-shadow, border-color, background-color, color, scale;
+  }
+  .yuani-form-check > svg {
+    animation: yuani-form-spin 1s linear infinite;
+  }
+  .yuani-form-row-tools > button:enabled:active {
+    scale: 0.91;
+  }
+  @keyframes yuani-form-spin {
+    to {
+      rotate: 1turn;
+    }
+  }
+  @keyframes yuani-field-in {
+    from {
+      opacity: 0.2;
+      transform: translateY(-5px);
+    }
+  }
+  @keyframes yuani-step-in {
+    from {
+      opacity: 0.2;
+      transform: translateX(10px);
+    }
+  }
+}
+
+.yuani-form-body {
+  display: contents;
+  margin: 0;
+  border: 0;
+  padding: 0;
+}
+.yuani-form[data-readonly] .yuani-form-step[hidden] {
+  display: grid !important;
+  gap: var(--yuani-space-5);
+}
+.yuani-form[data-readonly] .yuani-form-body {
+  pointer-events: none;
+}
+.yuani-form[data-readonly] .yuani-form-body :is(input, textarea, select):disabled {
+  opacity: 1;
+  color: var(--yuani-text);
+  -webkit-text-fill-color: currentColor;
+}
+.yuani-form-section {
+  min-inline-size: 0;
+  margin: 0;
+  padding: var(--yuani-space-4);
+  border: 1px solid var(--yuani-border);
+  border-radius: var(--yuani-radius-lg);
+}
+.yuani-form-section:focus-within {
+  border-color: color-mix(in srgb, var(--yuani-border), var(--yuani-primary) 42%);
+}
+.yuani-form-section > legend {
+  padding-inline: var(--yuani-space-2);
+  font-weight: 600;
+  color: var(--yuani-primary);
+}
+.yuani-form-note,
+.yuani-form-draft > span,
+.yuani-form-compare del {
+  color: var(--yuani-muted);
+  font-size: var(--yuani-text-sm);
+}
+.yuani-form-note {
+  margin-block-end: var(--yuani-space-3);
+}
+.yuani-form-section-body,
+.yuani-form-review {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--yuani-space-4);
+}
+.yuani-form-review section {
+  background: var(--yuani-canvas);
+  padding: var(--yuani-space-3);
+  border-radius: var(--yuani-radius-md);
+  font-size: var(--yuani-text-sm);
+  container-type: inline-size;
+}
+.yuani-form-compare {
+  display: grid;
+  grid-template-columns: 0.7fr 1fr 1fr;
+  gap: var(--yuani-space-2);
+  border-block-start: 1px solid var(--yuani-border);
+  padding-block-start: var(--yuani-space-2);
+  margin-block-start: var(--yuani-space-2);
+  overflow-wrap: anywhere;
+}
+.yuani-form-compare ins {
+  color: var(--yuani-primary);
+  text-decoration: none;
+}
+.yuani-form-draft {
+  display: flex;
+  gap: var(--yuani-space-2);
+  align-items: center;
+  flex-wrap: wrap;
+}
+@container (max-width: 310px) {
+  .yuani-form-compare {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .yuani-form-compare > span {
+    grid-column: 1 / -1;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .yuani-form-section {
+    transition: border-color var(--yuani-duration-base) var(--yuani-ease-out);
+  }
+  .yuani-form-compare,
+  .yuani-form-draft > button {
+    animation: yuani-compare-in var(--yuani-duration-base) var(--yuani-ease-out);
+  }
+  @keyframes yuani-compare-in {
+    from {
+      opacity: 0;
+      translate: 0 4px;
+    }
+  }
+}

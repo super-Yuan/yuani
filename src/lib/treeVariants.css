@@ -1,0 +1,319 @@
+.yuani-check-tree,
+.yuani-org-tree {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  min-width: 0;
+  width: 100%;
+  box-sizing: border-box;
+  color: var(--yuani-text);
+  font: var(--yuani-text-md) / 1.5 var(--yuani-font);
+}
+.yuani-check-tree {
+  gap: 10px;
+  container: yuani-check / inline-size;
+}
+.yuani-check-notice,
+.yuani-branch-empty {
+  color: var(--yuani-muted);
+  font-size: var(--yuani-text-sm);
+  overflow-wrap: anywhere;
+}
+.yuani-branch-empty {
+  padding: 16px 8px;
+  text-align: center;
+}
+.yuani-check-tree .yuani-tree-row {
+  min-height: 38px;
+}
+.yuani-check-square,
+.yuani-check-icon,
+.yuani-org-face {
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+}
+.yuani-check-square {
+  box-sizing: border-box;
+  width: 17px;
+  height: 17px;
+  border: 1.5px solid var(--yuani-control-border);
+  border-radius: 5px;
+  background: var(--yuani-surface);
+}
+.yuani-check-tree
+  :is([aria-checked='true'], [aria-checked='mixed'])
+  > .yuani-tree-row
+  .yuani-check-square {
+  background: var(--yuani-primary);
+  border-color: var(--yuani-primary);
+}
+.yuani-check-tree .yuani-check-square svg {
+  color: var(--yuani-on-primary);
+}
+.yuani-check-tree [aria-checked='true'] > .yuani-tree-row {
+  background: var(--yuani-primary-soft);
+  color: var(--yuani-primary);
+}
+.yuani-check-tree [aria-expanded] > .yuani-tree-row .yuani-check-title {
+  font-weight: 550;
+}
+.yuani-check-title {
+  min-width: 0;
+}
+.yuani-check-title mark {
+  color: inherit;
+  background: var(--yuani-warning-soft);
+  box-shadow: inset 0 -2px var(--yuani-warning);
+}
+.yuani-check-total {
+  margin-inline-start: auto;
+  flex: none;
+  font-size: var(--yuani-text-xs);
+  font-variant-numeric: tabular-nums;
+  color: var(--yuani-muted);
+}
+@container yuani-check (max-width:320px) {
+  .yuani-check-tree .yuani-tree [role='group'] {
+    margin-inline-start: 7px;
+    padding-inline-start: 2px;
+  }
+  .yuani-check-tree .yuani-tree-row {
+    gap: 6px;
+    padding-inline-start: 30px;
+  }
+}
+@container yuani-check (max-width:215px) {
+  .yuani-check-tree .yuani-check-total {
+    display: none;
+  }
+}
+
+.yuani-org-tree {
+  container: yuani-org / inline-size;
+  --org-line: color-mix(in srgb, var(--yuani-primary) 24%, var(--yuani-border));
+  --org-indent: 24px;
+}
+.yuani-org-tree .yuani-tree {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 12px;
+}
+.yuani-org-tree [role='treeitem'] {
+  position: relative;
+  box-sizing: border-box;
+  min-width: 0;
+}
+.yuani-org-tree .yuani-tree [role='treeitem'] > .yuani-tree-row {
+  min-height: 54px;
+  border: 1px solid var(--yuani-border);
+  box-shadow: var(--yuani-shadow);
+  border-radius: 11px;
+  background: var(--yuani-surface);
+  padding: 9px 11px;
+  gap: 9px;
+}
+.yuani-org-tree .yuani-tree [role='treeitem'][aria-expanded] > .yuani-tree-row {
+  padding-inline-end: 6px;
+}
+.yuani-org-tree .yuani-tree [role='treeitem'][aria-selected='true'] > .yuani-tree-row {
+  color: var(--yuani-primary);
+  border-color: var(--yuani-primary);
+  background: var(--yuani-primary-soft);
+  box-shadow: inset 3px 0 var(--yuani-primary);
+}
+.yuani-org-tree .yuani-tree-arrow {
+  order: 1;
+  margin: 0;
+  min-height: 30px;
+}
+.yuani-org-face {
+  width: 30px;
+  min-height: 30px;
+  border-radius: 9px;
+  background: var(--yuani-primary-soft);
+  color: var(--yuani-primary);
+}
+.yuani-org-tree .yuani-org-face svg {
+  color: inherit;
+}
+.yuani-org-details {
+  display: grid;
+  min-width: 0;
+  flex: 1;
+  gap: 2px;
+}
+.yuani-org-details strong {
+  font-size: var(--yuani-text-sm);
+  font-weight: 600;
+}
+.yuani-org-details small,
+.yuani-org-count {
+  color: var(--yuani-muted);
+  font-size: var(--yuani-text-xs);
+  font-weight: 400;
+}
+.yuani-org-count {
+  text-align: center;
+  min-width: 18px;
+  font-variant-numeric: tabular-nums;
+  padding: 1px 3px;
+  background: var(--yuani-canvas);
+  border-radius: 6px;
+}
+.yuani-org-tree .yuani-tree [role='group'] {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  grid-template-columns: minmax(0, 1fr);
+}
+.yuani-org-tree [role='none'] {
+  position: relative;
+}
+.yuani-org-tree [role='none'] > [role='treeitem'] {
+  padding-inline-start: var(--org-indent);
+  padding-block-start: 10px;
+}
+.yuani-org-tree [role='none'] > [role='treeitem']::before,
+.yuani-org-tree [role='none'] > [role='treeitem']::after {
+  content: '';
+  position: absolute;
+  inset-inline-start: calc(var(--org-indent) * 0.5);
+  inset-block-start: 0;
+  width: calc(var(--org-indent) * 0.5);
+  height: 37px;
+  border-inline-start: 1px solid var(--org-line);
+  pointer-events: none;
+}
+.yuani-org-tree [role='none'] > [role='treeitem']::before {
+  border-block-end: 1px solid var(--org-line);
+  border-end-start-radius: 8px;
+}
+.yuani-org-tree [role='none'] > [role='treeitem']::after {
+  height: 100%;
+}
+.yuani-org-tree [role='none'] > [role='treeitem']:last-child::after {
+  display: none;
+}
+
+/* A shallow split keeps all cards readable. Wider sibling sets and deep
+   descendants keep vertical reporting lines instead of a nested scroller. */
+@container yuani-org (min-width:570px) {
+  .yuani-org-tree .yuani-tree:has(> :nth-child(2)):not(:has(> :nth-child(4))) {
+    grid-template-columns: none;
+    grid-auto-flow: column;
+    grid-auto-columns: minmax(0, 1fr);
+    align-items: start;
+  }
+  .yuani-org-tree
+    .yuani-tree
+    > [role='treeitem']:only-child:has(> [role='group'] > [role='none'] > :nth-child(2)):not(
+      :has(> [role='group'] > [role='none'] > :nth-child(4))
+    ) {
+    & > .yuani-tree-row {
+      width: fit-content;
+      min-width: 200px;
+      max-width: 100%;
+      margin-inline: auto;
+    }
+    & > [role='group'] > [role='none'] {
+      display: grid;
+      grid-auto-flow: column;
+      grid-auto-columns: minmax(0, 1fr);
+      align-items: start;
+      &::before {
+        content: '';
+        position: absolute;
+        inset-inline-start: 50%;
+        inset-block-start: 0;
+        height: 16px;
+        border-inline-start: 1px solid var(--org-line);
+      }
+      & > [role='treeitem'] {
+        padding: 32px 5px 0;
+        &::before {
+          border-block-end: 0;
+          border-radius: 0;
+          inset-block-start: 16px;
+          inset-inline-start: 50%;
+          width: 0;
+          height: 16px;
+        }
+        &::after {
+          display: block;
+          border-block-start: 1px solid var(--org-line);
+          border-inline-start: 0;
+          inset-block-start: 16px;
+          inset-inline-start: 0;
+          width: 100%;
+          height: 0;
+        }
+        &:first-child::after {
+          width: 50%;
+          inset-inline-start: 50%;
+        }
+        &:last-child::after {
+          width: 50%;
+        }
+      }
+    }
+  }
+}
+@container yuani-org (max-width:350px) {
+  .yuani-org-tree .yuani-tree {
+    --org-indent: 16px;
+  }
+  .yuani-org-tree .yuani-tree [role='treeitem'] > .yuani-tree-row {
+    padding-inline: 8px;
+    gap: 5px;
+  }
+}
+@container yuani-org (max-width:225px) {
+  .yuani-org-tree .yuani-tree {
+    --org-indent: 10px;
+  }
+  .yuani-org-tree .yuani-org-count {
+    display: none;
+  }
+}
+@media (hover: hover) {
+  .yuani-org-tree
+    .yuani-tree
+    [role='treeitem']:not([aria-disabled], [aria-selected='true'])
+    > .yuani-tree-row:hover {
+    border-color: var(--org-line);
+    background: var(--yuani-canvas);
+  }
+  .yuani-check-tree [role='treeitem']:not([aria-disabled]) > .yuani-tree-row:hover .yuani-check-square {
+    border-color: var(--yuani-primary);
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .yuani-check-square,
+  .yuani-org-tree .yuani-tree-row {
+    transition:
+      background-color var(--yuani-duration-base),
+      border-color var(--yuani-duration-base),
+      box-shadow var(--yuani-duration-base),
+      color var(--yuani-duration-fast),
+      scale var(--yuani-duration-fast);
+  }
+  .yuani-check-square svg,
+  .yuani-check-title mark,
+  .yuani-org-tree [aria-selected='true'] > .yuani-tree-row .yuani-org-face {
+    animation: yuani-branch-select var(--yuani-duration-base) var(--yuani-ease-out);
+  }
+  @keyframes yuani-branch-select {
+    from {
+      opacity: 0.2;
+      scale: 0.75;
+    }
+  }
+}
+@media (forced-colors: active) {
+  .yuani-check-tree .yuani-check-square {
+    border-color: ButtonText;
+  }
+  .yuani-check-tree .yuani-check-square svg {
+    color: ButtonText;
+  }
+}

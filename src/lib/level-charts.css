@@ -1,0 +1,54 @@
+.yuani-liquid,
+.yuani-bullet {
+  font-family: var(--yuani-font);
+  user-select: none;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .yuani-chart[data-motion='true'] .yl-wave {
+    animation: yuani-tide linear infinite;
+  }
+  .yuani-chart[data-motion='true'] .yl-pearl {
+    animation: yuani-fizz ease-in-out infinite;
+  }
+  .yuani-chart[data-motion='true'] .yl-rim {
+    transition:
+      stroke-opacity 0.28s,
+      stroke-width 0.28s,
+      stroke 0.38s;
+  }
+  .yuani-chart[data-motion='true'] :is(.yb-focus, .yb-actual, .yb-band) {
+    transition:
+      opacity 0.25s var(--yuani-ease-out),
+      fill 0.36s,
+      x 0.45s var(--yuani-ease-out);
+  }
+  .yuani-chart[data-motion='true'] .yb-band {
+    transition-property: x, width, fill;
+    transition-duration: 0.45s;
+    transition-timing-function: var(--yuani-ease-out);
+  }
+  @keyframes yuani-tide {
+    from {
+      transform: translateX(0);
+    }
+    to {
+      transform: translateX(-200px);
+    }
+  }
+  @keyframes yuani-fizz {
+    0% {
+      opacity: 0;
+      transform: translate(1px, 65px);
+    }
+    25% {
+      opacity: 0.38;
+    }
+    70% {
+      opacity: 0.24;
+    }
+    100% {
+      opacity: 0;
+      transform: translate(-5px, -125px);
+    }
+  }
+}

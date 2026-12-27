@@ -1,0 +1,391 @@
+.yuani-eval-quality {
+  container: eval-quality / inline-size;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 14px;
+  padding: 16px;
+  min-width: 0;
+  max-width: 100%;
+  border: 1px solid var(--yuani-border);
+  border-radius: var(--yuani-radius-lg);
+  background: var(--yuani-surface);
+  color: var(--yuani-text);
+  font: var(--yuani-text-md) / 1.5 var(--yuani-font);
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+}
+.yuani-eval-quality,
+.yuani-eval-quality * {
+  box-sizing: border-box;
+}
+.yuani-eval-quality :where(span, strong, b, small, div, button, input) {
+  min-width: 0;
+  max-width: 100%;
+}
+.yuani-eval-quality small {
+  display: block;
+  color: var(--yuani-muted);
+  font-size: var(--yuani-text-sm);
+}
+.yeq-line,
+.yuani-eval-quality button {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.yuani-eval-quality button {
+  justify-content: center;
+  color: inherit;
+  min-height: 36px;
+  padding: 6px 10px;
+  border: 1px solid var(--yuani-border);
+  background-color: var(--yuani-surface);
+  border-radius: var(--yuani-radius-md);
+  font: inherit;
+  font-size: 13px;
+  cursor: pointer;
+  overflow-wrap: anywhere;
+}
+.yuani-eval-quality :is(button, input):focus-visible {
+  outline: 2px solid var(--yuani-primary);
+  outline-offset: 2px;
+}
+.yuani-eval-quality :disabled {
+  cursor: default;
+}
+.yuani-eval-quality :disabled:not(.yeq-row) {
+  opacity: 0.58;
+}
+.yeq-head svg,
+.yeq-stats b {
+  color: var(--yuani-primary);
+}
+.yeq-head small,
+.yeq-stats > div + div,
+.yeq-actions .yeq-apply {
+  margin-inline-start: auto;
+}
+.yeq-summary {
+  border-radius: var(--yuani-radius-md);
+  padding: 14px;
+  background:
+    radial-gradient(ellipse at left top, var(--yuani-primary-soft), transparent 90%), var(--yuani-canvas);
+}
+.yeq-stats {
+  gap: 14px;
+  align-items: baseline;
+}
+.yeq-stats b {
+  display: block;
+  font-size: 24px;
+  line-height: 1.25;
+  font-weight: 650;
+  letter-spacing: -0.04em;
+}
+.yeq-means {
+  gap: 16px;
+  color: var(--yuani-text);
+  font-weight: 600;
+  font-size: 17px;
+}
+.yeq-means small {
+  font-weight: 400;
+}
+.yeq-means svg {
+  color: var(--yuani-muted);
+}
+.yeq-rate {
+  width: 56%;
+  min-width: min(146px, 100%);
+}
+.yeq-rate > div {
+  background: var(--yuani-border);
+  height: 7px;
+  border-radius: 6px;
+  margin-top: 9px;
+  overflow: hidden;
+}
+.yeq-rate i {
+  display: block;
+  background: linear-gradient(to right, var(--yuani-primary), var(--yuani-success));
+  height: 100%;
+  transform-origin: left;
+  border-radius: inherit;
+}
+.yeq-control {
+  margin: 10px 0 6px;
+  font-size: 13px;
+}
+.yeq-control strong {
+  color: var(--yuani-primary);
+  display: inline-block;
+  min-width: 52px;
+}
+.yeq-control button,
+.yeq-page button {
+  width: 36px;
+  padding: 0;
+}
+.yeq-control input {
+  margin: 0;
+  flex: 1;
+  min-width: min(60px, 100%);
+  height: 34px;
+  appearance: none;
+  border: 0;
+  border-radius: 6px;
+  background:
+    linear-gradient(var(--yuani-primary) 0 0) left center no-repeat,
+    linear-gradient(var(--yuani-control-border) 0 0) left center no-repeat;
+  cursor: pointer;
+}
+.yeq-control input::-webkit-slider-thumb {
+  appearance: none;
+  width: 17px;
+  height: 17px;
+  background: var(--yuani-primary);
+  border: 3px solid var(--yuani-surface);
+  box-shadow:
+    0 0 0 1px var(--yuani-primary),
+    0 2px 6px #14294720;
+  border-radius: 50%;
+}
+.yeq-control input::-moz-range-thumb {
+  width: 11px;
+  height: 11px;
+  background: var(--yuani-primary);
+  border: 3px solid var(--yuani-surface);
+  box-shadow: 0 0 0 1px var(--yuani-primary);
+  border-radius: 50%;
+}
+.yeq-views {
+  gap: 6px;
+}
+.yeq-views button {
+  flex: auto;
+  padding: 6px 7px;
+}
+.yuani-eval-quality button[aria-pressed='true'] {
+  color: var(--yuani-primary);
+  background-color: var(--yuani-primary-soft);
+  border-color: color-mix(in srgb, var(--yuani-primary) 45%, var(--yuani-border));
+}
+.yeq-list {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 8px;
+}
+.yeq-list button.yeq-row {
+  --color: var(--yuani-control-border);
+  --ink: var(--yuani-muted);
+  --bg: var(--yuani-canvas);
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 22% minmax(0, auto);
+  gap: 16px;
+  text-align: left;
+  padding: 10px 12px;
+}
+.yeq-list button.yeq-row[data-tone='low'] {
+  --color: var(--yuani-warning);
+  --ink: var(--yuani-warning-text);
+  --bg: var(--yuani-warning-soft);
+}
+.yeq-list button.yeq-row[data-tone='high'] {
+  --color: var(--yuani-success);
+  --ink: var(--yuani-success-text);
+  --bg: var(--yuani-success-soft);
+}
+.yeq-desc small {
+  margin-top: 3px;
+}
+.yeq-track {
+  height: 5px;
+  background: var(--yuani-border);
+  border-radius: 6px;
+  position: relative;
+}
+.yeq-track i {
+  position: absolute;
+  display: block;
+  border-radius: 6px;
+}
+.yeq-distance {
+  height: 100%;
+  background: var(--color);
+}
+.yeq-start,
+.yeq-end {
+  width: 11px;
+  height: 11px;
+  top: -3px;
+  border: 2px solid var(--yuani-control-border);
+  transform: translateX(-50%);
+  z-index: 1;
+  background: var(--yuani-surface);
+}
+.yeq-end {
+  background: var(--color);
+  border-color: var(--yuani-surface);
+}
+.yeq-limit {
+  height: 17px;
+  top: -6px;
+  width: 2px;
+  background: var(--yuani-primary);
+  z-index: 2;
+  transform: translateX(-1px);
+}
+.yeq-row b {
+  justify-self: end;
+  max-width: 9em;
+  color: var(--ink);
+  background: var(--bg);
+  border-radius: 6px;
+  font-weight: 600;
+  padding: 3px 7px;
+  font-size: 12px;
+}
+.yeq-empty {
+  padding: 18px;
+  text-align: center;
+}
+.yeq-page {
+  justify-content: end;
+}
+.yeq-actions {
+  border-top: 1px solid var(--yuani-border);
+  padding-top: 12px;
+}
+.yeq-actions button {
+  background: var(--yuani-primary-soft);
+  color: var(--yuani-primary);
+  border-color: transparent;
+}
+.yeq-actions button.yeq-apply {
+  min-height: 40px;
+  padding: 8px 14px;
+  color: var(--yuani-on-primary);
+  background: var(--yuani-primary);
+}
+@container eval-quality (max-width:390px) {
+  .yeq-list button.yeq-row {
+    grid-template-columns: minmax(0, 1fr) minmax(0, auto);
+    gap: 13px 6px;
+  }
+  .yeq-track {
+    grid-row: 2;
+    grid-column: 1/-1;
+    margin: 0 5px 5px;
+  }
+  .yeq-views button {
+    flex: 1 0 28%;
+  }
+  .yeq-means {
+    gap: 7px;
+    font-size: 15px;
+  }
+  .yeq-control span {
+    flex: 0 0 100%;
+  }
+  .yeq-control button {
+    flex-shrink: 0;
+  }
+  .yeq-rate {
+    width: 100%;
+  }
+}
+@container eval-quality (max-width:270px) {
+  .yeq-list button.yeq-row {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .yeq-row b {
+    justify-self: start;
+  }
+  .yeq-means {
+    flex-basis: 100%;
+  }
+  .yeq-views button {
+    flex-basis: 45%;
+  }
+}
+@media (hover: hover) {
+  .yuani-eval-quality button:enabled:hover {
+    border-color: var(--yuani-primary);
+  }
+  .yeq-actions button.yeq-apply:enabled:hover {
+    background: var(--yuani-primary-hover);
+  }
+}
+@media (pointer: coarse) {
+  .yuani-eval-quality button,
+  .yeq-actions button.yeq-apply,
+  .yeq-control input {
+    min-height: 44px;
+  }
+  .yeq-page button,
+  .yeq-control button {
+    width: 44px;
+  }
+}
+@media (forced-colors: active) {
+  .yeq-control input {
+    appearance: auto;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .yuani-eval-quality button {
+    transition:
+      background-color var(--yuani-duration-base),
+      border-color var(--yuani-duration-base),
+      transform var(--yuani-duration-base) var(--yuani-ai-ease);
+  }
+  .yuani-eval-quality button:enabled:active {
+    transform: scale(0.985);
+  }
+  .yeq-row,
+  .yeq-stats b,
+  .yeq-empty {
+    animation: yeq-enter var(--yuani-ai-suggest-duration) var(--yuani-ai-ease) backwards;
+  }
+  .yeq-row:nth-child(2) {
+    animation-delay: 32ms;
+  }
+  .yeq-row:nth-child(3) {
+    animation-delay: 64ms;
+  }
+  .yeq-row:nth-child(4) {
+    animation-delay: 96ms;
+  }
+  .yeq-track i {
+    transition:
+      left var(--yuani-duration-base) var(--yuani-ai-ease),
+      width var(--yuani-duration-base) var(--yuani-ai-ease),
+      background-color var(--yuani-duration-base);
+  }
+  .yeq-rate i {
+    transition: transform var(--yuani-ai-accept-duration) var(--yuani-ai-ease);
+  }
+  .yeq-distance {
+    transform-origin: left;
+    animation: yeq-draw var(--yuani-ai-link-duration) var(--yuani-ai-ease);
+  }
+  @keyframes yeq-enter {
+    from {
+      opacity: 0;
+      transform: translateY(5px);
+    }
+    to {
+      opacity: 1;
+      transform: none;
+    }
+  }
+  @keyframes yeq-draw {
+    from {
+      transform: scaleX(0);
+    }
+    to {
+      transform: scaleX(1);
+    }
+  }
+}

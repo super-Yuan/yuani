@@ -1,0 +1,115 @@
+.yuani-treemap,
+.yuani-sunburst {
+  font-family: var(--yuani-font);
+  font-variant-numeric: tabular-nums;
+}
+.yh-mark[data-dim='true'] {
+  opacity: 0.57;
+}
+.yh-type,
+.yh-center {
+  pointer-events: none;
+}
+.yh-trail,
+.yh-path,
+.yh-path > span,
+.yh-trail button {
+  display: flex;
+  align-items: center;
+  min-width: 0;
+  gap: 4px;
+}
+.yh-trail {
+  margin-top: 10px;
+  flex-wrap: wrap;
+  color: var(--yuani-muted);
+  font-size: var(--yuani-text-xs);
+  gap: 6px;
+}
+.yh-path {
+  flex-wrap: wrap;
+  gap: 2px;
+}
+.yh-path b {
+  color: var(--yuani-text);
+  font-weight: 610;
+  overflow-wrap: anywhere;
+}
+.yh-path svg {
+  flex-shrink: 0;
+}
+.yh-total {
+  margin-left: auto;
+  overflow-wrap: anywhere;
+}
+.yh-trail button {
+  border: 0;
+  box-sizing: border-box;
+  background: none;
+  font: inherit;
+  color: var(--yuani-primary);
+  padding: 4px 6px;
+  min-height: 32px;
+  cursor: pointer;
+  border-radius: var(--yuani-radius-md);
+  overflow-wrap: anywhere;
+}
+.yh-trail > button {
+  background: var(--yuani-canvas);
+  width: 32px;
+  justify-content: center;
+  flex-shrink: 0;
+}
+.yh-trail button:disabled {
+  color: var(--yuani-muted);
+  opacity: 0.55;
+  cursor: default;
+}
+.yh-trail button:enabled:hover {
+  background: var(--yuani-primary-soft);
+  color: var(--yuani-primary-hover);
+}
+.yh-trail button:focus-visible {
+  outline: 2px solid var(--yuani-primary);
+  outline-offset: 2px;
+}
+.yh-trail + .yuani-chart-key {
+  margin-top: 4px;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .yuani-chart[data-motion='true'] .yh-trail button {
+    transition:
+      background-color var(--yuani-duration-base),
+      color var(--yuani-duration-base),
+      transform var(--yuani-duration-fast);
+  }
+  .yuani-chart[data-motion='true'] .yh-trail button:enabled:active {
+    transform: scale(0.94);
+  }
+  .yuani-chart[data-motion='true'] .yh-mark {
+    transition: opacity var(--yuani-duration-base) var(--yuani-ease-out);
+  }
+  .yuani-chart[data-motion='true'] .yh-mark :is(path, rect) {
+    transition:
+      fill var(--yuani-duration-slow),
+      stroke var(--yuani-duration-base);
+  }
+  .yuani-chart[data-motion='true'] .yh-type,
+  .yuani-chart[data-motion='true'] .yh-ring {
+    animation: yh-appear var(--yuani-duration-base) var(--yuani-ease-out);
+  }
+  .yuani-chart[data-motion='true'] .yh-center {
+    animation: yh-rise var(--yuani-duration-base) var(--yuani-ease-out);
+  }
+  @keyframes yh-appear {
+    from {
+      opacity: 0;
+    }
+  }
+  @keyframes yh-rise {
+    from {
+      opacity: 0;
+      transform: translateY(4px);
+    }
+  }
+}

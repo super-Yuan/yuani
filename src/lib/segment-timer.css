@@ -1,0 +1,152 @@
+.yuani-segmented {
+  --yuani-segment-x: 0px;
+  --yuani-segment-width: 0px;
+  position: relative;
+  isolation: isolate;
+  display: inline-flex;
+  align-items: stretch;
+  gap: var(--yuani-space-1);
+  width: fit-content;
+  min-width: 0;
+  max-width: 100%;
+  padding: var(--yuani-space-1);
+  overflow-x: auto;
+  scrollbar-width: thin;
+  scrollbar-color: var(--yuani-border) transparent;
+  vertical-align: middle;
+  box-sizing: border-box;
+  border-radius: min(var(--yuani-radius-lg), calc(var(--yuani-radius-md) + 2px));
+  background: var(--yuani-canvas);
+  box-shadow: inset 0 0 0 1px var(--yuani-border);
+  font: 500 var(--yuani-text-sm) / 1.45 var(--yuani-font);
+}
+.yuani-segmented[data-block] {
+  display: flex;
+  width: 100%;
+}
+.yuani-segmented[data-ready]::before {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  pointer-events: none;
+  left: 0;
+  top: var(--yuani-space-1);
+  bottom: var(--yuani-space-1);
+  transform: translateX(var(--yuani-segment-x));
+  width: var(--yuani-segment-width);
+  border-radius: var(--yuani-radius-md);
+  background: var(--yuani-surface);
+  box-shadow:
+    0 1px 4px #182a501a,
+    0 1px 2px #182a500a;
+}
+.yuani-segmented > button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  flex: 0 0 auto;
+  box-sizing: border-box;
+  min-height: 32px;
+  padding: 6px var(--yuani-space-3);
+  margin: 0;
+  border: 0;
+  border-radius: var(--yuani-radius-md);
+  background: transparent;
+  font: inherit;
+  white-space: nowrap;
+  color: var(--yuani-muted);
+  cursor: pointer;
+  touch-action: manipulation;
+}
+.yuani-segmented[data-block] > button {
+  flex: 1 0 0;
+  min-width: max-content;
+  padding-inline: var(--yuani-space-2);
+}
+.yuani-segmented > button > span {
+  display: inline-flex;
+}
+.yuani-segmented > button[aria-checked='true'] {
+  color: var(--yuani-primary);
+}
+.yuani-segmented:not([data-ready]) > button[aria-checked='true'] {
+  background: var(--yuani-surface);
+}
+.yuani-segmented > button:enabled[aria-checked='false']:hover {
+  color: var(--yuani-text);
+  background: color-mix(in srgb, var(--yuani-surface) 60%, transparent);
+}
+.yuani-segmented > button:disabled {
+  cursor: not-allowed;
+  opacity: 0.52;
+}
+.yuani-segmented > button:focus-visible {
+  outline: 2px solid var(--yuani-primary);
+  outline-offset: 1px;
+}
+.yuani-countdown {
+  display: inline-flex;
+  position: relative;
+  font: 650 var(--yuani-text-xl) / 1.25 var(--yuani-font);
+  font-variant-numeric: tabular-nums;
+  color: var(--yuani-text);
+  vertical-align: middle;
+}
+.yuani-countdown-label {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+.yuani-countdown-clock {
+  display: flex;
+  gap: 0.025em;
+}
+.yuani-countdown-cell {
+  display: inline-grid;
+  overflow: clip;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .yuani-segmented[data-ready]::before {
+    transition:
+      transform var(--yuani-duration-slow) var(--yuani-ease-out),
+      width var(--yuani-duration-base) var(--yuani-ease-out);
+  }
+  .yuani-segmented > button {
+    transition:
+      color var(--yuani-duration-fast),
+      background-color var(--yuani-duration-fast),
+      scale var(--yuani-duration-base) var(--yuani-ease-out);
+  }
+  .yuani-segmented > button:enabled:active {
+    scale: 0.95;
+  }
+  .yuani-countdown-cell > span {
+    animation: yuani-countdown-tick var(--yuani-duration-slow) var(--yuani-ease-out);
+  }
+  @keyframes yuani-countdown-tick {
+    from {
+      opacity: 0.12;
+      transform: translateY(-0.48em) scaleY(0.82);
+    }
+    68% {
+      opacity: 1;
+      transform: translateY(0.025em) scaleY(1.02);
+    }
+  }
+}
+@media (forced-colors: active) {
+  .yuani-segmented {
+    outline: 1px solid ButtonText;
+  }
+  .yuani-segmented > button[aria-checked='true'] {
+    box-shadow: none;
+    border-bottom: 3px solid Highlight;
+  }
+  .yuani-segmented > button:disabled {
+    color: GrayText;
+    opacity: 1;
+  }
+}

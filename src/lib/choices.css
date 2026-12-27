@@ -1,0 +1,194 @@
+.yuani-mentions textarea.yuani-input {
+  display: block;
+  padding-block: var(--yuani-space-2);
+  line-height: 1.7;
+  resize: none;
+}
+.yuani-field:has(:is(.yuani-mentions, .yuani-multi) [aria-invalid='true']) {
+  color: var(--yuani-danger-text);
+}
+.yuani-choice-panel .yuani-select-option > :is(.yuani-choice-icon, .yuani-choice-tick) {
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+}
+.yuani-choice-tick {
+  width: 16px;
+  height: 16px;
+  box-sizing: border-box;
+  border-radius: min(5px, var(--yuani-radius-sm));
+  background-color: var(--yuani-surface);
+  border: 1.5px solid var(--yuani-control-border);
+  color: var(--yuani-on-primary);
+}
+.yuani-select-option[aria-selected='true'] > .yuani-choice-tick {
+  border-color: var(--yuani-primary);
+  background-color: var(--yuani-primary);
+}
+.yuani-multi-field {
+  display: flex;
+  align-items: center;
+  gap: var(--yuani-space-1);
+  padding-inline: var(--yuani-space-2);
+  cursor: pointer;
+}
+.yuani-multi-field[data-search] {
+  cursor: text;
+}
+.yuani-multi-field[data-disabled] {
+  cursor: not-allowed;
+  opacity: 0.55;
+}
+.yuani-multi-field:not([data-disabled]):hover {
+  border-color: color-mix(in srgb, var(--yuani-focus) 60%, var(--yuani-control-border));
+}
+.yuani-multi-field:has([aria-invalid='true']) {
+  --yuani-focus: var(--yuani-danger);
+  border-color: var(--yuani-focus);
+}
+.yuani-multi-values {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  flex-wrap: wrap;
+  min-width: 0;
+  gap: var(--yuani-space-1);
+}
+.yuani-multi-token {
+  display: inline-flex;
+  align-items: center;
+  box-sizing: border-box;
+  padding-inline-start: var(--yuani-space-2);
+  gap: 2px;
+  max-width: 100%;
+  min-height: var(--yuani-space-6);
+  color: var(--yuani-primary);
+  background: var(--yuani-primary-soft);
+  border-radius: var(--yuani-radius-sm);
+  font-size: var(--yuani-text-sm);
+  font-weight: 500;
+  user-select: none;
+}
+.yuani-multi-token > span {
+  min-width: 0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.yuani-multi-token[data-fixed] {
+  background: var(--yuani-canvas);
+  color: var(--yuani-muted);
+  padding-inline-end: var(--yuani-space-2);
+}
+.yuani-multi-values input {
+  font: inherit;
+  min-width: min(24px, 100%);
+  width: 0;
+  flex: 1;
+  box-sizing: border-box;
+  height: max(1.5em, var(--yuani-space-6));
+  margin: 0;
+  padding: 0 var(--yuani-space-1);
+  border: none;
+  border-radius: 0;
+  outline: none;
+  background: none;
+  box-shadow: none;
+  cursor: inherit;
+  color: inherit;
+}
+.yuani-multi-values input:not(:placeholder-shown) {
+  min-width: min(76px, 100%);
+}
+.yuani-multi-field:focus-within .yuani-multi-values input:focus-visible {
+  outline: none;
+}
+.yuani-multi-values input:read-only {
+  min-width: 4px;
+  caret-color: transparent;
+}
+.yuani-multi-values input::placeholder {
+  color: var(--yuani-muted);
+  opacity: 1;
+}
+.yuani-multi-field button,
+.yuani-multi-arrow {
+  display: grid;
+  place-items: center;
+  flex: none;
+  box-sizing: border-box;
+  width: var(--yuani-space-6);
+  height: var(--yuani-space-6);
+  border: none;
+  padding: 0;
+  border-radius: var(--yuani-radius-sm);
+  background: transparent;
+  color: var(--yuani-muted);
+  cursor: pointer;
+}
+.yuani-multi-token button {
+  color: inherit;
+}
+.yuani-multi-field[data-disabled] :is(button, .yuani-multi-arrow) {
+  cursor: not-allowed;
+}
+.yuani-multi-field button:focus-visible {
+  outline: 2px solid var(--yuani-primary);
+  outline-offset: -2px;
+}
+.yuani-multi-field button:hover:enabled {
+  color: var(--yuani-primary-hover);
+  background: color-mix(in srgb, var(--yuani-primary) 12%, transparent);
+}
+.yuani-multi-field[data-open] .yuani-multi-arrow {
+  color: var(--yuani-primary);
+  rotate: 180deg;
+}
+.yuani-multi-summary {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  white-space: nowrap;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .yuani-multi-field button,
+  .yuani-choice-tick {
+    transition:
+      color var(--yuani-duration-fast),
+      background-color var(--yuani-duration-base),
+      border-color var(--yuani-duration-base),
+      scale var(--yuani-duration-fast);
+  }
+  .yuani-multi-field button:active:enabled {
+    scale: 0.91;
+  }
+  .yuani-multi-arrow {
+    transition:
+      rotate var(--yuani-duration-base) var(--yuani-ease-out),
+      color var(--yuani-duration-fast);
+  }
+  .yuani-multi-token {
+    animation: yuani-multi-in var(--yuani-duration-base) cubic-bezier(0.22, 0.8, 0.32, 1.18);
+    transform-origin: 20% center;
+  }
+  @keyframes yuani-multi-in {
+    from {
+      scale: 0.86;
+      opacity: 0;
+    }
+  }
+}
+@media (forced-colors: active) {
+  .yuani-multi-field:focus-within {
+    outline: 2px solid Highlight;
+    outline-offset: 2px;
+  }
+  .yuani-multi-token {
+    outline: 1px solid CanvasText;
+  }
+  .yuani-choice-tick {
+    color: Highlight;
+  }
+}

@@ -1,0 +1,341 @@
+.yta-wrap {
+  min-width: 0;
+  width: 100%;
+  position: relative;
+}
+.yta-config,
+.yta-range-tools {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  min-width: 0;
+  gap: var(--yuani-space-2);
+  color: var(--yuani-muted);
+  font: var(--yuani-text-sm) / 1.5 var(--yuani-font);
+}
+.yta-config {
+  margin-bottom: var(--yuani-space-3);
+}
+.yta-range-tools {
+  margin-top: var(--yuani-space-2);
+  min-height: 32px;
+}
+.yta-range-tools [role='alert'] {
+  color: var(--yuani-danger-text);
+  overflow-wrap: anywhere;
+}
+.yta-range-tools [role='status'] {
+  color: var(--yuani-primary);
+  font-variant-numeric: tabular-nums;
+}
+.yta-range-tools button[aria-pressed='true'] {
+  background: var(--yuani-primary-soft);
+}
+.yta-priority {
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  color: var(--yuani-on-primary);
+  background: var(--yuani-primary);
+  font-size: 11px;
+}
+.yta-expand {
+  margin-inline-end: 5px;
+  vertical-align: middle;
+}
+.yta-expand[aria-expanded='false'] > svg {
+  rotate: -90deg;
+}
+.yuani-table > tbody > tr.yta-expanded > td {
+  padding-block: var(--yuani-space-3);
+  background: var(--yuani-canvas);
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+.yuani-table > tbody > tr > td[data-grid-cell] {
+  user-select: none;
+  -webkit-user-select: none;
+  cursor: cell;
+}
+.yuani-table > tbody > tr > td[data-grid-cell] .yuani-edit-field {
+  user-select: text;
+  -webkit-user-select: text;
+  cursor: auto;
+}
+.yuani-table > tbody > tr > td[data-grid-cell] > .yuani-edit-value {
+  min-width: 26px;
+  margin-inline-start: 4px;
+}
+.yuani-table > tbody > tr > td[data-grid-cell][data-grid-selected],
+.yuani-table > tbody > tr:hover > td[data-grid-cell][data-grid-selected] {
+  background: color-mix(in srgb, var(--yuani-primary) 10%, var(--yuani-surface));
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--yuani-primary) 32%, transparent);
+}
+.yuani-table > tbody > tr > td[data-grid-cell]:focus {
+  outline: 2px solid var(--yuani-primary);
+  outline-offset: -2px;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .yta-expand svg {
+    transition: rotate var(--yuani-duration-base) var(--yuani-ease-out);
+  }
+  .yta-priority,
+  .yta-expanded > td > div,
+  .yta-range-tools [role] {
+    animation: yuani-table-enter var(--yuani-duration-base) var(--yuani-ease-out);
+  }
+  .yuani-table > tbody > tr > td[data-grid-cell] {
+    transition:
+      background-color var(--yuani-duration-fast),
+      box-shadow var(--yuani-duration-fast);
+  }
+}
+.yta-live {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+.yuani-table[data-sticky] > thead {
+  position: sticky;
+  top: 0;
+  z-index: 3;
+  box-shadow: 0 1px var(--yuani-border);
+}
+.yuani-table > thead > tr > th[data-leaf] {
+  position: relative;
+}
+.yuani-table > thead > tr > th[scope='colgroup'] {
+  text-align: center;
+  color: var(--yuani-text);
+  border-bottom: 1px solid var(--yuani-border);
+}
+.yuani-table > thead > tr > th[scope='colgroup']:not(:first-child),
+.yuani-table > thead > tr > th[scope='colgroup'] + th,
+.yuani-table > tbody > tr > td[rowspan]:not([rowspan='1']) {
+  border-inline-start: 1px solid var(--yuani-border);
+}
+.yuani-table > tbody > tr > td[rowspan]:not([rowspan='1']) {
+  border-inline-start: 0;
+  border-inline-end: 1px solid var(--yuani-border);
+  font-weight: 550;
+  background: var(--yuani-canvas);
+}
+.yuani-table > tfoot > tr > td {
+  border-top: 1px solid var(--yuani-control-border);
+  padding: var(--yuani-cell-y) var(--yuani-cell-x);
+  font-weight: 600;
+  background: var(--yuani-canvas);
+}
+.yuani-table:not([data-unpinned]) > :is(thead, tbody, tfoot) > tr > :is(th, td)[data-pin] {
+  position: sticky;
+  z-index: 1;
+  box-shadow: 1px 0 var(--yuani-border);
+}
+.yuani-table:not([data-unpinned]) > :is(thead, tbody, tfoot) > tr > :is(th, td)[data-pin='right'] {
+  box-shadow: -1px 0 var(--yuani-border);
+}
+.yuani-table > tbody > tr > td[data-pin] {
+  background-color: var(--yuani-surface);
+}
+.yuani-table > tbody > tr:hover > td[data-pin] {
+  background-color: var(--yuani-canvas);
+}
+.yuani-table > tbody > tr[data-selected] > td {
+  background-color: var(--yuani-primary-soft);
+}
+.yuani-table > :is(thead, tbody, tfoot) > tr > .yta-choice {
+  width: 44px;
+  box-sizing: border-box;
+  text-align: center;
+  padding-inline: var(--yuani-space-2);
+}
+.yta-batch,
+.yta-filter-tools {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--yuani-space-3);
+}
+.yta-batch {
+  padding: var(--yuani-space-2) var(--yuani-space-3);
+  margin-bottom: var(--yuani-space-2);
+  border-radius: var(--yuani-radius-md);
+  color: var(--yuani-primary);
+  background: var(--yuani-primary-soft);
+  font: var(--yuani-text-sm) / 1.5 var(--yuani-font);
+}
+.yta-batch > .yta-link {
+  margin-right: auto;
+}
+.yta-batch .yuani-button,
+.yta-filter-tools .yuani-button,
+.yta-filter-panel .yuani-input {
+  min-height: 30px;
+  font-size: var(--yuani-text-sm);
+}
+.yta-link,
+.yta-icon {
+  cursor: pointer;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--yuani-primary);
+  font: inherit;
+  min-height: 26px;
+  border-radius: var(--yuani-radius-sm);
+}
+.yta-link:hover {
+  text-decoration: underline;
+}
+.yuani-table-empty .yta-link {
+  margin-inline-start: var(--yuani-space-3);
+}
+.yta-icon {
+  display: inline-grid;
+  place-items: center;
+  width: 24px;
+  color: var(--yuani-muted);
+}
+.yta-icon:is(:hover, [data-active], [aria-expanded='true']) {
+  background: var(--yuani-primary-soft);
+  color: var(--yuani-primary);
+}
+.yta-icon[data-active] > svg {
+  fill: currentColor;
+}
+.yta-filter-panel {
+  display: grid;
+  gap: var(--yuani-space-3);
+  font-weight: 400;
+  text-align: start;
+  min-width: 0;
+}
+.yta-filter-panel .yuani-input {
+  width: 100%;
+  min-width: 0;
+}
+.yta-filter-tools {
+  justify-content: space-between;
+  padding-top: var(--yuani-space-2);
+  border-top: 1px solid var(--yuani-border);
+}
+.yta-options {
+  max-height: 192px;
+  overflow: auto;
+  scrollbar-width: thin;
+  overscroll-behavior: contain;
+}
+.yta-options label {
+  display: flex;
+  cursor: pointer;
+  gap: var(--yuani-space-2);
+  padding: 6px var(--yuani-space-1);
+  border-radius: var(--yuani-radius-sm);
+  align-items: center;
+  color: var(--yuani-text);
+  overflow-wrap: anywhere;
+}
+.yta-options label:hover {
+  background: var(--yuani-canvas);
+}
+.yta-options small {
+  margin-left: auto;
+  color: var(--yuani-muted);
+}
+.yta-heading {
+  display: flex;
+  align-items: center;
+  gap: var(--yuani-space-1);
+}
+.yta-title {
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.yta-title > .yuani-table-sort {
+  max-width: 100%;
+}
+.yuani-table > thead th[aria-sort] .yta-title .yuani-table-sort,
+.yuani-table > thead th[aria-sort='ascending'] .yta-title .yuani-table-sort svg:first-child,
+.yuani-table > thead th[aria-sort='descending'] .yta-title .yuani-table-sort svg:last-child {
+  color: var(--yuani-primary);
+}
+.yuani-table > thead th[aria-sort='ascending'] .yta-title .yuani-table-sort svg:last-child,
+.yuani-table > thead th[aria-sort='descending'] .yta-title .yuani-table-sort svg:first-child {
+  opacity: 0.25;
+}
+.yuani-table[data-sized] > thead > tr > th,
+.yuani-table > thead > tr > th[data-pin] {
+  box-sizing: border-box;
+}
+.yuani-table[data-sized] > :is(tbody, tfoot) > tr > td {
+  overflow-wrap: anywhere;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.yta-grip {
+  cursor: grab;
+  margin-left: -6px;
+  touch-action: none;
+  flex: none;
+}
+.yta-grip:disabled {
+  display: none;
+}
+.yta-grip:active {
+  cursor: grabbing;
+}
+.yta-resize {
+  position: absolute;
+  inset: 0 0 0 auto;
+  width: 10px;
+  cursor: col-resize;
+  touch-action: none;
+  user-select: none;
+}
+.yta-resize::after {
+  position: absolute;
+  content: '';
+  inset: 22% 0 22% auto;
+  width: 2px;
+  border-radius: 2px;
+  background: var(--yuani-border);
+}
+.yta-resize:is(:focus-visible, :hover, :active)::after {
+  background: var(--yuani-primary);
+  inset-block: 0;
+}
+:is(.yta-icon, .yta-link, .yta-resize):focus-visible {
+  outline: 2px solid var(--yuani-primary);
+  outline-offset: -1px;
+}
+.yuani-table > thead > tr > th[data-drop] {
+  background-color: var(--yuani-primary-soft);
+  box-shadow: inset 3px 0 var(--yuani-primary);
+}
+.yuani-table > thead > tr > th[data-drop='after'] {
+  box-shadow: inset -3px 0 var(--yuani-primary);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .yta-batch {
+    animation: yuani-table-enter var(--yuani-duration-base) var(--yuani-ease-out);
+  }
+  .yta-icon,
+  .yta-options label,
+  .yuani-table > tbody > tr > td[data-pin],
+  .yuani-table > tbody > tr[data-selected] > td {
+    transition:
+      color var(--yuani-duration-fast),
+      background-color var(--yuani-duration-base);
+  }
+  .yta-resize::after {
+    transition:
+      inset var(--yuani-duration-fast),
+      background-color var(--yuani-duration-fast);
+  }
+}

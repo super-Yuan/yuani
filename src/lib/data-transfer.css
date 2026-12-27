@@ -1,0 +1,151 @@
+.yuani-transfer,
+.yuani-transfer-panel,
+.yuani-transfer-preview,
+.yuani-transfer-field,
+.yuani-transfer-fields {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--yuani-space-4);
+  min-width: 0;
+  box-sizing: border-box;
+}
+.yuani-transfer {
+  container: yuani-transfer / inline-size;
+  font: var(--yuani-text-md) / 1.55 var(--yuani-font);
+  color: var(--yuani-text);
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+}
+.yuani-transfer-panel {
+  padding: 0;
+  border: 0;
+  margin: 0;
+  min-inline-size: 0;
+}
+.yuani-transfer-panel:disabled {
+  pointer-events: none;
+  opacity: 0.72;
+}
+.yuani-transfer-preview,
+.yuani-transfer-field {
+  gap: var(--yuani-space-2);
+}
+.yuani-transfer-field {
+  font-weight: 550;
+}
+.yuani-transfer-field,
+.yuani-transfer-preview > span,
+.yuani-transfer small {
+  font-size: var(--yuani-text-sm);
+}
+.yuani-transfer-preview > span,
+.yuani-transfer small {
+  color: var(--yuani-muted);
+}
+.yuani-transfer-preview td span {
+  display: block;
+  max-width: 220px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.yuani-transfer-row,
+.yuani-transfer-summary,
+.yuani-transfer-result,
+.yuani-transfer-inline {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--yuani-space-2);
+  min-width: 0;
+}
+.yuani-transfer-inline {
+  cursor: pointer;
+}
+.yuani-transfer-row > .yuani-progress {
+  flex: 1;
+  min-width: min(180px, 100%);
+}
+.yuani-transfer-row > .yuani-badge {
+  margin-inline-end: auto;
+  max-width: 100%;
+  white-space: normal;
+}
+.yuani-transfer-list {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--yuani-space-1);
+  max-height: 266px;
+  overflow: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  padding: var(--yuani-space-1);
+  border: 1px solid var(--yuani-border);
+  border-radius: var(--yuani-radius-lg);
+}
+.yuani-transfer-item {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto auto;
+  align-items: center;
+  gap: var(--yuani-space-2);
+  padding: var(--yuani-space-1) var(--yuani-space-2);
+  border-radius: var(--yuani-radius-md);
+}
+.yuani-transfer-item:hover,
+.yuani-transfer-item:focus-within {
+  background: var(--yuani-canvas);
+}
+.yuani-transfer-item[data-hidden] label {
+  color: var(--yuani-muted);
+}
+.yuani-transfer-item > button {
+  min-width: 34px;
+  width: 34px;
+  height: 34px;
+  padding: 0;
+}
+.yuani-transfer-summary,
+.yuani-transfer-result,
+.yuani-transfer-error {
+  padding: var(--yuani-space-3) var(--yuani-space-4);
+  border-radius: var(--yuani-radius-md);
+  font-size: var(--yuani-text-sm);
+}
+.yuani-transfer-summary {
+  justify-content: space-between;
+  color: var(--yuani-primary);
+  background: var(--yuani-primary-soft);
+}
+.yuani-transfer-result {
+  color: var(--yuani-success-text);
+  background: var(--yuani-success-soft);
+}
+.yuani-transfer-error {
+  color: var(--yuani-danger-text);
+  background: var(--yuani-danger-soft);
+}
+@container yuani-transfer (min-width:390px) {
+  .yuani-transfer-fields {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .yuani-transfer-panel,
+  .yuani-transfer-result,
+  .yuani-transfer-error,
+  .yuani-transfer-preview {
+    animation: yuani-transfer-in var(--yuani-duration-base) var(--yuani-ease-out);
+  }
+  .yuani-transfer-item,
+  .yuani-transfer-panel {
+    transition:
+      background-color var(--yuani-duration-base),
+      opacity var(--yuani-duration-base);
+  }
+  @keyframes yuani-transfer-in {
+    from {
+      opacity: 0;
+      translate: 0 5px;
+    }
+  }
+}

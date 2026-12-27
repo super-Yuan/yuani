@@ -1,0 +1,120 @@
+:is(.yuani-radio, .yuani-switch) {
+  appearance: none;
+  display: inline-grid;
+  box-sizing: border-box;
+  flex: none;
+  align-items: center;
+  vertical-align: middle;
+  margin: 0;
+  padding: 0;
+  cursor: pointer;
+  touch-action: manipulation;
+  accent-color: var(--yuani-primary);
+  border: 1px solid var(--yuani-control-border);
+  border-radius: 999px;
+}
+:is(.yuani-radio, .yuani-switch)[hidden] {
+  display: none;
+}
+.yuani-radio {
+  place-items: center;
+  width: 18px;
+  height: 18px;
+  background-color: var(--yuani-surface);
+}
+.yuani-switch {
+  width: 40px;
+  height: 24px;
+  justify-items: start;
+  background-color: var(--yuani-control-border);
+  padding: 2px;
+}
+:is(.yuani-radio, .yuani-switch):checked {
+  background-color: var(--yuani-primary);
+  border-color: var(--yuani-primary);
+}
+:is(.yuani-radio, .yuani-switch)::after {
+  content: '';
+  display: block;
+  background-color: var(--yuani-on-primary);
+  border-radius: 50%;
+}
+.yuani-radio::after {
+  width: 8px;
+  height: 8px;
+  opacity: 0;
+  scale: 0.3;
+}
+.yuani-radio:checked::after {
+  opacity: 1;
+  scale: 1;
+}
+.yuani-switch::after {
+  width: 18px;
+  height: 18px;
+  box-shadow: 0 1px 3px #172b502e;
+}
+.yuani-switch:checked::after {
+  translate: 16px 0;
+}
+.yuani-switch:dir(rtl):checked::after {
+  translate: -16px 0;
+}
+@media (hover: hover) {
+  :is(.yuani-radio, .yuani-switch):enabled:hover {
+    box-shadow: 0 0 0 4px color-mix(in srgb, var(--yuani-primary) 9%, transparent);
+  }
+  .yuani-radio:enabled:hover {
+    border-color: var(--yuani-primary);
+  }
+}
+:is(.yuani-radio, .yuani-switch):focus-visible {
+  outline: 2px solid var(--yuani-primary);
+  outline-offset: 3px;
+}
+:is(.yuani-radio, .yuani-switch):enabled[aria-invalid='true'] {
+  box-shadow: 0 0 0 1px var(--yuani-danger);
+}
+:is(.yuani-radio, .yuani-switch):disabled {
+  cursor: not-allowed;
+  opacity: 0.5;
+}
+@media (prefers-reduced-motion: no-preference) {
+  :is(.yuani-radio, .yuani-switch) {
+    transition: var(--yuani-duration-base) var(--yuani-ease-out);
+    transition-property: border-color, background-color, box-shadow, opacity, scale;
+  }
+  .yuani-switch::after {
+    transition:
+      translate var(--yuani-duration-base) cubic-bezier(0.18, 0.88, 0.28, 1.08),
+      scale var(--yuani-duration-fast) var(--yuani-ease-out);
+  }
+  .yuani-switch:enabled:active::after {
+    scale: 1.14 0.92;
+  }
+  .yuani-radio::after {
+    transition:
+      scale var(--yuani-duration-base) cubic-bezier(0.2, 0.82, 0.3, 1.45),
+      opacity var(--yuani-duration-fast);
+  }
+  .yuani-radio:enabled:active {
+    scale: 0.9;
+  }
+}
+@media (forced-colors: active) {
+  :is(.yuani-radio, .yuani-switch) {
+    appearance: auto;
+    width: 18px;
+    height: 18px;
+    padding: 0;
+  }
+  :is(.yuani-radio, .yuani-switch):disabled {
+    opacity: 1;
+  }
+  :is(.yuani-radio, .yuani-switch)::after {
+    content: none;
+  }
+  :is(.yuani-radio, .yuani-switch):focus-visible {
+    outline-color: Highlight;
+  }
+}

@@ -1,0 +1,351 @@
+.yec-panel {
+  container: yec / inline-size;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--yuani-space-4);
+  padding: var(--yuani-space-4);
+  background: var(--yuani-surface);
+  border-radius: var(--yuani-radius-lg);
+  border: 1px solid var(--yuani-border);
+  box-sizing: border-box;
+  min-width: 0;
+  max-width: 100%;
+  font: var(--yuani-text-md) / 1.6 var(--yuani-font);
+  font-variant-numeric: tabular-nums;
+  color: var(--yuani-text);
+  overflow-wrap: anywhere;
+}
+.yec-panel :where(span, div, b, button, strong, small, input) {
+  min-width: 0;
+}
+.yec-panel svg {
+  flex: none;
+}
+.yec-panel small {
+  display: block;
+  font-size: var(--yuani-text-sm);
+  color: var(--yuani-muted);
+}
+.yec-panel [role='alert'] {
+  flex-basis: 100%;
+  color: var(--yuani-danger-text);
+  font-size: var(--yuani-text-sm);
+}
+.yec-heading,
+.yec-search,
+.yec-chips,
+.yec-actions,
+.yec-pager,
+.yec-confirm,
+.yec-link,
+.yec-list button {
+  display: flex;
+  align-items: center;
+  gap: var(--yuani-space-2);
+}
+.yec-heading {
+  gap: var(--yuani-space-3);
+  font-size: var(--yuani-text-lg);
+}
+.yec-icon,
+.yec-number {
+  display: grid;
+  place-items: center;
+  flex: none;
+  color: var(--yuani-primary);
+  background: var(--yuani-primary-soft);
+  width: 36px;
+  height: 36px;
+  border-radius: var(--yuani-radius-md);
+}
+.yec-icon {
+  background: linear-gradient(135deg, var(--yuani-primary-soft), var(--yuani-canvas));
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--yuani-primary) 12%, transparent);
+}
+.yec-panel button:not(.yuani-button) {
+  appearance: none;
+  font: inherit;
+  font-size: var(--yuani-text-sm);
+  color: inherit;
+  background: transparent;
+  cursor: pointer;
+  padding: 5px 10px;
+  min-height: 34px;
+  border: 1px solid transparent;
+  border-radius: var(--yuani-radius-md);
+  text-align: start;
+  overflow-wrap: anywhere;
+}
+.yec-panel button:disabled,
+.yec-search:has(input:disabled) {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+.yec-panel button:focus-visible,
+.yec-text:focus-visible {
+  outline: 2px solid var(--yuani-primary);
+  outline-offset: 2px;
+}
+.yec-search {
+  color: var(--yuani-muted);
+  border: 1px solid var(--yuani-border);
+  border-radius: var(--yuani-radius-md);
+  padding: 0 10px;
+  min-height: 40px;
+}
+.yec-search input {
+  flex: 1;
+  color: var(--yuani-text);
+  background: transparent;
+  border: none;
+  outline: none;
+  font: inherit;
+  line-height: 1.4;
+  padding: 8px 0;
+}
+.yec-search input::placeholder {
+  color: var(--yuani-muted);
+}
+.yec-search:has(input:focus) {
+  color: var(--yuani-primary);
+  border-color: var(--yuani-input-edge);
+  box-shadow: var(--yuani-input-halo);
+  animation: var(--yuani-input-bloom);
+}
+.yec-search input:focus {
+  outline: none;
+}
+@media (forced-colors: active) {
+  .yec-search:has(input:focus) {
+    outline: 2px solid Highlight;
+    outline-offset: 2px;
+  }
+}
+.yec-panel .yec-search button,
+.yec-panel .yec-pager button {
+  display: grid;
+  place-items: center;
+  padding: 0;
+  min-width: 34px;
+}
+.yec-pager {
+  justify-content: center;
+}
+.yec-panel .yec-pager button,
+.yec-panel .yec-chips button {
+  border-color: var(--yuani-border);
+}
+.yec-chips,
+.yec-actions,
+.yec-confirm {
+  flex-wrap: wrap;
+}
+.yec-chips button {
+  max-width: 100%;
+}
+.yec-list,
+.yec-ballot,
+.yec-columns {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--yuani-space-3);
+}
+.yec-list {
+  gap: var(--yuani-space-1);
+}
+.yec-panel .yec-list button {
+  width: 100%;
+  padding: var(--yuani-space-2);
+  gap: var(--yuani-space-3);
+  font-size: inherit;
+}
+.yec-list b {
+  display: block;
+  font-weight: 590;
+}
+.yec-number {
+  background: var(--yuani-canvas);
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  font-size: var(--yuani-text-xs);
+  color: var(--yuani-muted);
+}
+.yec-status {
+  flex: none;
+  margin-left: auto;
+  max-width: 33%;
+  border-radius: var(--yuani-radius-sm);
+  font-size: var(--yuani-text-sm);
+  padding: 2px 6px;
+  background: var(--yuani-canvas);
+  color: var(--yuani-muted);
+}
+.yec-panel button[aria-pressed='true'],
+.yec-panel .yec-source[data-picked='true'] {
+  background: var(--yuani-primary-soft);
+  border-color: color-mix(in srgb, var(--yuani-primary) 36%, transparent);
+}
+.yec-panel button[aria-pressed='true'] :where(b, .yec-status),
+.yec-panel .yec-chips button[aria-pressed='true'],
+.yec-panel .yec-link {
+  color: var(--yuani-primary);
+}
+.yec-panel button[aria-pressed='true'] .yec-number {
+  background: var(--yuani-primary);
+  color: var(--yuani-surface);
+}
+.yec-empty {
+  font-size: var(--yuani-text-sm);
+  color: var(--yuani-muted);
+  padding: var(--yuani-space-3);
+  background: var(--yuani-canvas);
+  border-radius: var(--yuani-radius-md);
+  text-align: center;
+}
+.yec-question {
+  font-weight: 600;
+  white-space: pre-wrap;
+}
+.yec-source {
+  padding: var(--yuani-space-3);
+  border-radius: var(--yuani-radius-md);
+  border: 1px solid var(--yuani-border);
+  background: var(--yuani-canvas);
+}
+.yec-source b {
+  display: block;
+  font-size: var(--yuani-text-sm);
+  margin-bottom: var(--yuani-space-2);
+  color: var(--yuani-muted);
+}
+.yec-reveal {
+  display: inline-block;
+  color: var(--yuani-primary);
+}
+.yec-text {
+  max-height: 14em;
+  overflow: auto;
+  white-space: pre-wrap;
+  line-height: 1.8;
+  scrollbar-width: thin;
+}
+.yec-text mark {
+  background: var(--yuani-warning-soft);
+  color: var(--yuani-warning-text);
+  border-radius: 3px;
+  box-shadow: inset 0 -1px currentColor;
+}
+.yec-text mark[data-change] {
+  background: var(--yuani-primary-soft);
+  color: var(--yuani-primary);
+}
+.yec-source + .yec-source mark[data-change] {
+  background: var(--yuani-success-soft);
+  color: var(--yuani-success-text);
+}
+.yec-actions small,
+.yec-confirm strong {
+  margin-right: auto;
+}
+.yec-confirm {
+  border-top: 1px solid var(--yuani-border);
+  padding-top: var(--yuani-space-3);
+}
+.yec-panel .yec-votes button {
+  flex: 1 1 74px;
+  text-align: center;
+}
+@container yec (min-width:420px) {
+  .yec-columns {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@container yec (max-width:300px) {
+  .yec-actions small,
+  .yec-confirm strong {
+    flex-basis: 100%;
+  }
+  .yec-panel .yec-list button {
+    flex-wrap: wrap;
+  }
+  .yec-list button > span:nth-child(2) {
+    flex: 1 1 calc(100% - 56px);
+  }
+  .yec-status {
+    margin: 0;
+    max-width: 100%;
+  }
+}
+@media (pointer: coarse) {
+  .yec-panel button:not(.yuani-button) {
+    min-height: 44px;
+  }
+  .yec-search {
+    min-height: 44px;
+  }
+}
+@media (hover: hover) {
+  .yec-panel button:not(.yuani-button):not(:disabled):not([aria-pressed='true']):hover {
+    color: var(--yuani-primary);
+    background: var(--yuani-canvas);
+    border-color: var(--yuani-border);
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .yec-panel button:not(.yuani-button),
+  .yec-search,
+  .yec-number,
+  .yec-source {
+    transition:
+      background-color var(--yuani-duration-base),
+      border-color var(--yuani-duration-base),
+      box-shadow var(--yuani-duration-base),
+      transform var(--yuani-duration-fast) var(--yuani-ease-out);
+  }
+  .yec-panel button:not(.yuani-button):not(:disabled):active {
+    transform: scale(0.98);
+  }
+  .yec-confirm,
+  .yec-ballot,
+  .yec-list,
+  .yec-empty,
+  .yec-reveal {
+    animation: yec-enter var(--yuani-ai-suggest-duration) var(--yuani-ai-ease);
+  }
+  .yec-list .yec-number svg {
+    animation: yec-stamp var(--yuani-ai-accept-duration) var(--yuani-ai-ease);
+  }
+  .yec-text mark {
+    animation: yec-ink var(--yuani-ai-suggest-duration) var(--yuani-ai-ease);
+  }
+}
+@keyframes yec-enter {
+  from {
+    opacity: 0.32;
+    transform: translateY(5px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+@keyframes yec-stamp {
+  from {
+    opacity: 0;
+    transform: rotate(-22deg) scale(0.7);
+  }
+  65% {
+    transform: rotate(4deg) scale(1.12);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes yec-ink {
+  from {
+    background-color: transparent;
+    box-shadow: inset 0 0 transparent;
+  }
+}

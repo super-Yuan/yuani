@@ -1,0 +1,340 @@
+.yuani-graph {
+  width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
+  overflow: hidden;
+  border-radius: var(--yuani-radius-lg);
+  border: 1px solid var(--yuani-border);
+  background: var(--yuani-surface);
+  color: var(--yuani-text);
+  font: 500 var(--yuani-text-sm) / 1.5 var(--yuani-font);
+}
+.yuani-graph-stage {
+  position: relative;
+  display: grid;
+  place-items: center;
+  isolation: isolate;
+  overflow: clip;
+  color: var(--yuani-muted);
+  background-color: color-mix(in srgb, var(--yuani-canvas) 70%, var(--yuani-surface));
+  touch-action: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+  cursor: grab;
+}
+.yuani-graph-stage[data-grid] {
+  background-image: radial-gradient(
+    circle,
+    color-mix(in srgb, var(--yuani-control-border) 31%, transparent) 0.8px,
+    transparent 1px
+  );
+}
+.yuani-graph-stage:active {
+  cursor: grabbing;
+}
+.yuani-graph-stage:focus-visible {
+  outline: 2px solid var(--yuani-primary);
+  outline-offset: -2px;
+}
+.yuani-graph-plane {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 0;
+  height: 0;
+  transform-origin: top left;
+}
+.yuani-graph-connections {
+  display: block;
+  position: absolute;
+  top: 0;
+  left: 0;
+  overflow: visible;
+  pointer-events: none;
+  color: var(--yuani-control-border);
+}
+.yuani-graph-line,
+.yuani-graph-arrow {
+  stroke-width: 1.8;
+}
+.yuani-graph-arrow {
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.yuani-graph-connections [data-active] {
+  color: var(--yuani-primary);
+}
+.yuani-graph-pulse {
+  opacity: 0;
+  stroke-width: 5;
+  stroke-linecap: round;
+  stroke-dasharray: 12 100;
+}
+.yuani-mind-map .yuani-graph-line {
+  stroke-width: 2.5;
+  opacity: 0.66;
+}
+.yuani-mind-map [data-active] .yuani-graph-line {
+  opacity: 1;
+}
+.yuani-graph-connections text {
+  font-size: var(--yuani-text-xs);
+  stroke: var(--yuani-canvas);
+  stroke-width: 5;
+  stroke-linejoin: round;
+  paint-order: stroke;
+  fill: var(--yuani-muted);
+}
+.yuani-graph-node {
+  position: absolute;
+  left: 0;
+  top: 0;
+  --node-color: var(--yuani-primary);
+  --node-soft: color-mix(in srgb, var(--node-color) 10%, var(--yuani-surface));
+  --node-ink: color-mix(in srgb, var(--node-color) 56%, var(--yuani-text));
+  --node-line: color-mix(in srgb, var(--node-color) 29%, var(--yuani-border));
+}
+.yuani-graph-node:is(:hover, [data-active], :focus-within) {
+  z-index: 1;
+}
+.yuani-graph-node[data-dragging] {
+  z-index: 2;
+}
+.yuani-graph button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--yuani-space-1);
+  padding: 0;
+  margin: 0;
+  border: none;
+  background: var(--yuani-surface);
+  font: inherit;
+  color: var(--yuani-text);
+  cursor: pointer;
+  box-sizing: border-box;
+}
+.yuani-graph button:focus-visible {
+  outline: 2px solid var(--yuani-primary);
+  outline-offset: 3px;
+}
+.yuani-graph .yuani-graph-label {
+  width: 100%;
+  height: 100%;
+  gap: 6px;
+  border-radius: 10px;
+  padding-inline: 10px;
+  border: 1px solid var(--node-line);
+  box-shadow: 0 2px 3px #18295009;
+  font-size: var(--yuani-text-md);
+}
+.yuani-graph-label > span:first-child:not(:only-child) {
+  display: flex;
+  color: var(--node-color);
+}
+.yuani-graph-label > span:last-child {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.yuani-graph-label[data-movable] {
+  cursor: grab;
+}
+.yuani-graph-node:is([data-kind='start'], [data-kind='end']) .yuani-graph-label {
+  border-radius: 24px;
+}
+.yuani-graph-node:is([data-kind='start'], [data-kind='end'], [data-kind='branch'], [data-kind='topic'])
+  .yuani-graph-label {
+  background: var(--node-soft);
+  color: var(--node-ink);
+}
+.yuani-graph-node[data-kind='root'] .yuani-graph-label,
+.yuani-graph-node[data-kind='root'] .yuani-graph-label > span[aria-hidden] {
+  background: var(--node-color);
+  color: var(--yuani-on-primary);
+  font-weight: 600;
+}
+.yuani-graph-node .yuani-graph-label:hover,
+.yuani-graph-node[data-active] .yuani-graph-label {
+  border-color: var(--node-color);
+  box-shadow:
+    0 0 0 3px color-mix(in srgb, var(--node-color) 14%, transparent),
+    var(--yuani-shadow);
+}
+.yuani-graph-node[data-dragging] .yuani-graph-label {
+  cursor: grabbing;
+  border-color: var(--node-color);
+  box-shadow: 0 10px 26px -6px color-mix(in srgb, var(--node-color) 34%, transparent);
+}
+.yuani-graph .yuani-graph-fold {
+  position: absolute;
+  width: 25px;
+  height: 25px;
+  right: -14px;
+  top: 50%;
+  translate: 0 -50%;
+  border: 1px solid var(--node-line);
+  color: var(--node-ink);
+  box-shadow: var(--yuani-shadow);
+  border-radius: 50%;
+}
+.yuani-graph[data-direction='down'] .yuani-graph-fold {
+  right: 50%;
+  top: auto;
+  bottom: -14px;
+  translate: 50% 0;
+}
+.yuani-graph-fold[aria-expanded='true'] path:nth-child(2) {
+  transform: rotate(90deg);
+  opacity: 0;
+}
+.yuani-graph .yuani-graph-fold:hover {
+  border-color: var(--node-color);
+  background: var(--node-soft);
+}
+.yuani-graph-stage[data-compact] .yuani-graph-label {
+  font-size: inherit;
+  padding-inline: 4px;
+  border-width: 2px;
+}
+.yuani-graph-stage[data-compact] .yuani-graph-label span[aria-hidden] {
+  display: none;
+}
+.yuani-graph-stage[data-compact] .yuani-graph-connections text {
+  font-size: 0.9em;
+}
+.yuani-graph-stage[data-compact] :is(.yuani-graph-line, .yuani-graph-arrow) {
+  stroke-width: 2.6;
+}
+.yuani-graph-stage[data-compact] .yuani-graph-fold {
+  width: 36px;
+  height: 36px;
+  right: -34px;
+  border-width: 2px;
+}
+.yuani-graph[data-direction='down'] [data-compact] .yuani-graph-fold {
+  right: 50%;
+  bottom: -32px;
+}
+.yuani-graph-stage[data-compact] .yuani-graph-fold svg {
+  width: 24px;
+  height: 24px;
+}
+.yuani-graph-fold::after {
+  content: '';
+  position: absolute;
+  inset: -8px;
+}
+.yuani-graph-toolbar,
+.yuani-graph-toolbar > div {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--yuani-space-1);
+}
+.yuani-graph-toolbar {
+  padding: var(--yuani-space-2);
+  border-top: 1px solid var(--yuani-border);
+  color: var(--yuani-muted);
+}
+.yuani-graph-toolbar span {
+  text-align: center;
+  min-width: 42px;
+  font-variant-numeric: tabular-nums;
+  font-size: var(--yuani-text-xs);
+}
+.yuani-graph-toolbar button {
+  min-width: 32px;
+  min-height: 32px;
+  border-radius: var(--yuani-radius-sm);
+  color: inherit;
+}
+.yuani-graph-toolbar button:enabled:hover,
+.yuani-graph-toolbar > button {
+  color: var(--yuani-primary-hover);
+  background-color: var(--yuani-primary-soft);
+}
+.yuani-graph-toolbar > button {
+  padding-inline: var(--yuani-space-2);
+  margin-inline-start: auto;
+}
+.yuani-graph-toolbar > button:is([aria-pressed='true'], :enabled:hover) {
+  color: var(--yuani-on-primary);
+  background-color: var(--yuani-primary);
+}
+.yuani-graph-toolbar button:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+.yuani-graph-message {
+  background: var(--yuani-primary-soft);
+  font-size: var(--yuani-text-xs);
+  color: var(--yuani-primary-hover);
+  padding: var(--yuani-space-2) var(--yuani-space-3);
+  overflow-wrap: anywhere;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .yuani-graph[data-animated] button {
+    transition:
+      scale var(--yuani-duration-base) var(--yuani-ease-out),
+      border-color var(--yuani-duration-base),
+      box-shadow var(--yuani-duration-base),
+      background-color var(--yuani-duration-base),
+      color var(--yuani-duration-base);
+  }
+  .yuani-graph[data-animated] .yuani-graph-fold path {
+    transform-origin: center;
+    transition:
+      transform var(--yuani-duration-base) var(--yuani-ease-out),
+      opacity var(--yuani-duration-base);
+  }
+  .yuani-graph[data-animated] .yuani-graph-label {
+    animation: yuani-graph-pop var(--yuani-duration-slow) var(--yuani-ease-out) var(--node-delay) backwards;
+  }
+  .yuani-graph[data-animated] .yuani-graph-pulse {
+    animation: yuani-graph-trace 0.68s var(--yuani-ease-out);
+  }
+  .yuani-flowchart[data-animated] .yuani-graph-connections > g {
+    transition: color var(--yuani-duration-base) var(--yuani-ease-out);
+  }
+  .yuani-graph[data-animated] button:enabled:active {
+    scale: 0.96;
+  }
+  .yuani-graph[data-animated] [data-dragging] button:enabled {
+    scale: 1.055;
+  }
+  .yuani-graph[data-animated]:not([data-interacting])
+    :is(
+      .yuani-graph-plane,
+      .yuani-graph-node,
+      .yuani-graph-connections text,
+      .yuani-graph-connections g > path
+    ) {
+    transition:
+      transform var(--yuani-duration-slow) var(--yuani-ease-out),
+      d var(--yuani-duration-slow) var(--yuani-ease-out),
+      opacity var(--yuani-duration-base);
+  }
+  @keyframes yuani-graph-pop {
+    0% {
+      opacity: 0;
+      scale: 0.88;
+    }
+    70% {
+      scale: 1.035;
+    }
+  }
+  @keyframes yuani-graph-trace {
+    0% {
+      opacity: 0;
+      stroke-dashoffset: 12;
+    }
+    25% {
+      opacity: 0.75;
+    }
+    100% {
+      opacity: 0;
+      stroke-dashoffset: -100;
+    }
+  }
+}

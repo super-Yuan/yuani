@@ -1,0 +1,537 @@
+.yss {
+  --yss-line: color-mix(in srgb, var(--yuani-primary) 20%, var(--yuani-border));
+  --yss-tint: color-mix(in srgb, var(--yuani-primary-soft) 57%, var(--yuani-surface));
+  --yss-pad: clamp(10px, 4%, 16px);
+  container: yss / inline-size;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-content: start;
+  gap: var(--yuani-space-3);
+  width: 100%;
+  min-width: 0;
+  padding: var(--yss-pad);
+  margin: 0;
+  box-sizing: border-box;
+  font: var(--yuani-text-sm) / 1.55 var(--yuani-font);
+  color: var(--yuani-text);
+  border: 1px solid var(--yuani-border);
+  border-radius: var(--yuani-radius-lg);
+  background: linear-gradient(160deg, var(--yss-tint), transparent 140px), var(--yuani-surface);
+  box-shadow: var(--yuani-shadow);
+  overflow-wrap: anywhere;
+}
+.yss :is(div, span, label, strong, small, button, details, summary, input) {
+  min-width: 0;
+  box-sizing: border-box;
+}
+.yss svg {
+  flex: none;
+}
+.yss :is(.yuani-select, .yuani-select-trigger, .yuani-input) {
+  width: 100%;
+  max-width: 100%;
+  font-size: var(--yuani-text-sm);
+}
+.yss small,
+.yss-note,
+.yss-warning {
+  font-size: var(--yuani-text-xs);
+  color: var(--yuani-muted);
+}
+.yss
+  :is(
+    .yss-heading,
+    .yss-foot,
+    .yss-actions,
+    .yss-option,
+    .yss-column,
+    .yss-title,
+    .yss-lane-head,
+    .yss-column > label,
+    .yss-empty
+  ) {
+  display: flex;
+  align-items: center;
+  gap: var(--yuani-space-2);
+}
+.yss .yss-heading {
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.yss-heading > strong {
+  font-size: var(--yuani-text-md);
+  font-weight: 620;
+}
+.yss .yss-mark {
+  width: 30px;
+  height: 30px;
+  display: grid;
+  place-items: center;
+  border: 1px solid var(--yss-line);
+  color: var(--yuani-primary-hover);
+  border-radius: calc(var(--yuani-radius-md) + 1px);
+  background: var(--yuani-primary-soft);
+}
+.yss .yss-count {
+  font-size: var(--yuani-text-xs);
+  color: var(--yuani-muted);
+  font-variant-numeric: tabular-nums;
+  padding: 2px 8px;
+  margin-inline-start: auto;
+  max-width: 48%;
+  background: var(--yuani-surface);
+  border: 1px solid var(--yuani-border);
+  border-radius: 999px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.yss :is(.yss-node, .yss-icon, .yss-pill, .yss-branch-name, .yss-tile-name) {
+  display: flex;
+  align-items: center;
+  gap: var(--yuani-space-2);
+  padding: 0;
+  min-height: 32px;
+  margin: 0;
+  font: 500 var(--yuani-text-sm) / 1.5 var(--yuani-font);
+  background: transparent;
+  color: var(--yuani-text);
+  border: 1px solid transparent;
+  border-radius: var(--yuani-radius-md);
+  cursor: pointer;
+  text-align: start;
+  overflow-wrap: anywhere;
+  touch-action: manipulation;
+}
+.yss :is(.yss-node, .yss-icon, .yss-pill, .yss-branch-name, .yss-tile-name):disabled {
+  cursor: default;
+  opacity: 0.58;
+}
+.yss :is(.yss-node, .yss-icon, .yss-pill, .yss-branch-name, .yss-tile-name, summary):focus-visible {
+  outline: 2px solid var(--yuani-primary);
+  outline-offset: 1px;
+}
+.yss :is(.yss-icon, .yss-pill) {
+  flex: none;
+  justify-content: center;
+  color: var(--yuani-muted);
+}
+.yss .yss-icon {
+  width: 32px;
+}
+.yss .yss-pill {
+  max-width: 100%;
+  border-color: var(--yuani-border);
+  background: var(--yuani-surface);
+  gap: 6px;
+  color: var(--yuani-primary-hover);
+  padding: 4px 10px;
+}
+.yss .yss-danger {
+  color: var(--yuani-danger-text);
+}
+.yss .yss-save:not(:disabled) {
+  background: var(--yuani-primary);
+  color: var(--yuani-on-primary);
+}
+.yss .yss-actions {
+  gap: 2px;
+  flex: none;
+}
+.yss .yss-foot {
+  border-top: 1px solid var(--yuani-border);
+  padding-block-start: 12px;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+}
+.yss-foot > .yss-clip,
+.yss-foot > .yss-actions {
+  margin-inline-end: auto;
+}
+.yss-clip,
+.yss-code,
+.yss-info > small {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  color: var(--yuani-muted);
+  font-size: var(--yuani-text-xs);
+}
+.yss-clip {
+  max-width: 30%;
+}
+.yss .yss-code {
+  max-width: 28%;
+}
+.yss-info {
+  display: grid;
+  gap: 1px;
+  flex: 1;
+}
+.yss-info > span {
+  font-weight: 550;
+}
+.yss-block,
+.yss-field,
+.yss-toggles,
+.yss-confirm,
+.yss-fields,
+.yss-map,
+.yss-columns,
+.yss-tree,
+.yss-pages {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--yuani-space-2);
+}
+.yss-block,
+.yss-fields {
+  gap: var(--yuani-space-3);
+}
+.yss-fields {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 184px), 1fr));
+  align-items: start;
+}
+.yss-field {
+  gap: 6px;
+}
+.yss-title > .yuani-input {
+  flex: 1;
+  min-width: 0;
+}
+.yss-field > span,
+.yss-options > summary {
+  font-weight: 550;
+}
+.yss .yss-warning {
+  color: var(--yuani-danger-text);
+}
+.yss-confirm {
+  padding: 12px;
+  color: var(--yuani-danger-text);
+  background: color-mix(in srgb, var(--yuani-danger-soft) 68%, var(--yuani-surface));
+  border: 1px solid color-mix(in srgb, var(--yuani-danger) 24%, transparent);
+  border-radius: var(--yuani-radius-md);
+}
+.yss-confirm .yss-actions {
+  justify-content: flex-end;
+  gap: 8px;
+}
+.yss-confirm .yss-danger {
+  color: var(--yuani-on-primary);
+  background: var(--yuani-danger-text);
+  border-color: transparent;
+}
+.yss .yss-empty {
+  padding: 6px;
+  justify-content: center;
+  color: var(--yuani-muted);
+  font-size: var(--yuani-text-xs);
+}
+.yss .yss-find {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+.yss-find > svg {
+  position: absolute;
+  inset-inline-start: 11px;
+  color: var(--yuani-muted);
+  pointer-events: none;
+}
+.yss-find > .yuani-input {
+  padding-inline: 34px;
+}
+.yss-find > .yss-icon {
+  position: absolute;
+  inset-inline-end: 3px;
+}
+.yss-tree,
+.yss-pages,
+.yss-columns {
+  max-height: min(64vh, 470px);
+  overflow: auto;
+  padding: 4px;
+  margin: -4px;
+  scrollbar-width: thin;
+  scrollbar-color: var(--yuani-border) transparent;
+  overscroll-behavior: contain;
+}
+.yss-tree,
+.yss-pages {
+  gap: 4px;
+}
+.yss :is(.yss-node, .yss-branch-name) {
+  width: 100%;
+  padding: 8px 10px;
+  gap: 10px;
+}
+.yss .yss-node > svg {
+  color: var(--yuani-muted);
+}
+.yss .yss-branch-name {
+  font-size: var(--yuani-text-xs);
+  padding: 5px;
+  gap: 6px;
+  color: var(--yuani-muted);
+  font-weight: 550;
+}
+.yss-branch-name[aria-expanded="true"] > svg {
+  transform: rotate(90deg);
+}
+.yss-branch-name > small {
+  margin-inline-start: auto;
+}
+.yss-children {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 4px;
+  margin-inline-start: 12px;
+  padding-inline-start: 9px;
+  border-inline-start: 1px solid var(--yuani-border);
+}
+.yss-children .yss-node {
+  position: relative;
+}
+.yss-children .yss-node::before {
+  position: absolute;
+  inset-inline-start: -10px;
+  top: 50%;
+  width: 7px;
+  content: "";
+  border-top: 1px solid var(--yuani-border);
+}
+.yss .yss-node:is([aria-pressed="true"], [aria-current="page"]),
+.yss-tile[data-active="yes"] {
+  background: var(--yuani-primary-soft);
+  border-color: var(--yss-line);
+  color: var(--yuani-primary-hover);
+}
+.yss .yss-node:is([aria-pressed="true"], [aria-current="page"]) > svg {
+  color: var(--yuani-primary);
+}
+.yss-number {
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.015em;
+}
+.yss-pages > .yss-node {
+  min-height: 40px;
+}
+.yss-pages > .yss-node[aria-current="page"] .yss-number {
+  color: var(--yuani-primary-hover);
+}
+.yss .yss-column,
+.yss .yss-option {
+  min-height: 36px;
+  justify-content: space-between;
+}
+.yss .yss-column > label {
+  flex: 1;
+  min-height: 36px;
+  cursor: pointer;
+}
+.yss .yss-columns {
+  gap: 2px;
+  max-height: 268px;
+}
+.yss-option:has(:enabled) {
+  cursor: pointer;
+}
+.yss-options {
+  border-top: 1px solid var(--yuani-border);
+  padding-top: 10px;
+}
+.yss-options > summary {
+  cursor: pointer;
+  color: var(--yuani-primary-hover);
+  padding-block: 4px;
+}
+.yss-toggles {
+  padding-top: 6px;
+  gap: 2px;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 168px), 1fr));
+  column-gap: 24px;
+}
+.yss-lane {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-content: start;
+  gap: 8px;
+  padding: 10px;
+  background: var(--yuani-canvas);
+  border: 1px solid var(--yuani-border);
+  border-radius: calc(var(--yuani-radius-md) + 3px);
+}
+.yss-lane-head {
+  justify-content: space-between;
+  font-weight: 550;
+}
+.yss-lane .yss-lane-head {
+  color: var(--yuani-muted);
+  font-size: var(--yuani-text-xs);
+}
+.yss-tile-list {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 6px;
+}
+.yss-tile-list > .yss-empty {
+  border: 1px dashed var(--yuani-border);
+  border-radius: var(--yuani-radius-md);
+}
+.yss-tile {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  background: var(--yuani-surface);
+  border: 1px solid var(--yuani-border);
+  border-radius: var(--yuani-radius-md);
+  padding-inline-end: 3px;
+  box-shadow: var(--yuani-shadow);
+}
+.yss .yss-tile-name {
+  flex: 1;
+  padding: 8px 6px;
+  color: inherit;
+}
+.yss-tile-name > svg {
+  color: var(--yuani-muted);
+}
+.yss .yss-tile-name[draggable="true"] {
+  cursor: grab;
+}
+.yss .yss-tile-name[draggable="true"]:active {
+  cursor: grabbing;
+}
+.yss-tile[data-dragging="yes"] {
+  opacity: 0.55;
+}
+.yss-lane[data-ready="yes"] {
+  border-style: dashed;
+  border-color: var(--yss-line);
+}
+.yss-lane[data-over="yes"],
+.yss-tile[data-over="yes"] {
+  background: var(--yss-tint);
+  border-color: var(--yuani-primary);
+  box-shadow: 0 0 0 3px var(--yuani-primary-soft);
+}
+@container yss (min-width:520px) {
+  .yss-lane:is([data-slot="grid"], [data-slot="header"], [data-slot="footer"]) .yss-tile-list {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .yss-tile[data-span="12"],
+  .yss-tile-list > .yss-empty {
+    grid-column: 1/-1;
+  }
+  .yss-map:not([data-structure="grid"]) {
+    display: flex;
+    flex-wrap: wrap;
+  }
+  .yss-map:not([data-structure="grid"]) > .yss-lane {
+    flex: 1 1 204px;
+  }
+  .yss-map:not([data-structure="grid"])
+    > .yss-lane:is([data-slot="header"], [data-slot="footer"], [data-slot="below"]) {
+    flex-basis: 100%;
+  }
+}
+@container yss (max-width:269px) {
+  .yss .yss-pill {
+    padding-inline: 8px;
+    gap: 4px;
+  }
+  .yss .yss-heading {
+    gap: 7px;
+  }
+  .yss-foot > .yss-clip {
+    display: none;
+  }
+  .yss .yss-foot {
+    gap: 6px;
+  }
+  .yss-lane {
+    padding: 8px;
+  }
+}
+@media (pointer: coarse) {
+  .yss
+    :is(.yss-icon, .yss-pill, .yss-node, .yss-branch-name, .yss-option, .yss-tile-name, .yss-column > label) {
+    min-height: 40px;
+  }
+  .yss .yss-icon {
+    width: 38px;
+  }
+  .yss-find > .yuani-input {
+    min-height: 44px;
+    padding-inline-end: 42px;
+  }
+}
+@media (hover: hover) {
+  .yss
+    :is(.yss-node, .yss-icon, .yss-pill, .yss-branch-name):not(
+      :disabled,
+      :active,
+      [aria-pressed="true"],
+      [aria-current="page"],
+      .yss-save,
+      .yss-danger
+    ):hover {
+    color: var(--yuani-primary-hover);
+    background: var(--yss-tint);
+    border-color: var(--yss-line);
+  }
+  .yss-foot .yss-danger:not(:disabled):hover {
+    background: var(--yuani-danger-soft);
+  }
+  .yss-tile:has(.yss-tile-name:enabled:hover) {
+    border-color: var(--yss-line);
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .yss :is(.yss-node, .yss-icon, .yss-pill, .yss-branch-name, .yss-tile, .yss-lane, .yss-branch-name > svg) {
+    transition:
+      background-color var(--yuani-duration-base) var(--yuani-ai-ease),
+      border-color var(--yuani-duration-base) var(--yuani-ai-ease),
+      color var(--yuani-duration-base) var(--yuani-ai-ease),
+      transform var(--yuani-duration-base) var(--yuani-ai-ease),
+      box-shadow var(--yuani-duration-base) var(--yuani-ai-ease),
+      opacity var(--yuani-duration-fast) var(--yuani-ai-ease);
+  }
+  .yss :is(.yss-node, .yss-icon, .yss-pill):enabled:active {
+    transform: scale(0.97);
+  }
+  .yss :is(.yss-children, .yss-block, .yss-confirm, .yss-toggles, .yss-title) {
+    animation: yss-open var(--yuani-ai-suggest-duration) var(--yuani-ai-ease);
+  }
+  .yss-node[aria-current="page"] > svg,
+  .yss-tile[data-active="yes"] .yss-info {
+    animation: yss-select var(--yuani-ai-suggest-duration) var(--yuani-ai-ease);
+  }
+}
+@keyframes yss-open {
+  from {
+    opacity: 0.3;
+    transform: translateY(-4px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes yss-select {
+  from {
+    opacity: 0.5;
+    transform: translateX(-3px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@media (forced-colors: active) {
+  .yss .yss-node:is([aria-pressed="true"], [aria-current="page"]),
+  .yss-tile[data-active="yes"] {
+    outline: 2px solid Highlight;
+  }
+}

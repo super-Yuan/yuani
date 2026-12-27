@@ -1,0 +1,95 @@
+.yuani-cartesian {
+  display: block;
+  max-width: 100%;
+  user-select: none;
+  pointer-events: none;
+}
+.yuani-cartesian text {
+  font: var(--yuani-text-xs) / 1.4 var(--yuani-font);
+  font-variant-numeric: tabular-nums;
+  fill: var(--yuani-muted);
+}
+.yuani-cartesian .yc-grid {
+  stroke: var(--yuani-border);
+  stroke-width: 1;
+}
+.yuani-cartesian .yc-track {
+  stroke: var(--yuani-control-border);
+  stroke-width: 1;
+}
+.yuani-cartesian .yc-highlight {
+  fill: var(--yuani-primary);
+  opacity: 0.055;
+}
+.yuani-cartesian .yc-chosen {
+  fill: var(--yuani-primary);
+  font-weight: 600;
+}
+.yuani-cartesian .yc-column[data-dim] path {
+  opacity: 0.7;
+}
+.yuani-cartesian .yc-grid[data-zero] {
+  stroke: var(--yuani-control-border);
+}
+.yuani-cartesian .yc-value,
+.yuani-cartesian .yc-share {
+  font-weight: 570;
+  fill: var(--yuani-text);
+  pointer-events: none;
+}
+.yuani-cartesian .yc-share {
+  stroke: var(--yuani-surface);
+  stroke-width: 3;
+  stroke-linejoin: round;
+  paint-order: stroke;
+}
+@supports (fill: contrast-color(red)) {
+  .yuani-cartesian .yc-share {
+    fill: contrast-color(currentColor);
+    stroke: none;
+  }
+  .yuani-cartesian .yc-column[data-dim] .yc-share {
+    fill: contrast-color(color-mix(in srgb, currentColor 70%, var(--yuani-surface)));
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .yuani-cartesian[data-animated] .yc-column path {
+    transition:
+      opacity var(--yuani-duration-base) var(--yuani-ease-out),
+      fill 0.38s var(--yuani-ease-out);
+  }
+  .yuani-cartesian[data-animated] .yc-bars {
+    animation: yc-enter 0.35s var(--yuani-ease-out);
+  }
+  .yuani-cartesian[data-animated] .yc-curve {
+    stroke-dasharray: 1;
+    animation: yc-draw 0.56s var(--yuani-ease-out) both;
+  }
+  .yuani-cartesian[data-animated] .yc-halo {
+    transition: cx var(--yuani-duration-fast) var(--yuani-ease-out);
+  }
+  .yuani-cartesian[data-animated] .yc-highlight {
+    transition:
+      x var(--yuani-duration-fast) var(--yuani-ease-out),
+      y var(--yuani-duration-fast) var(--yuani-ease-out);
+  }
+  .yuani-cartesian[data-animated] circle:not(.yc-halo) {
+    transition: r var(--yuani-duration-base) var(--yuani-ease-out);
+  }
+  @keyframes yc-draw {
+    from {
+      stroke-dashoffset: 1;
+    }
+    to {
+      stroke-dashoffset: 0;
+    }
+  }
+  @keyframes yc-enter {
+    from {
+      opacity: 0;
+    }
+    to {
+      opacity: 1;
+    }
+  }
+}

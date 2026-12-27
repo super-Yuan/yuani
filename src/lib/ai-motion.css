@@ -1,0 +1,288 @@
+/* Apply to the smallest affected region. The content and its focus ring never move.
+   Existing absolute / sticky positioning takes precedence over this default. */
+:where([data-yuani-ai], .yuani-ai-region) {
+  position: relative;
+}
+.yuani-ai-effect {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  border-radius: inherit;
+}
+:where([data-yuani-ai])::after {
+  --ya-ink: var(--yuani-primary);
+  --ya-line: color-mix(in srgb, var(--ya-ink) 46%, transparent);
+  --ya-light: color-mix(in srgb, var(--ya-ink) 10%, transparent);
+  --ya-haze: color-mix(in srgb, var(--ya-ink) 4%, transparent);
+  --ya-glint: color-mix(in srgb, var(--ya-ink) 65%, var(--yuani-surface));
+  /* Keep sustained light on the rim. A diff can contain red and green
+     annotations, controls and a focus ring, all of which retain their colour. */
+  --ya-corner: min(50%, 72px) min(42%, 18px);
+  position: absolute;
+  box-sizing: border-box;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  opacity: 0;
+  animation-fill-mode: backwards;
+  animation-timing-function: var(--yuani-ai-ease);
+}
+:where([data-yuani-ai="scan"])::after {
+  content: "";
+  /* Keep the moving edge inside the inherited corners, even on scrollable cards.
+     The leading line stays narrow on large canvases while the trail scales. */
+  background:
+    linear-gradient(
+        90deg,
+        transparent 35%,
+        var(--ya-line) 46%,
+        var(--ya-ink) 50%,
+        transparent 52%
+      )
+      100% 100% / 230% 2px no-repeat,
+    linear-gradient(
+        96deg,
+        transparent 32%,
+        var(--ya-haze) 42%,
+        var(--ya-light) 48%,
+        color-mix(in srgb, var(--ya-ink) 14%, transparent) calc(50% - 2px),
+        color-mix(in srgb, var(--ya-ink) 22%, transparent) 50%,
+        var(--ya-light) calc(50% + 1px),
+        transparent 52%
+      )
+      100% 0 / 230% 100% no-repeat;
+  animation-name: yuani-ai-scan;
+  animation-duration: var(--yuani-ai-scan-duration);
+  animation-timing-function: cubic-bezier(0.35, 0.08, 0.32, 1);
+}
+:where([data-yuani-ai="link"])::after {
+  content: "";
+  box-shadow:
+    inset 1px 0 var(--ya-line),
+    inset 0 0 0 1px var(--ya-line);
+  background:
+    radial-gradient(
+        ellipse 100% 100% at bottom right,
+        var(--ya-light),
+        transparent
+      )
+      right bottom / var(--ya-corner) no-repeat,
+    linear-gradient(90deg, transparent, var(--ya-glint), var(--ya-ink)) left
+      bottom / 100% 2px no-repeat;
+  animation-name: yuani-ai-link;
+  animation-duration: var(--yuani-ai-link-duration);
+}
+:where([data-yuani-ai="suggest"])::after {
+  content: "";
+  opacity: 1;
+  border: 1px dashed color-mix(in srgb, var(--ya-ink) 65%, transparent);
+  background: radial-gradient(
+      ellipse 100% 100% at top left,
+      var(--ya-light),
+      transparent
+    )
+    left top / var(--ya-corner) no-repeat;
+  box-shadow: inset 0 0 0 2px var(--ya-haze);
+  animation-name: yuani-ai-suggest;
+  animation-duration: var(--yuani-ai-suggest-duration);
+}
+:where([data-yuani-ai="confirm"])::after {
+  content: "";
+  opacity: 0.58;
+  background:
+    radial-gradient(ellipse 100% 100% at top left, var(--ya-light), transparent)
+      left top / var(--ya-corner) no-repeat,
+    radial-gradient(
+        ellipse 100% 100% at bottom right,
+        var(--ya-light),
+        transparent
+      )
+      right bottom / var(--ya-corner) no-repeat;
+  box-shadow:
+    inset 0 0 0 1px var(--ya-glint),
+    inset 0 0 8px var(--ya-light);
+  animation-name: yuani-ai-confirm;
+  animation-duration: var(--yuani-ai-confirm-duration);
+  animation-iteration-count: 2;
+  animation-timing-function: ease-in-out;
+}
+:where([data-yuani-ai="lock"])::after {
+  content: "";
+  opacity: 1;
+  --ya-ink: var(--yuani-muted);
+  box-shadow: inset 0 0 0 1px var(--ya-line);
+  animation-name: yuani-ai-lock;
+  animation-duration: var(--yuani-ai-lock-duration);
+}
+:where([data-yuani-ai="regenerate"])::after {
+  content: "";
+  background:
+    linear-gradient(
+        90deg,
+        var(--ya-ink),
+        var(--ya-glint) 34% 66%,
+        var(--ya-ink)
+      )
+      center bottom / 100% 2px no-repeat,
+    linear-gradient(to top, var(--ya-light), transparent min(60%, 16px));
+  box-shadow: inset 0 0 0 1px var(--ya-line);
+  animation-name: yuani-ai-revise;
+  animation-duration: var(--yuani-ai-regenerate-duration);
+}
+:where([data-yuani-ai="accept"], [data-yuani-ai="undo"])::after {
+  content: "";
+  background:
+    linear-gradient(
+        var(--ya-direction, 90deg),
+        transparent 26%,
+        var(--ya-line) 43%,
+        var(--ya-ink) 49%,
+        var(--ya-glint) 50%,
+        transparent 51%
+      )
+      100% 100% / 230% 2px no-repeat,
+    linear-gradient(to top, var(--ya-light), transparent min(60%, 16px));
+  box-shadow: inset 0 0 0 1px var(--ya-line);
+  animation-name: yuani-ai-commit;
+  animation-duration: var(--yuani-ai-accept-duration);
+  animation-timing-function: ease-in-out;
+}
+:where([data-yuani-ai="accept"])::after {
+  --ya-ink: var(--yuani-success);
+}
+:where([data-yuani-ai="undo"])::after {
+  --ya-direction: 270deg;
+  animation-direction: reverse;
+  animation-duration: var(--yuani-ai-undo-duration);
+}
+/* An immutable region must not show a second pass of generation. */
+:where(
+  [data-yuani-locked="true"]:is(
+    [data-yuani-ai="scan"],
+    [data-yuani-ai="regenerate"]
+  ),
+  :is([data-yuani-ai="lock"], [data-yuani-locked="true"])
+    :is([data-yuani-ai="scan"], [data-yuani-ai="regenerate"])
+)::after {
+  content: none;
+  animation: none;
+}
+@keyframes yuani-ai-scan {
+  0% {
+    background-position-x: 100%;
+    opacity: 0;
+  }
+  16%,
+  72% {
+    opacity: 1;
+  }
+  100% {
+    background-position-x: 0%;
+    opacity: 0;
+  }
+}
+@keyframes yuani-ai-link {
+  0% {
+    opacity: 0;
+    clip-path: inset(0 100% 0 0);
+  }
+  22% {
+    opacity: 1;
+  }
+  58% {
+    opacity: 1;
+    clip-path: inset(0);
+  }
+  100% {
+    opacity: 0;
+    clip-path: inset(0);
+  }
+}
+@keyframes yuani-ai-suggest {
+  from {
+    opacity: 0;
+    clip-path: inset(0 76% 0 0);
+  }
+  66% {
+    opacity: 1;
+    box-shadow: inset 0 0 0 2px var(--ya-light);
+  }
+  to {
+    opacity: 1;
+    clip-path: inset(0);
+    box-shadow: inset 0 0 0 2px var(--ya-haze);
+  }
+}
+@keyframes yuani-ai-confirm {
+  0%,
+  90%,
+  100% {
+    opacity: 0.58;
+  }
+  42% {
+    opacity: 1;
+  }
+}
+@keyframes yuani-ai-lock {
+  from {
+    opacity: 0;
+    transform: scale(0.985);
+  }
+  60% {
+    opacity: 1;
+    box-shadow: inset 0 0 0 2px var(--ya-line);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+    box-shadow: inset 0 0 0 1px var(--ya-line);
+  }
+}
+@keyframes yuani-ai-revise {
+  0% {
+    opacity: 0;
+    clip-path: inset(0 48%);
+  }
+  26% {
+    opacity: 1;
+  }
+  62% {
+    opacity: 1;
+    clip-path: inset(0);
+  }
+  100% {
+    opacity: 0;
+    clip-path: inset(0);
+  }
+}
+@keyframes yuani-ai-commit {
+  0% {
+    opacity: 0;
+    background-position-x: 100%;
+  }
+  25%,
+  75% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    background-position-x: 0%;
+  }
+}
+@media (forced-colors: active) {
+  :where([data-yuani-ai="confirm"], [data-yuani-ai="lock"])::after {
+    outline: 1px solid Highlight;
+    outline-offset: -1px;
+  }
+}
+@scope ([data-yuani-motion='reduced']) to ([data-yuani-motion='normal']) {
+  :scope[data-yuani-ai]::after,
+  [data-yuani-ai]::after {
+    animation: none !important;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  [data-yuani-ai]::after {
+    animation: none !important;
+  }
+}

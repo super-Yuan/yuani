@@ -1,0 +1,102 @@
+.yuani-form,
+.yuani-form-field,
+.yuani-form-input {
+  box-sizing: border-box;
+  display: grid;
+  min-width: 0;
+  grid-template-columns: minmax(0, 1fr);
+}
+.yuani-form {
+  container: yuani-form / inline-size;
+  margin: 0;
+  width: 100%;
+  gap: var(--yuani-space-5);
+  color: var(--yuani-text);
+  font: var(--yuani-text-md) / 1.5 var(--yuani-font);
+}
+.yuani-form-field {
+  gap: var(--yuani-space-3);
+  align-items: start;
+  overflow-wrap: anywhere;
+}
+.yuani-form-field > label {
+  justify-self: start;
+  font-weight: 550;
+}
+.yuani-form-field > label span[aria-hidden] {
+  margin-inline-start: var(--yuani-space-1);
+  color: var(--yuani-danger-text);
+}
+.yuani-form-field:focus-within > label {
+  color: var(--yuani-primary);
+}
+.yuani-form-field[data-invalid] > label {
+  color: var(--yuani-danger-text);
+}
+.yuani-form-input {
+  align-content: start;
+}
+.yuani-form-hint,
+.yuani-form-error {
+  font-size: var(--yuani-text-sm);
+  line-height: 1.5;
+}
+.yuani-form-hint {
+  color: var(--yuani-muted);
+  margin-top: var(--yuani-space-2);
+}
+.yuani-form-feedback {
+  display: grid;
+  grid-template-rows: 0fr;
+  opacity: 0;
+}
+.yuani-form-feedback > div {
+  overflow: hidden;
+}
+.yuani-form-field[data-invalid] .yuani-form-feedback {
+  grid-template-rows: 1fr;
+  opacity: 1;
+}
+.yuani-form-error {
+  display: flex;
+  align-items: flex-start;
+  color: var(--yuani-danger-text);
+  gap: var(--yuani-space-1);
+  padding-top: var(--yuani-space-2);
+}
+.yuani-form-error > svg {
+  flex: none;
+  margin-top: 3px;
+}
+@container yuani-form (min-width: 400px) {
+  .yuani-form[data-layout='horizontal'] .yuani-form-field {
+    grid-template-columns: minmax(6em, 25%) minmax(0, 1fr);
+    gap: var(--yuani-space-4);
+  }
+  .yuani-form[data-layout='horizontal'] .yuani-form-field > label {
+    align-content: center;
+    min-height: var(--yuani-control-height);
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .yuani-form-field > label {
+    transition: color var(--yuani-duration-base);
+  }
+  .yuani-form-feedback {
+    transition:
+      grid-template-rows var(--yuani-duration-base) var(--yuani-ease-out),
+      opacity var(--yuani-duration-base) var(--yuani-ease-out);
+  }
+  .yuani-form-feedback svg {
+    animation: yuani-form-notice var(--yuani-duration-slow) var(--yuani-ease-out);
+  }
+  @keyframes yuani-form-notice {
+    0% {
+      scale: 0.65;
+      opacity: 0.2;
+    }
+    65% {
+      scale: 1.1;
+    }
+  }
+}

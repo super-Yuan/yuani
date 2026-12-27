@@ -1,0 +1,250 @@
+.yuani-space,
+.yuani-grid,
+.yuani-grid-track,
+.yuani-grid-item {
+  min-width: 0;
+  box-sizing: border-box;
+}
+.yuani-space,
+.yuani-grid-track {
+  position: relative;
+}
+.yuani-space {
+  display: flex;
+}
+.yuani-grid {
+  --yuani-cols-base: 2;
+  --yuani-cols-sm: 2;
+  --yuani-cols-md: 2;
+  --yuani-cols-lg: 2;
+  display: block;
+  container: yuani-grid / inline-size;
+  width: 100%;
+}
+.yuani-grid-track {
+  --yuani-cols: var(--yuani-cols-base);
+  display: grid;
+  grid-template-columns: repeat(var(--yuani-cols), minmax(0, 1fr));
+}
+.yuani-grid-track > * {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.yuani-grid-item {
+  --yuani-span-base: 1;
+  --yuani-span-sm: 1;
+  --yuani-span-md: 1;
+  --yuani-span-lg: 1;
+  --yuani-span: var(--yuani-span-base);
+  grid-column: span min(var(--yuani-span), var(--yuani-cols));
+}
+@container yuani-grid (min-width:320px) {
+  .yuani-grid-track {
+    --yuani-cols: var(--yuani-cols-sm);
+  }
+  .yuani-grid-item {
+    --yuani-span: var(--yuani-span-sm);
+  }
+}
+@container yuani-grid (min-width:560px) {
+  .yuani-grid-track {
+    --yuani-cols: var(--yuani-cols-md);
+  }
+  .yuani-grid-item {
+    --yuani-span: var(--yuani-span-md);
+  }
+}
+@container yuani-grid (min-width:800px) {
+  .yuani-grid-track {
+    --yuani-cols: var(--yuani-cols-lg);
+  }
+  .yuani-grid-item {
+    --yuani-span: var(--yuani-span-lg);
+  }
+}
+.yuani-divider {
+  --yuani-divider-line: solid;
+  display: flex;
+  align-items: center;
+  gap: var(--yuani-space-3);
+  width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
+  color: var(--yuani-muted);
+  font: 500 var(--yuani-text-sm) / 1.5 var(--yuani-font);
+  overflow-wrap: anywhere;
+  border-color: var(--yuani-border);
+}
+.yuani-divider[data-variant='dashed'] {
+  --yuani-divider-line: dashed;
+}
+.yuani-divider[data-variant='dotted'] {
+  --yuani-divider-line: dotted;
+}
+.yuani-divider::before,
+.yuani-divider[data-align]::after {
+  content: '';
+  flex: 1 0 8px;
+  border-block-start: 1px var(--yuani-divider-line);
+  border-color: inherit;
+}
+.yuani-divider[data-align='start']::before,
+.yuani-divider[data-align='end']::after {
+  flex-grow: 0.12;
+}
+.yuani-divider[aria-orientation='vertical'] {
+  display: inline-flex;
+  align-self: center;
+  width: 1px;
+  height: 1.15em;
+  vertical-align: middle;
+  flex: none;
+}
+.yuani-divider[aria-orientation='vertical']::before {
+  flex: none;
+  border-block-start: 0;
+  border-inline-start: 1px var(--yuani-divider-line);
+  border-color: inherit;
+  height: 100%;
+}
+.yuani-type {
+  margin: 0;
+  color: var(--yuani-text);
+  min-width: 0;
+  overflow-wrap: anywhere;
+  font: 400 var(--yuani-text-md) / 1.8 var(--yuani-font);
+}
+.yuani-type[data-variant='title'] {
+  font-size: var(--yuani-text-xl);
+  font-weight: 680;
+  line-height: 1.4;
+  letter-spacing: -0.02em;
+}
+.yuani-type[data-variant='subtitle'] {
+  font-size: var(--yuani-text-lg);
+  font-weight: 620;
+  line-height: 1.55;
+}
+.yuani-type[data-variant='caption'] {
+  font-size: var(--yuani-text-sm);
+  line-height: 1.6;
+}
+.yuani-type[data-strong] {
+  font-weight: 700;
+}
+.yuani-type[data-tone='muted'] {
+  color: var(--yuani-muted);
+}
+.yuani-type[data-tone='primary'] {
+  color: var(--yuani-primary);
+}
+.yuani-type[data-tone='success'] {
+  color: var(--yuani-success-text);
+}
+.yuani-type[data-tone='warning'] {
+  color: var(--yuani-warning-text);
+}
+.yuani-type[data-tone='danger'] {
+  color: var(--yuani-danger-text);
+}
+.yuani-type[data-mark] > .yuani-type-content {
+  background: linear-gradient(
+      transparent 56%,
+      color-mix(in srgb, var(--yuani-warning) 33%, transparent) 56% 93%,
+      transparent 93%
+    )
+    no-repeat;
+}
+.yuani-type-content[data-clamp] {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+.yuani-type > button {
+  vertical-align: middle;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--yuani-space-1);
+  color: var(--yuani-primary);
+  background: none;
+  border: 0;
+  border-radius: var(--yuani-radius-sm);
+  padding: var(--yuani-space-1) var(--yuani-space-2);
+  margin-inline-start: var(--yuani-space-1);
+  min-height: 28px;
+  font: 500 var(--yuani-text-sm) / 1.4 var(--yuani-font);
+  cursor: pointer;
+}
+.yuani-type > button [role='status']:empty {
+  display: none;
+}
+.yuani-type-content[data-clamp] + button {
+  margin: var(--yuani-space-1) 0 0 calc(-1 * var(--yuani-space-2));
+}
+.yuani-type > button[aria-expanded='true'] svg {
+  rotate: 180deg;
+}
+.yuani-type > button:is(:focus-visible, :hover) {
+  background: var(--yuani-primary-soft);
+}
+.yuani-type > button:focus-visible {
+  outline: 2px solid var(--yuani-primary);
+  outline-offset: 1px;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .yuani-type {
+    transition:
+      color var(--yuani-duration-base),
+      font-size var(--yuani-duration-base),
+      line-height var(--yuani-duration-base);
+  }
+  .yuani-type > button {
+    transition:
+      background-color var(--yuani-duration-base),
+      scale var(--yuani-duration-fast);
+  }
+  .yuani-type > button:active {
+    scale: 0.95;
+  }
+  .yuani-type > button svg {
+    transition: rotate var(--yuani-duration-base) var(--yuani-ease-out);
+  }
+  .yuani-type[data-mark] > .yuani-type-content {
+    animation: yuani-marker 0.46s var(--yuani-ease-out);
+  }
+  .yuani-type > button [role='status']:not(:empty),
+  .yuani-divider > span {
+    animation: yuani-composition-in var(--yuani-duration-base) var(--yuani-ease-out);
+  }
+  .yuani-divider::before,
+  .yuani-divider::after {
+    transition:
+      flex-grow var(--yuani-duration-slow) var(--yuani-ease-out),
+      border-color var(--yuani-duration-base);
+  }
+  .yuani-divider[aria-orientation='horizontal']::before,
+  .yuani-divider::after {
+    animation: yuani-divider-in var(--yuani-duration-slow) var(--yuani-ease-out);
+  }
+  @keyframes yuani-divider-in {
+    from {
+      scale: 0 1;
+      opacity: 0;
+    }
+  }
+  @keyframes yuani-composition-in {
+    from {
+      opacity: 0;
+      translate: 0 3px;
+    }
+  }
+  @keyframes yuani-marker {
+    from {
+      background-size: 0 100%;
+    }
+    to {
+      background-size: 100% 100%;
+    }
+  }
+}

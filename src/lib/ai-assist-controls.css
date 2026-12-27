@@ -1,0 +1,453 @@
+.yuani-assist {
+  --yassist-tint: color-mix(in srgb, var(--yuani-primary-soft) 65%, var(--yuani-surface));
+  --yassist-ring: color-mix(in srgb, var(--yuani-primary) 13%, transparent);
+  --yassist-line: color-mix(in srgb, var(--yuani-control-border) 50%, var(--yuani-border));
+  --yassist-transition: var(--yuani-duration-base) var(--yuani-ai-ease);
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  width: 100%;
+  min-width: 0;
+  container: yassist / inline-size;
+  gap: var(--yuani-space-3);
+  color: var(--yuani-text);
+  overflow-wrap: anywhere;
+  font: var(--yuani-text-md) / 1.6 var(--yuani-font);
+}
+.yuani-assist,
+.yuani-assist * {
+  box-sizing: border-box;
+}
+.yuani-assist[data-disabled] {
+  opacity: 0.65;
+}
+.yuani-assist svg {
+  flex: none;
+}
+.yassist-title,
+.yassist-footer,
+.yassist-toolbar,
+.yassist-status,
+.yassist-toolrow,
+.yassist-cycle,
+.yassist-response strong,
+.yassist-search {
+  display: flex;
+  align-items: center;
+  gap: var(--yuani-space-2);
+  min-width: 0;
+}
+.yassist-title,
+.yassist-footer,
+.yassist-toolbar,
+.yassist-toolrow {
+  flex-wrap: wrap;
+}
+.yassist-title strong {
+  min-width: 0;
+  flex: 1 1 auto;
+}
+.yassist-title > svg,
+.yassist-status > svg,
+.yassist-response strong,
+.yassist-search > svg {
+  color: var(--yuani-primary);
+}
+.yassist-title > svg {
+  align-self: flex-start;
+  margin-top: 3px;
+}
+.yassist-status,
+.yassist-meta,
+.yassist-copy small,
+.yassist-group,
+.yassist-keyboard,
+.yassist-error,
+.yassist-empty {
+  color: var(--yuani-muted);
+  font: 400 var(--yuani-text-xs) / 1.6 var(--yuani-font);
+}
+.yassist-meta {
+  margin-left: auto;
+  font-variant-numeric: tabular-nums;
+}
+.yassist-status {
+  margin-right: auto;
+}
+.yassist-footer {
+  justify-content: flex-end;
+}
+.yassist-editor,
+.yassist-search,
+.yassist-choice,
+.yassist-command,
+.yassist-mini,
+.yassist-action {
+  transition:
+    background-color var(--yassist-transition),
+    border-color var(--yassist-transition),
+    color var(--yassist-transition),
+    box-shadow var(--yassist-transition),
+    transform var(--yassist-transition);
+}
+.yassist-editor,
+.yassist-search {
+  background: var(--yuani-surface);
+  border: 1px solid var(--yassist-line);
+  border-radius: var(--yuani-radius-lg);
+  box-shadow: var(--yuani-shadow);
+  min-width: 0;
+}
+.yassist-editor:has(textarea:focus),
+.yassist-search:has(input:focus) {
+  border-color: var(--yuani-input-edge);
+  box-shadow: var(--yuani-input-halo);
+  animation: var(--yuani-input-bloom);
+}
+@media (forced-colors: active) {
+  .yassist-editor:has(textarea:focus),
+  .yassist-search:has(input:focus) {
+    outline: 2px solid Highlight;
+    outline-offset: 2px;
+  }
+}
+.yassist-editor textarea,
+.yassist-mirror,
+.yassist-search input {
+  font: inherit;
+  text-align: left;
+  color: inherit;
+  background: transparent;
+  border: 0;
+  outline: none;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  width: 100%;
+  letter-spacing: inherit;
+}
+.yassist-search input::placeholder,
+.yassist-editor textarea::placeholder {
+  color: var(--yuani-muted);
+}
+.yassist-editor textarea,
+.yassist-mirror {
+  display: block;
+  padding: var(--yuani-space-3);
+  white-space: pre-wrap;
+  word-break: normal;
+  overflow-wrap: break-word;
+  tab-size: 4;
+  font: 400 var(--yuani-text-md) / 1.8 var(--yuani-font);
+  scrollbar-width: thin;
+}
+.yassist-editor > textarea {
+  resize: vertical;
+  min-height: 5.4em;
+  max-height: 48vh;
+}
+.yassist-write {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+}
+.yassist-write textarea,
+.yassist-mirror {
+  grid-area: 1/1;
+  min-height: calc(3.6em + 2 * var(--yuani-space-3));
+  max-height: 16.2em;
+}
+.yassist-write textarea {
+  resize: none;
+  height: 100%;
+  position: relative;
+}
+.yassist-mirror {
+  pointer-events: none;
+  overflow: hidden;
+  color: transparent;
+}
+.yassist-mirror span {
+  color: transparent;
+}
+.yassist-mirror i {
+  font-style: normal;
+  color: color-mix(in srgb, var(--yuani-muted) 78%, var(--yuani-surface));
+  animation: yassist-reveal var(--yuani-ai-suggest-duration) var(--yuani-ai-ease) both;
+}
+.yassist-toolbar,
+.yassist-toolrow {
+  padding: var(--yuani-space-2);
+  border-top: 1px solid var(--yuani-border);
+  background: linear-gradient(100deg, var(--yuani-canvas), transparent);
+  border-radius: 0 0 var(--yuani-radius-lg) var(--yuani-radius-lg);
+}
+.yassist-toolbar {
+  padding-left: var(--yuani-space-3);
+  min-height: 50px;
+}
+.yassist-toolrow[data-selected] {
+  border-color: var(--yassist-ring);
+  background-color: var(--yassist-tint);
+}
+.yassist-action,
+.yassist-mini,
+.yassist-command {
+  display: inline-flex;
+  justify-content: center;
+  align-items: center;
+  min-width: 0;
+  max-width: 100%;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  appearance: none;
+  background: none;
+  border: none;
+  color: var(--yuani-muted);
+  font: 500 var(--yuani-text-sm) / 1.5 var(--yuani-font);
+  border-radius: var(--yuani-radius-md);
+  cursor: pointer;
+  overflow-wrap: anywhere;
+}
+.yassist-action {
+  padding: 6px 10px;
+  color: var(--yuani-primary);
+  background: var(--yuani-primary-soft);
+}
+.yassist-mini {
+  flex: none;
+  width: 32px;
+  height: 32px;
+}
+.yassist-toolrow .yassist-mini {
+  margin-left: auto;
+}
+.yassist-cycle {
+  gap: 2px;
+}
+.yassist-cycle .yassist-action {
+  margin-left: 4px;
+}
+.yassist-mini:focus-visible,
+.yassist-action:focus-visible,
+.yassist-choice:has(input:focus-visible) {
+  outline: 2px solid var(--yuani-primary);
+  outline-offset: 2px;
+}
+.yassist-mini:disabled,
+.yassist-action:disabled,
+.yassist-choice[data-blocked],
+.yassist-command:disabled {
+  cursor: not-allowed;
+  opacity: 0.58;
+}
+.yassist-mini:active:not(:disabled),
+.yassist-action:active:not(:disabled) {
+  transform: scale(0.97);
+}
+.yassist-mini.yassist-submit {
+  background: var(--yuani-primary);
+  color: var(--yuani-on-primary);
+}
+.yassist-error {
+  color: var(--yuani-danger-text);
+}
+.yassist-response {
+  display: grid;
+  gap: var(--yuani-space-2);
+  grid-template-columns: minmax(0, 1fr);
+  padding: var(--yuani-space-3);
+  border-radius: var(--yuani-radius-lg);
+  border: 1px solid var(--yassist-ring);
+  background: linear-gradient(135deg, var(--yassist-tint), var(--yuani-surface));
+  animation: yassist-arrive var(--yuani-ai-suggest-duration) var(--yuani-ai-ease) both;
+}
+.yassist-response p {
+  margin: 0;
+  white-space: pre-wrap;
+  max-height: 40vh;
+  overflow: auto;
+}
+.yassist-choices {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 190px), 1fr));
+  gap: var(--yuani-space-2);
+}
+.yassist-choice {
+  display: flex;
+  gap: var(--yuani-space-2);
+  align-items: center;
+  min-width: 0;
+  padding: var(--yuani-space-3);
+  background: var(--yuani-surface);
+  border: 1px solid var(--yuani-border);
+  border-radius: var(--yuani-radius-md);
+  cursor: pointer;
+}
+.yassist-choice input {
+  flex: none;
+}
+.yassist-choice input:focus-visible {
+  outline: none;
+}
+.yassist-choice[data-active] {
+  border-color: var(--yuani-primary);
+  background-color: var(--yassist-tint);
+  box-shadow: inset 0 0 0 1px var(--yassist-ring);
+}
+.yassist-choice[data-active] strong,
+.yassist-choice > svg {
+  color: var(--yuani-primary);
+}
+.yassist-choice[data-active] .yassist-copy {
+  animation: yassist-arrive var(--yuani-duration-base) var(--yuani-ai-ease) both;
+}
+.yassist-copy {
+  display: grid;
+  min-width: 0;
+  gap: 2px;
+}
+.yassist-copy strong {
+  font-weight: 550;
+  color: var(--yuani-text);
+  font-size: var(--yuani-text-sm);
+}
+.yassist-search {
+  padding: 6px 8px 6px 12px;
+  min-height: 46px;
+}
+.yassist-search input {
+  flex: 1;
+  min-height: 30px;
+}
+.yassist-commands {
+  display: grid;
+  gap: var(--yuani-space-1);
+  max-height: min(52vh, 300px);
+  overflow: auto;
+  scrollbar-width: thin;
+}
+.yassist-commands:empty {
+  display: none;
+}
+.yassist-command {
+  width: 100%;
+  padding: 10px;
+  gap: var(--yuani-space-3);
+  text-align: left;
+  justify-content: start;
+}
+.yassist-command .yassist-copy {
+  flex: 1;
+}
+.yassist-command[aria-selected='true'] {
+  background-color: var(--yassist-tint);
+  color: var(--yuani-primary);
+}
+.yassist-command[aria-selected='true'] .yassist-mark {
+  color: var(--yuani-primary);
+  background-color: var(--yuani-surface);
+  box-shadow: var(--yuani-shadow);
+}
+.yassist-mark {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 32px;
+  height: 32px;
+  background: var(--yuani-canvas);
+  color: var(--yuani-muted);
+  border-radius: var(--yuani-radius-md);
+  transition:
+    color var(--yassist-transition),
+    background-color var(--yassist-transition);
+}
+.yassist-group {
+  max-width: 26%;
+}
+.yassist-return {
+  animation: yassist-arrive var(--yuani-duration-base) var(--yuani-ai-ease) both;
+}
+.yassist-empty {
+  text-align: center;
+  padding: var(--yuani-space-3);
+}
+.yassist-visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+.yassist-spin {
+  animation: yassist-spin var(--yuani-ai-scan-duration) linear infinite;
+}
+@keyframes yassist-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+@keyframes yassist-arrive {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+}
+@keyframes yassist-reveal {
+  from {
+    opacity: 0;
+  }
+}
+@media (hover: hover) {
+  .yassist-choice:not([data-blocked]):hover {
+    border-color: var(--yuani-primary);
+  }
+  .yassist-command:not(:disabled):hover,
+  .yassist-mini:not(.yassist-submit):not(:disabled):hover {
+    background-color: var(--yuani-primary-soft);
+    color: var(--yuani-primary);
+  }
+  .yassist-action:not(:disabled):hover,
+  .yassist-submit:not(:disabled):hover {
+    background-color: var(--yuani-primary);
+    color: var(--yuani-on-primary);
+    box-shadow: 0 3px 8px var(--yassist-ring);
+  }
+}
+@media (pointer: coarse) {
+  .yassist-action,
+  .yassist-mini {
+    min-height: 40px;
+    min-width: 40px;
+  }
+  .yassist-editor textarea,
+  .yassist-mirror,
+  .yassist-search input {
+    font-size: max(16px, var(--yuani-text-md));
+  }
+}
+@container yassist (max-width:340px) {
+  .yassist-group,
+  .yassist-return {
+    display: none;
+  }
+  .yassist-toolbar > .yassist-status {
+    flex-basis: 100%;
+  }
+  .yassist-toolbar > .yassist-cycle:last-child {
+    margin-left: auto;
+  }
+  .yassist-command {
+    padding: 8px;
+    gap: 8px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .yuani-assist * {
+    animation: none !important;
+    transition: none !important;
+  }
+}
+[data-yuani-motion='reduced'] .yuani-assist * {
+  animation: none !important;
+  transition: none !important;
+}

@@ -1,0 +1,80 @@
+.yuani-composition {
+  container: yuani-composition / inline-size;
+  display: flex;
+  align-items: flex-start;
+  flex-wrap: wrap;
+  --yuani-tile-gap: var(--yuani-container-gap, var(--yuani-space-5));
+  gap: var(--yuani-tile-gap);
+  min-width: 0;
+  max-width: 100%;
+  margin: 0 auto;
+}
+.yuani-composition > section {
+  container: yuani / inline-size;
+  box-sizing: border-box;
+  flex: 1 1 100%;
+  min-width: 0;
+  max-width: 100%;
+  overflow-wrap: anywhere;
+}
+/* A single tile on a row grows to fill it. DOM order stays unchanged. */
+@container yuani-composition (min-width: 960px) {
+  .yuani-composition[data-layout='auto'] > section:not([data-span='full']) {
+    flex-basis: calc((100% - var(--yuani-tile-gap)) / 2);
+  }
+}
+.yuani-boundary {
+  display: flex;
+  gap: 12px;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  box-sizing: border-box;
+  min-width: 0;
+  max-width: 100%;
+  padding: clamp(12px, 4cqi, 20px);
+  border-radius: var(--yuani-radius, 12px);
+  border: 1px solid var(--yuani-border, #e2e7ef);
+  background: var(--yuani-surface, white);
+  color: var(--yuani-text, #192235);
+  font: 500 14px / 1.5 var(--yuani-font, sans-serif);
+}
+.yuani-boundary > :is([role='alert'], button) {
+  display: inline-flex;
+  min-width: 0;
+  gap: 8px;
+  align-items: center;
+  overflow-wrap: anywhere;
+}
+.yuani-boundary svg {
+  flex: none;
+  color: var(--yuani-warning-text, #ac5400);
+}
+.yuani-boundary > button {
+  min-height: 40px;
+  padding: 6px 14px;
+  border: 1px solid var(--yuani-control-border, #808ea3);
+  border-radius: var(--yuani-radius, 8px);
+  font: inherit;
+  color: inherit;
+  background: var(--yuani-surface, white);
+  cursor: pointer;
+}
+.yuani-boundary > button svg {
+  color: currentColor;
+}
+.yuani-boundary > button:hover {
+  background: var(--yuani-primary-soft, #edf3ff);
+}
+.yuani-boundary > button:focus-visible {
+  outline: 2px solid var(--yuani-primary, #285dea);
+  outline-offset: 3px;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .yuani-boundary > button svg {
+    transition: transform 240ms ease-out;
+  }
+  .yuani-boundary > button:is(:hover, :focus-visible) svg {
+    transform: rotate(42deg);
+  }
+}

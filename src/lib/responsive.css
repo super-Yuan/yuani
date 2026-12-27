@@ -1,0 +1,145 @@
+/* Page tokens belong to the viewport. Components respond to their nearest host. */
+:where(:root) {
+  --yuani-breakpoint: xs;
+  --yuani-page-gutter: 16px;
+}
+@media (min-width: 576px) {
+  :where(:root) {
+    --yuani-breakpoint: sm;
+    --yuani-page-gutter: 20px;
+  }
+}
+@media (min-width: 768px) {
+  :where(:root) {
+    --yuani-breakpoint: md;
+    --yuani-page-gutter: 24px;
+  }
+}
+@media (min-width: 1024px) {
+  :where(:root) {
+    --yuani-breakpoint: lg;
+    --yuani-page-gutter: 28px;
+  }
+}
+@media (min-width: 1280px) {
+  :where(:root) {
+    --yuani-breakpoint: xl;
+    --yuani-page-gutter: 32px;
+  }
+}
+@media (min-width: 1536px) {
+  :where(:root) {
+    --yuani-breakpoint: xxl;
+    --yuani-page-gutter: 40px;
+  }
+}
+@media (min-width: 1920px) {
+  :where(:root) {
+    --yuani-breakpoint: xxxl;
+    --yuani-page-gutter: 48px;
+  }
+}
+
+/* Scope containment to allocated slots. Never size-contain an intrinsic button,
+   an inline trigger, a floating panel or a provider using display: contents. */
+:where(.yuani-container) {
+  container: yuani / inline-size;
+  min-inline-size: 0;
+  max-inline-size: 100%;
+  box-sizing: border-box;
+}
+:where(.yuani-container > *) {
+  --yuani-container-size: compact;
+  --yuani-container-gap: var(--yuani-space-3, 12px);
+  --yuani-container-columns: 1;
+}
+@container yuani (min-width: 400px) {
+  :where(.yuani-container > *) {
+    --yuani-container-size: small;
+    --yuani-container-gap: var(--yuani-space-4, 16px);
+  }
+}
+@container yuani (min-width: 640px) {
+  :where(.yuani-container > *) {
+    --yuani-container-size: medium;
+    --yuani-container-columns: 2;
+  }
+}
+@container yuani (min-width: 960px) {
+  :where(.yuani-container > *) {
+    --yuani-container-size: large;
+    --yuani-container-gap: var(--yuani-space-5, 20px);
+    --yuani-container-columns: 3;
+  }
+}
+
+/* Low specificity lets the host override columns and individual sizing. */
+:where(.yuani-responsive-grid) {
+  display: grid;
+  align-items: start;
+  grid-template-columns: repeat(var(--yuani-container-columns, 1), minmax(0, 1fr));
+  gap: var(--yuani-container-gap, 16px);
+}
+:where(.yuani-responsive-grid > *, .yuani-container > :is(div, section, form, article, main, aside)) {
+  min-inline-size: 0;
+  overflow-wrap: anywhere;
+}
+:where(.yuani-responsive-grid > [data-span='full']) {
+  grid-column: 1 / -1;
+}
+
+/* Inline controls keep their natural size until the host becomes narrower. */
+:where(
+  .yuani-button,
+  .yuani-input,
+  .yuani-select,
+  .yuani-select-trigger,
+  .yuani-checkbox,
+  .yuani-radio,
+  .yuani-badge,
+  .yuani-card,
+  .yuani-link,
+  .yuani-tag,
+  .yuani-space,
+  .yuani-segmented,
+  .yuani-avatar-group,
+  .yuani-input-group,
+  .yuani-button-group
+) {
+  min-inline-size: 0;
+  max-inline-size: 100%;
+}
+:where(.yuani-button, .yuani-link, .yuani-card, .yuani-radio, .yuani-checkbox) {
+  overflow-wrap: anywhere;
+}
+:where(.yuani-container, .yuani-responsive-grid) :where(img, video, canvas) {
+  max-inline-size: 100%;
+}
+
+/* Two stable DOM panes keep selections, form values and scroll positions alive.
+   Consumers choose the active pane. The host decides how many fit. */
+:where(.yuani-panes) {
+  display: flex;
+  container: yuani-panes / inline-size;
+  min-inline-size: 0;
+}
+:where(.yuani-panes > *) {
+  flex: 1 1 0;
+  box-sizing: border-box;
+  min-inline-size: 0;
+  overflow-wrap: anywhere;
+}
+@container yuani-panes (width < 640px) {
+  .yuani-panes:not([data-pane='detail']) > :nth-child(2),
+  .yuani-panes[data-pane='detail'] > :first-child {
+    display: none;
+  }
+}
+@container yuani-panes (width >= 640px) {
+  .yuani-panes > :first-child {
+    flex: 0 0 clamp(220px, 32cqi, 340px);
+  }
+  .yuani-panes > :nth-child(2) > [data-pane-back] {
+    display: none;
+  }
+}

@@ -1,0 +1,66 @@
+.yuani-chart-plot > .yuani-chord {
+  overflow: hidden;
+  cursor: default;
+}
+.yuani-chord :is([data-yf-node], [data-yf-link]) {
+  cursor: pointer;
+}
+.yuani-chord .yf-current {
+  pointer-events: none;
+  fill: none;
+  stroke: var(--yuani-surface);
+  stroke-dasharray: 2 10;
+  stroke-linecap: round;
+  stroke-opacity: 0.87;
+  stroke-width: 1.6;
+}
+.yuani-chart .yf-label {
+  font-family: var(--yuani-font);
+  font-size: 12px;
+  fill: var(--yuani-text);
+  text-anchor: middle;
+  dominant-baseline: central;
+  user-select: none;
+}
+.yuani-stream .yf-label {
+  fill: var(--yuani-muted);
+  font-size: 11px;
+}
+.yuani-stream .yf-marker .yf-label {
+  fill: var(--yuani-text);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .yuani-chart[data-motion='true'] :is(.yf-arc, .yf-link, .yf-band, .yf-label) {
+    transition: opacity var(--yuani-duration-base) var(--yuani-ease-out);
+  }
+  .yuani-chart[data-motion='true'] .yf-current {
+    animation: yf-current 1.4s linear infinite;
+  }
+  .yuani-chart[data-motion='true'] .yf-focus {
+    transform-origin: 0 0;
+    animation: yf-highlight 0.34s var(--yuani-ease-out);
+  }
+  .yuani-chart[data-motion='true'] .yf-marker {
+    transition: transform 0.23s var(--yuani-ease-out);
+    animation: yf-arrive 0.22s var(--yuani-ease-out);
+  }
+  @keyframes yf-highlight {
+    from {
+      opacity: 0;
+      scale: 0.94;
+    }
+    70% {
+      scale: 1.013;
+    }
+  }
+  @keyframes yf-current {
+    to {
+      stroke-dashoffset: -36;
+    }
+  }
+  @keyframes yf-arrive {
+    from {
+      opacity: 0;
+    }
+  }
+}

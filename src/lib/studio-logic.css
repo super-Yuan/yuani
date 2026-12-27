@@ -1,0 +1,330 @@
+.yuani-studio-logic {
+  --ysl-edge: color-mix(in srgb, var(--yuani-primary) 25%, var(--yuani-border));
+  --ysl-soft: color-mix(in srgb, var(--yuani-primary-soft) 66%, var(--yuani-surface));
+  container: studio-logic / inline-size;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  min-width: 0;
+  width: 100%;
+  box-sizing: border-box;
+  border: 1px solid var(--yuani-border);
+  border-radius: var(--yuani-radius-lg);
+  box-shadow: var(--yuani-shadow);
+  background: var(--yuani-surface);
+  color: var(--yuani-text);
+  overflow-wrap: anywhere;
+  font: var(--yuani-text-sm) / 1.55 var(--yuani-font);
+}
+.yuani-studio-logic :where(div, span, small, strong, button, b) {
+  min-width: 0;
+  box-sizing: border-box;
+}
+.yuani-studio-logic :where(small) {
+  font-size: var(--yuani-text-xs);
+  color: var(--yuani-muted);
+}
+.yuani-studio-logic svg {
+  flex: none;
+}
+.yuani-studio-logic
+  :is(
+    .ysl-body,
+    .ysl-stack,
+    .ysl-heading,
+    .ysl-field,
+    .ysl-footer,
+    .ysl-grid,
+    .ysl-chain,
+    .ysl-action,
+    .ysl-sample
+  ) {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-content: start;
+  gap: 10px;
+}
+.yuani-studio-logic :is(.ysl-heading, .ysl-body) {
+  padding: clamp(12px, 3.2cqi, 22px);
+  gap: 15px;
+}
+.yuani-studio-logic .ysl-heading {
+  grid-template-columns: minmax(0, 1fr) minmax(170px, 38%);
+  align-items: center;
+  border-bottom: 1px solid var(--yuani-border);
+  background: linear-gradient(115deg, var(--ysl-soft), var(--yuani-surface) 80%);
+  border-radius: inherit;
+  border-end-start-radius: 0;
+  border-end-end-radius: 0;
+}
+.yuani-studio-logic :is(.ysl-heading > div:first-child, .ysl-line, .ysl-flow, .ysl-actions, .ysl-summary) {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.ysl-heading strong {
+  font-size: var(--yuani-text-lg);
+  font-weight: 650;
+}
+.ysl-icon,
+.ysl-number {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  background: var(--yuani-surface);
+  border-radius: 10px;
+  color: var(--yuani-primary);
+  border: 1px solid var(--ysl-edge);
+  box-shadow: var(--yuani-shadow);
+}
+.ysl-number {
+  width: 25px;
+  height: 25px;
+  border-radius: 50%;
+  color: var(--yuani-primary-hover);
+  font-weight: 600;
+}
+.yuani-studio-logic .ysl-grid {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 150px), 1fr));
+}
+.yuani-studio-logic .ysl-field {
+  gap: 6px;
+}
+.yuani-studio-logic .ysl-field .yuani-input {
+  min-width: 0;
+  width: 100%;
+}
+.yuani-studio-logic .ysl-flow {
+  padding: 9px 11px;
+  background: var(--ysl-soft);
+  border: 1px solid var(--ysl-edge);
+  color: var(--yuani-primary-hover);
+  border-radius: var(--yuani-radius-md);
+}
+.yuani-studio-logic .ysl-line {
+  flex-wrap: nowrap;
+}
+.yuani-studio-logic :is(.ysl-line > button, .ysl-actions > button, .ysl-summary > button, .ysl-bar) {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  font: inherit;
+  line-height: 1.45;
+  min-height: 34px;
+  border: 1px solid var(--yuani-border);
+  color: var(--yuani-text);
+  background: var(--yuani-surface);
+  padding: 6px 10px;
+  border-radius: var(--yuani-radius-md);
+  cursor: pointer;
+  overflow-wrap: anywhere;
+}
+.yuani-studio-logic .ysl-line > button {
+  padding: 6px;
+  width: 32px;
+  flex: none;
+}
+.yuani-studio-logic .ysl-line strong {
+  margin-inline-end: auto;
+}
+.yuani-studio-logic .ysl-footer {
+  border-top: 1px solid var(--yuani-border);
+  padding-top: 12px;
+  align-items: center;
+  grid-template-columns: minmax(0, 1fr) auto;
+}
+.yuani-studio-logic .ysl-footer .ysl-actions {
+  justify-content: flex-end;
+}
+.yuani-studio-logic .ysl-actions > .ysl-apply {
+  color: var(--yuani-on-primary);
+  background: var(--yuani-primary);
+  border-color: var(--yuani-primary);
+}
+.ysl-warn {
+  color: var(--yuani-danger-text);
+}
+.yuani-studio-logic :is(.ysl-line > button, .ysl-actions > button, .ysl-summary > button, .ysl-bar):disabled {
+  opacity: 0.52;
+  cursor: not-allowed;
+}
+.ysl-metrics {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  border: 1px solid var(--yuani-border);
+  border-radius: var(--yuani-radius-md);
+  padding: 10px 0;
+  text-align: center;
+}
+.ysl-metrics > span + span {
+  border-inline-start: 1px solid var(--yuani-border);
+}
+.ysl-metrics strong {
+  font-size: var(--yuani-text-lg);
+  display: block;
+  font-weight: 620;
+  font-variant-numeric: tabular-nums;
+}
+.yuani-studio-logic .ysl-bar {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  text-align: start;
+  row-gap: 7px;
+  padding: 10px 12px;
+}
+.ysl-bar b {
+  font-weight: 520;
+  color: var(--yuani-muted);
+  font-variant-numeric: tabular-nums;
+  font-size: var(--yuani-text-xs);
+}
+.ysl-track {
+  display: block;
+  height: 5px;
+  border-radius: 6px;
+  background: var(--yuani-border);
+  grid-column: 1/-1;
+  overflow: hidden;
+  width: 100%;
+}
+.ysl-track span {
+  display: block;
+  border-radius: inherit;
+  background: linear-gradient(
+    90deg,
+    color-mix(in srgb, var(--yuani-primary) 60%, var(--yuani-surface)),
+    var(--yuani-primary)
+  );
+  height: 100%;
+  transform-origin: left center;
+}
+.yuani-studio-logic :is(.ysl-bar, .ysl-summary > button)[aria-pressed='true'] {
+  background: var(--ysl-soft);
+  border-color: var(--ysl-edge);
+  color: var(--yuani-primary-hover);
+}
+.ysl-summary {
+  justify-content: space-between;
+}
+.ysl-summary strong,
+.ysl-line b {
+  color: var(--yuani-primary-hover);
+  font-weight: 620;
+  font-variant-numeric: tabular-nums;
+}
+.ysl-line b {
+  flex: none;
+}
+.yuani-studio-logic .ysl-sample {
+  padding: 10px 12px;
+  background: var(--yuani-canvas);
+  border-radius: var(--yuani-radius-md);
+  font-size: var(--yuani-text-xs);
+  gap: 6px;
+}
+.ysl-sample .ysl-line {
+  padding-top: 6px;
+  border-top: 1px solid var(--yuani-border);
+}
+.ysl-sample .ysl-line span,
+.ysl-bar > span:first-child {
+  overflow: auto;
+  max-height: 5em;
+}
+.yuani-studio-logic .ysl-chain {
+  gap: 14px;
+}
+.ysl-chain:empty {
+  display: none;
+}
+.yuani-studio-logic .ysl-action {
+  position: relative;
+  border-radius: var(--yuani-radius-md);
+  border: 1px solid var(--yuani-border);
+  padding: 12px;
+  background: var(--yuani-canvas);
+}
+.ysl-action + .ysl-action::before {
+  content: '';
+  position: absolute;
+  height: 14px;
+  inset-inline-start: 24px;
+  top: -15px;
+  border-inline-start: 2px dotted var(--ysl-edge);
+}
+@media (hover: hover) {
+  .yuani-studio-logic
+    :is(.ysl-line > button, .ysl-actions > button, .ysl-summary > button, .ysl-bar):enabled:hover {
+    background: var(--ysl-soft);
+    border-color: var(--ysl-edge);
+    color: var(--yuani-primary-hover);
+  }
+  .yuani-studio-logic .ysl-actions > .ysl-apply:enabled:hover {
+    background: var(--yuani-primary-hover);
+    color: var(--yuani-on-primary);
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .yuani-studio-logic :is(.ysl-line > button, .ysl-actions > button, .ysl-summary > button, .ysl-bar) {
+    transition:
+      color 0.16s,
+      background-color 0.18s,
+      border-color 0.18s,
+      transform 0.18s;
+  }
+  .yuani-studio-logic
+    :is(.ysl-line > button, .ysl-actions > button, .ysl-summary > button, .ysl-bar):enabled:active {
+    transform: scale(0.975);
+  }
+  .ysl-track span {
+    animation: ysl-grow 0.36s var(--yuani-ease-out);
+    transition: width 0.32s var(--yuani-ease-out);
+  }
+  .ysl-sample,
+  .ysl-action,
+  .ysl-bar,
+  .ysl-footer small {
+    animation: ysl-show 0.25s var(--yuani-ease-out);
+  }
+  @keyframes ysl-grow {
+    from {
+      transform: scaleX(0);
+    }
+  }
+  @keyframes ysl-show {
+    from {
+      opacity: 0;
+      transform: translateY(4px);
+    }
+  }
+}
+@container studio-logic (width < 490px) {
+  .yuani-studio-logic .ysl-heading,
+  .yuani-studio-logic .ysl-footer {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 10px;
+  }
+  .yuani-studio-logic .ysl-footer .ysl-actions {
+    justify-content: start;
+  }
+  .yuani-studio-logic .ysl-action {
+    padding: 10px;
+  }
+  .yuani-studio-logic .ysl-line {
+    gap: 5px;
+  }
+  .yuani-studio-logic .ysl-line > button {
+    min-height: 34px;
+  }
+}
+@media (pointer: coarse) {
+  .yuani-studio-logic :is(.ysl-line > button, .ysl-actions > button, .ysl-summary > button, .ysl-bar) {
+    min-height: 42px;
+  }
+  .yuani-studio-logic .ysl-line > button {
+    width: 38px;
+  }
+}

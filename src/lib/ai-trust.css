@@ -1,0 +1,296 @@
+.yuani-trust {
+  container: yuani-trust / inline-size;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 16px;
+  padding: 16px;
+  min-width: 0;
+  max-width: 100%;
+  box-sizing: border-box;
+  font: var(--yuani-text-md) / 1.55 var(--yuani-font);
+  font-variant-numeric: tabular-nums;
+  border: 1px solid var(--yuani-border);
+  border-radius: var(--yuani-radius-lg);
+  color: var(--yuani-text);
+  background: var(--yuani-surface);
+  overflow-wrap: anywhere;
+}
+.yuani-trust :where(button, span, div, strong, small, b) {
+  min-width: 0;
+  max-width: 100%;
+  box-sizing: border-box;
+}
+.yuani-trust small,
+.ytr-empty,
+.ytr-pager {
+  display: block;
+  color: var(--yuani-muted);
+  font-size: var(--yuani-text-sm);
+}
+.ytr-empty {
+  margin: 0;
+  padding: 18px 4px;
+  text-align: center;
+}
+.ytr-flex,
+.yuani-trust button {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.yuani-trust svg {
+  flex: none;
+}
+.yuani-trust button {
+  font: inherit;
+  line-height: 1.4;
+  color: inherit;
+  font-size: 13px;
+  cursor: pointer;
+  min-height: 36px;
+  background: var(--yuani-surface);
+  border: 1px solid var(--yuani-border);
+  border-radius: var(--yuani-radius-md);
+  padding: 6px 10px;
+  overflow-wrap: anywhere;
+  justify-content: center;
+}
+.yuani-trust button:disabled {
+  cursor: default;
+}
+.yuani-trust button:focus-visible {
+  outline: 2px solid var(--yuani-primary);
+  outline-offset: 2px;
+}
+.yuani-trust button:not(.ytr-row):disabled {
+  opacity: 0.62;
+}
+.ytr-head svg {
+  color: var(--yuani-primary);
+}
+.ytr-head small,
+.ytr-risk small {
+  margin-inline-start: auto;
+}
+.ytr-summary {
+  background: linear-gradient(115deg, var(--yuani-primary-soft), var(--yuani-canvas));
+  gap: 12px;
+  border-radius: var(--yuani-radius-md);
+  padding: 14px;
+}
+.ytr-ring {
+  width: 76px;
+  height: 76px;
+  position: relative;
+  display: grid;
+  place-items: center;
+}
+.ytr-ring svg {
+  position: absolute;
+  inset: 0;
+}
+.ytr-ring b {
+  font-size: 18px;
+  letter-spacing: -0.02em;
+}
+.ytr-adjust {
+  margin-left: auto;
+  text-align: center;
+}
+.ytr-adjust small {
+  margin-bottom: 4px;
+}
+.ytr-adjust b {
+  min-width: 42px;
+}
+.yuani-trust .ytr-adjust button,
+.yuani-trust .ytr-pager button {
+  width: 36px;
+  padding: 0;
+}
+.ytr-tabs button[aria-pressed='true'],
+.yuani-trust button.ytr-row[aria-pressed='true'] {
+  background: var(--yuani-primary-soft);
+  border-color: color-mix(in srgb, var(--yuani-primary) 42%, var(--yuani-border));
+  color: var(--yuani-primary);
+}
+.ytr-rows {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 8px;
+}
+.yuani-trust .ytr-row {
+  text-align: left;
+  padding: 10px 12px;
+  flex-wrap: nowrap;
+  gap: 12px;
+  justify-content: start;
+}
+.ytr-row > span:first-child {
+  flex: 1;
+}
+.ytr-row small {
+  margin-top: 3px;
+}
+.ytr-row b {
+  background: var(--t-bg);
+  color: var(--t-ink);
+  border-radius: 8px;
+  padding: 3px 7px;
+  max-width: 35%;
+  font-weight: 600;
+}
+.ytr-pager {
+  justify-content: end;
+}
+.yuani-trust [data-tone] {
+  --t-bg: var(--yuani-canvas);
+  --t-ink: var(--yuani-muted);
+  --t-fill: var(--yuani-control-border);
+}
+.yuani-trust [data-tone='success'] {
+  --t-bg: var(--yuani-success-soft);
+  --t-ink: var(--yuani-success-text);
+  --t-fill: var(--yuani-success);
+}
+.yuani-trust [data-tone='warning'] {
+  --t-bg: var(--yuani-warning-soft);
+  --t-ink: var(--yuani-warning-text);
+  --t-fill: var(--yuani-warning);
+}
+.yuani-trust [data-tone='danger'] {
+  --t-bg: var(--yuani-danger-soft);
+  --t-ink: var(--yuani-danger-text);
+  --t-fill: var(--yuani-danger);
+}
+.ytr-meter,
+.ytr-stack {
+  display: flex;
+  gap: 3px;
+  height: 7px;
+  border-radius: 99px;
+  overflow: hidden;
+}
+.ytr-meter {
+  width: 24%;
+  background: var(--yuani-border);
+}
+.ytr-stack {
+  height: 10px;
+  margin-top: 12px;
+}
+.ytr-meter i,
+.ytr-tabs i,
+.ytr-stack i {
+  background: var(--t-fill);
+  border-radius: inherit;
+  transform-origin: left;
+}
+.ytr-tabs i {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+}
+.ytr-meter i {
+  width: 100%;
+}
+.ytr-foot {
+  border-top: 1px solid var(--yuani-border);
+  padding-top: 12px;
+}
+.yuani-trust .ytr-apply {
+  margin-left: auto;
+  background: var(--yuani-primary);
+  color: var(--yuani-on-primary);
+  border-color: transparent;
+  min-height: 40px;
+  padding: 8px 16px;
+}
+.yuani-trust .ytr-clear {
+  border-color: transparent;
+  color: var(--yuani-primary);
+  background: var(--yuani-primary-soft);
+}
+@media (hover: hover) {
+  .yuani-trust button:enabled:hover {
+    border-color: var(--yuani-primary);
+  }
+  .yuani-trust .ytr-apply:enabled:hover {
+    background: var(--yuani-primary-hover);
+  }
+}
+@container yuani-trust (max-width:410px) {
+  .ytr-adjust {
+    margin: 0;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex: 1 0 100%;
+  }
+  .ytr-adjust small {
+    margin: 0;
+  }
+  .ytr-meter {
+    display: none;
+  }
+  .yuani-trust .ytr-row {
+    gap: 6px;
+  }
+  .ytr-flex.ytr-tabs {
+    gap: 6px;
+  }
+}
+@media (pointer: coarse) {
+  .yuani-trust button,
+  .yuani-trust .ytr-apply {
+    min-height: 44px;
+  }
+  .yuani-trust .ytr-adjust button,
+  .yuani-trust .ytr-pager button {
+    width: 44px;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .yuani-trust button {
+    transition:
+      border-color 0.18s,
+      background-color 0.18s,
+      transform 0.24s cubic-bezier(0.2, 0.85, 0.3, 1);
+  }
+  .yuani-trust button:enabled:active {
+    transform: scale(0.98);
+  }
+  .ytr-meter i {
+    transition: transform 0.45s cubic-bezier(0.18, 0.86, 0.22, 1);
+  }
+  .ytr-ring circle {
+    transition: stroke-dashoffset 0.54s cubic-bezier(0.2, 0.85, 0.25, 1);
+  }
+  .ytr-row,
+  .ytr-stack {
+    animation: ytr-reveal 0.28s cubic-bezier(0.15, 0.85, 0.35, 1) backwards;
+  }
+  .ytr-row:nth-child(2) {
+    animation-delay: 35ms;
+  }
+  .ytr-row:nth-child(3) {
+    animation-delay: 70ms;
+  }
+  .ytr-row:nth-child(4) {
+    animation-delay: 105ms;
+  }
+  .ytr-stack i {
+    transition: flex-grow 0.36s;
+  }
+  @keyframes ytr-reveal {
+    from {
+      opacity: 0;
+      transform: translateY(5px);
+    }
+    to {
+      opacity: 1;
+      transform: none;
+    }
+  }
+}

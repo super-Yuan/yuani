@@ -1,0 +1,123 @@
+.yuani-calendar.yuani-month-view {
+  position: relative;
+  container: yuani-month / inline-size;
+  min-width: 0;
+  width: 100%;
+  z-index: auto;
+  box-shadow: none;
+  padding: var(--yuani-space-3) var(--yuani-space-2);
+  border-radius: min(var(--yuani-radius-lg), calc(var(--yuani-radius-md) + 4px));
+  overflow: clip;
+}
+.yuani-month-view .yuani-calendar-nav {
+  grid-template-columns: 32px 32px minmax(0, 1fr) 32px 32px;
+}
+.yuani-month-view .yuani-calendar-nav strong {
+  font-size: var(--yuani-text-sm);
+  white-space: nowrap;
+}
+.yuani-month-view [role='gridcell'] {
+  height: 32px;
+  border-radius: var(--yuani-radius-md);
+}
+.yuani-month-view [aria-current='date'] {
+  box-shadow: inset 0 0 0 1px var(--yuani-primary);
+}
+.yuani-month-view [aria-current='date']::after {
+  display: none;
+}
+.yuani-month-view [data-mark]::before {
+  content: '';
+  position: absolute;
+  bottom: 3px;
+  width: 4px;
+  height: 4px;
+  border-radius: 50%;
+  background: var(--yuani-success-text);
+}
+.yuani-month-view [data-mark][aria-selected='true']::before {
+  background: currentColor;
+}
+.yuani-month-view .yuani-calendar-grid button:focus-visible {
+  outline-offset: -1px;
+}
+.yuani-month-view .yuani-calendar-grid button[aria-selected='true']:focus-visible {
+  outline: 1px solid var(--yuani-on-primary);
+  outline-offset: -3px;
+}
+@container yuani-month (max-width:240px) {
+  .yuani-month-view .yuani-calendar-nav {
+    grid-template-columns: 24px 24px minmax(0, 1fr) 24px 24px;
+  }
+  .yuani-month-view .yuani-calendar-nav strong {
+    font-size: var(--yuani-text-xs);
+    word-spacing: -1px;
+  }
+  .yuani-month-view [role='gridcell'] {
+    font-size: var(--yuani-text-xs);
+  }
+}
+.yuani-popover-scroll {
+  display: block;
+  max-height: inherit;
+  overflow: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  border-radius: inherit;
+  box-sizing: border-box;
+}
+.yuani-popover-body {
+  display: grid;
+  gap: var(--yuani-space-3);
+  grid-template-columns: minmax(0, 1fr);
+  padding: var(--yuani-space-4);
+}
+.yuani-popover-title {
+  font-weight: 620;
+  font-size: var(--yuani-text-md);
+}
+.yuani-popover:focus {
+  outline: none;
+}
+.yuani-popover:focus-visible {
+  outline: 1px solid var(--yuani-primary);
+  outline-offset: -1px;
+  box-shadow:
+    0 0 0 3px color-mix(in srgb, var(--yuani-primary) 12%, transparent),
+    0 14px 36px -10px #19223526;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .yuani-month-view button[role='gridcell'] {
+    transition:
+      background-color var(--yuani-duration-base) var(--yuani-ease-out),
+      color var(--yuani-duration-fast),
+      scale var(--yuani-duration-base) var(--yuani-ease-out);
+  }
+  .yuani-month-view [data-mark]::before {
+    animation: yuani-event-dot var(--yuani-duration-base) cubic-bezier(0.28, 0.95, 0.4, 1.4) both;
+  }
+  .yuani-popover[data-open] .yuani-popover-body {
+    animation: yuani-card-enter var(--yuani-duration-slow) var(--yuani-ease-out);
+  }
+  @keyframes yuani-card-enter {
+    from {
+      opacity: 0.35;
+      translate: 0 4px;
+    }
+  }
+  @keyframes yuani-event-dot {
+    from {
+      opacity: 0.15;
+      scale: 0.45;
+    }
+  }
+}
+@media (forced-colors: active) {
+  .yuani-month-view [data-mark]::before {
+    background: CanvasText;
+    forced-color-adjust: none;
+  }
+  .yuani-month-view [aria-current='date'] {
+    text-decoration: underline;
+  }
+}

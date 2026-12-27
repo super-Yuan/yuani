@@ -1,0 +1,360 @@
+.yai-records {
+  display: grid;
+  gap: var(--yuani-space-3);
+  grid-template-columns: minmax(0, 1fr);
+  min-width: 0;
+  width: 100%;
+}
+.yai-records > button {
+  justify-self: end;
+}
+.yai-page {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--yuani-space-1);
+  flex-wrap: wrap;
+}
+.yai-page small {
+  color: var(--yuani-muted);
+}
+.yai-assistant,
+.yai-sessions {
+  box-sizing: border-box;
+  container: yuani-assistant / inline-size;
+  display: grid;
+  width: 100%;
+  min-width: 0;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--yuani-space-4);
+  color: var(--yuani-text);
+  font: var(--yuani-text-md) / 1.55 var(--yuani-font);
+  overflow-wrap: anywhere;
+}
+.yai-assistant {
+  background: var(--yuani-surface);
+  border: 1px solid var(--yuani-border);
+  padding: var(--yuani-space-5);
+  border-radius: var(--yuani-radius-lg);
+  box-shadow: var(--yuani-shadow);
+}
+.ybl-content > .yai-assistant {
+  border: 0;
+  box-shadow: none;
+  padding: 0;
+}
+.yai-head,
+.yai-spark,
+.yai-find,
+.yai-find label,
+.yai-session,
+.yai-history > button,
+.yai-find button,
+.yai-head button,
+.yai-session button {
+  display: flex;
+  align-items: center;
+  gap: var(--yuani-space-2);
+  min-width: 0;
+}
+.yai-head {
+  gap: var(--yuani-space-3);
+}
+.yai-head > div,
+.yai-find label,
+.yai-session button:first-child,
+.yai-session button > span:nth-child(2) {
+  flex: 1;
+  min-width: 0;
+}
+.yai-head small,
+.yai-session small,
+.yai-intro span,
+.yai-session-list p {
+  display: block;
+  color: var(--yuani-muted);
+  font-size: var(--yuani-text-sm);
+}
+.yai-spark {
+  width: 38px;
+  height: 38px;
+  justify-content: center;
+  flex: none;
+  color: var(--yuani-primary);
+  border-radius: var(--yuani-radius-lg);
+  background: linear-gradient(
+    130deg,
+    var(--yuani-primary-soft),
+    color-mix(in srgb, var(--yuani-chart-3) 18%, var(--yuani-surface))
+  );
+}
+.yai-intro {
+  padding: clamp(16px, 5cqi, 26px);
+  border-radius: var(--yuani-radius-md);
+  background:
+    radial-gradient(
+      ellipse at right top,
+      color-mix(in srgb, var(--yuani-chart-3) 13%, transparent),
+      transparent 64%
+    ),
+    var(--yuani-primary-soft);
+}
+.yai-intro strong {
+  font-size: var(--yuani-text-lg);
+  display: block;
+  margin-bottom: var(--yuani-space-1);
+}
+.yai-assistant .yai-exchange,
+.yai-history {
+  display: grid;
+  gap: var(--yuani-space-3);
+  grid-template-columns: minmax(0, 1fr);
+}
+.yai-history {
+  max-height: 190px;
+  overflow: auto;
+  font-size: var(--yuani-text-sm);
+  color: var(--yuani-muted);
+}
+.yai-history p {
+  white-space: pre-wrap;
+  margin: var(--yuani-space-2) 0;
+}
+.yai-history summary {
+  cursor: pointer;
+}
+.yai-head button,
+.yai-sessions button,
+.yai-history > button {
+  border: 0;
+  background: none;
+  font: inherit;
+  color: inherit;
+  cursor: pointer;
+  text-align: left;
+  transition:
+    background-color var(--yuani-duration-fast),
+    color var(--yuani-duration-fast),
+    transform var(--yuani-duration-base) var(--yuani-ease-out);
+  border-radius: var(--yuani-radius-md);
+  padding: var(--yuani-space-2);
+  justify-content: center;
+}
+.yai-sessions button:focus-visible,
+.yai-head button:focus-visible,
+.yai-history > button:focus-visible {
+  outline: 2px solid var(--yuani-primary);
+  outline-offset: -2px;
+}
+.yai-history > button {
+  justify-self: start;
+  padding: 3px;
+}
+.yai-head button,
+.yai-find > button {
+  color: var(--yuani-primary);
+  background: var(--yuani-primary-soft);
+  height: var(--yuani-control-height);
+  min-width: var(--yuani-control-height);
+}
+.yai-head button:hover,
+.yai-find > button:hover {
+  background: var(--yuani-primary);
+  color: var(--yuani-on-primary);
+}
+.yai-history > button:hover,
+.yai-session button + button:hover {
+  color: var(--yuani-primary);
+}
+.yai-find label {
+  box-sizing: border-box;
+  border-radius: var(--yuani-radius-md);
+  border: 1px solid var(--yuani-border);
+  color: var(--yuani-muted);
+  min-height: var(--yuani-control-height);
+  padding: 0 var(--yuani-space-3);
+  background: var(--yuani-surface);
+  transition:
+    border-color var(--yuani-duration-fast),
+    box-shadow var(--yuani-duration-base);
+}
+.yai-find label:has(input:focus) {
+  border-color: var(--yuani-input-edge);
+  box-shadow: var(--yuani-input-halo);
+  animation: var(--yuani-input-bloom);
+}
+@media (forced-colors: active) {
+  .yai-find label:has(input:focus) {
+    outline: 2px solid Highlight;
+    outline-offset: 2px;
+  }
+}
+.yai-find input {
+  font: inherit;
+  min-width: 0;
+  flex: 1;
+  outline: none;
+  border: 0;
+  background: none;
+  color: var(--yuani-text);
+  padding: 0;
+}
+.yai-find input::placeholder {
+  color: var(--yuani-muted);
+}
+.yai-find label button {
+  padding: 4px;
+}
+.yai-session-list {
+  display: grid;
+  gap: var(--yuani-space-1);
+  max-height: 350px;
+  overflow: auto;
+  grid-template-columns: minmax(0, 1fr);
+}
+.yai-session-list p {
+  text-align: center;
+  padding: var(--yuani-space-4);
+}
+.yai-session {
+  border-radius: var(--yuani-radius-md);
+  gap: 0;
+  padding: 2px;
+  transition: background-color var(--yuani-duration-fast);
+}
+.yai-session button {
+  gap: var(--yuani-space-3);
+}
+.yai-session button:first-child span:first-child {
+  display: flex;
+  color: var(--yuani-muted);
+}
+.yai-session button + button {
+  color: var(--yuani-muted);
+}
+.yai-session strong,
+.yai-session small {
+  display: block;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.yai-session strong {
+  font-weight: 550;
+}
+.yai-session small {
+  font-size: var(--yuani-text-xs);
+}
+.yai-session:hover {
+  background: var(--yuani-canvas);
+}
+.yai-session[data-active='true'] {
+  background: var(--yuani-primary-soft);
+}
+.yai-session[data-active='true'] strong,
+.yai-session[data-active='true'] button:first-child span:first-child {
+  color: var(--yuani-primary);
+}
+.yai-sessions button:active,
+.yai-head button:active {
+  transform: scale(0.97);
+}
+@container yuani-assistant (width < 400px) {
+  .yai-head,
+  .yai-session button {
+    gap: var(--yuani-space-2);
+  }
+  .yai-intro {
+    padding: var(--yuani-space-3);
+  }
+  .yai-find label {
+    padding-inline: var(--yuani-space-2);
+  }
+  .yai-session button:first-child span:nth-child(2) {
+    overflow-wrap: anywhere;
+  }
+  .yai-session strong {
+    white-space: normal;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .yai-history details,
+  .yai-session {
+    animation: yai-appear var(--yuani-duration-base) var(--yuani-ease-out) both;
+  }
+  @keyframes yai-appear {
+    from {
+      opacity: 0;
+      transform: translateY(5px);
+    }
+    to {
+      opacity: 1;
+      transform: none;
+    }
+  }
+}
+
+.yai-bound {
+  display: grid;
+  width: 100%;
+  min-width: 0;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--yuani-space-3);
+  align-content: start;
+  container: bound-assist / inline-size;
+  overflow-wrap: anywhere;
+}
+.yai-bound-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: var(--yuani-space-2);
+}
+.yai-bound small {
+  color: var(--yuani-muted);
+}
+.yai-bound-text {
+  max-height: 9em;
+  overflow: auto;
+  white-space: pre-wrap;
+  line-height: 1.65;
+}
+.yai-bound [role='alert'] {
+  color: var(--yuani-danger);
+}
+.yai-bound-path {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: center;
+  gap: clamp(42px, 16%, 130px);
+  padding: 44px 8px 54px;
+}
+.yai-bound-path button {
+  display: grid;
+  gap: var(--yuani-space-2);
+  padding: var(--yuani-space-3);
+  border: 1px solid var(--yuani-border);
+  border-radius: var(--yuani-radius-md);
+  background: var(--yuani-surface);
+  color: var(--yuani-text);
+  font: inherit;
+  line-height: 1.65;
+  text-align: left;
+  overflow-wrap: anywhere;
+  cursor: pointer;
+  transition:
+    box-shadow 0.24s ease,
+    border-color 0.24s ease;
+}
+.yai-bound-path button:is(:hover, :focus-visible) {
+  border-color: var(--yuani-primary);
+  box-shadow: var(--yuani-shadow);
+}
+@container bound-assist (max-width: 389px) {
+  .yai-bound-path {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 64px;
+    padding: 16px 6px 36px;
+  }
+}

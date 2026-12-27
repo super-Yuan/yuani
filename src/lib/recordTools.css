@@ -1,0 +1,63 @@
+.yrp-conditions {
+  display: grid;
+  gap: calc(var(--yuani-space-3) + 2px);
+  min-width: 0;
+  width: 100%;
+}
+.yrp-conditions-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: calc(var(--yuani-space-2) + 2px);
+}
+.yrp-conditions-actions strong {
+  margin-right: auto;
+  font-size: var(--yuani-text-sm);
+  font-variant-numeric: tabular-nums;
+}
+.yrp-conditions > small {
+  font-size: var(--yuani-text-xs);
+  line-height: 1.65;
+  color: var(--yuani-muted);
+}
+.yrp-conditions > small[role='alert'] {
+  color: var(--yuani-danger-text);
+}
+.yrp-panel .yta-wrap {
+  min-width: 0;
+}
+.yrp-panel .yta-batch {
+  flex-wrap: wrap;
+}
+.yrp-panel .yuani-table tfoot {
+  font-variant-numeric: tabular-nums;
+}
+.yrp-steps .yuani-form-step:not([hidden]) {
+  display: grid;
+  gap: calc(var(--yuani-space-4) + 2px);
+}
+.yrp-steps .yuani-form-step[hidden] {
+  display: none;
+}
+.yrp-editor.yrp-steps {
+  grid-template-columns: auto minmax(0, 1fr);
+  column-gap: var(--yuani-space-2);
+  align-items: end;
+}
+.yrp-steps > :not(.yrp-cancel-step, .yuani-form-actions) {
+  grid-column: 1 / -1;
+}
+.yrp-steps > .yrp-cancel-step {
+  justify-self: start;
+}
+.yrp-steps .yuani-form-actions > button {
+  min-width: 0;
+}
+@container yuani-form (max-width:310px) {
+  .yrp-steps .yuani-form-actions > button {
+    padding-inline: 9px;
+  }
+  .yrp-steps .yuani-form-actions svg {
+    display: none;
+  }
+}

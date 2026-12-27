@@ -1,0 +1,197 @@
+.yuani-chart-plot > .yuani-geo {
+  overflow: hidden;
+  border-radius: var(--yuani-radius-md);
+  background: linear-gradient(146deg, #edf7ff, #e0f1f9 60%, #dfe9fb);
+  cursor: default;
+}
+.yuani-geo [data-yg-index] {
+  cursor: pointer;
+}
+.yuani-geo[data-pan='true'] {
+  touch-action: none;
+}
+.yuani-geo[data-pan='true'],
+.yuani-geo[data-pan='true'] [data-yg-index] {
+  cursor: grab;
+}
+.yuani-geo[data-drag='true'],
+.yuani-geo[data-drag='true'] [data-yg-index] {
+  cursor: grabbing;
+}
+.yg-coast {
+  stroke: #fff;
+  stroke-width: 2;
+  fill: #badcd9;
+  stroke-linejoin: round;
+  filter: drop-shadow(0 2px 2px #26467620);
+}
+.yg-land {
+  stroke: #fff;
+  stroke-width: 1.35;
+}
+.yg-labels {
+  fill: #112d4f;
+  stroke: white;
+  stroke-width: 3.3px;
+  paint-order: stroke;
+  stroke-linejoin: round;
+  font-weight: 590;
+  font-size: 12px;
+  text-anchor: middle;
+}
+.yg-labels tspan {
+  font-size: 11px;
+  font-weight: 540;
+}
+.yg-footer,
+.yg-tools,
+.yg-scale,
+.yg-symbol,
+.yg-arrow {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  color: var(--yuani-muted);
+  font-size: var(--yuani-text-xs);
+}
+.yg-footer {
+  padding-top: 12px;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 10px 14px;
+}
+.yg-scale {
+  flex-wrap: wrap;
+  min-width: 0;
+  overflow-wrap: anywhere;
+  gap: 5px 8px;
+}
+.yg-scale > i {
+  height: 9px;
+  width: clamp(48px, 17cqi, 110px);
+  border-radius: 8px;
+}
+.yg-symbol span {
+  display: flex;
+  gap: 2px;
+}
+.yg-symbol i {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #275397;
+}
+.yg-arrow:before {
+  content: '→';
+  font-size: 17px;
+  color: var(--yuani-primary);
+  font-weight: 620;
+}
+.yg-tools {
+  padding: 2px;
+  gap: 0;
+  border-radius: 11px;
+  border: 1px solid var(--yuani-border);
+  background: var(--yuani-surface);
+  margin-left: auto;
+}
+.yg-tools span {
+  min-width: 27px;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}
+.yg-tools button {
+  width: 30px;
+  height: 30px;
+  display: grid;
+  place-items: center;
+  border-radius: 8px;
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+  color: var(--yuani-text);
+  padding: 0;
+}
+.yg-tools button:disabled {
+  opacity: 0.42;
+  cursor: default;
+}
+.yg-tools button:enabled:hover {
+  background: var(--yuani-primary-soft);
+  color: var(--yuani-primary);
+}
+.yg-tools button:focus-visible {
+  outline: 2px solid var(--yuani-primary);
+  outline-offset: 2px;
+}
+.yg-trail {
+  display: none;
+}
+@container yuani-chart (max-width:320px) {
+  .yg-tools {
+    margin: 0 auto;
+  }
+  .yg-scale {
+    width: 100%;
+    justify-content: center;
+  }
+  .yg-labels {
+    font-size: 11px;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .yuani-chart[data-motion='true'] .yuani-geo {
+    animation: yg-appear 0.48s var(--yuani-ease-out);
+  }
+  .yuani-chart[data-motion='true'] .yg-trail {
+    display: block;
+  }
+  .yuani-chart[data-motion='true'] .yg-trail path {
+    animation-name: yg-orbit;
+    animation-timing-function: linear;
+    animation-iteration-count: infinite;
+  }
+  .yuani-chart[data-motion='true'] .yg-flight,
+  .yuani-chart[data-motion='true'] .yg-land,
+  .yuani-chart[data-motion='true'] .yg-pin {
+    transition:
+      opacity var(--yuani-duration-base) var(--yuani-ease-out),
+      fill var(--yuani-duration-slow) var(--yuani-ease-out),
+      r var(--yuani-duration-base) var(--yuani-ease-out);
+  }
+  .yuani-chart[data-motion='true'] .yg-pulse {
+    transform-box: fill-box;
+    transform-origin: center;
+    animation: yg-halo 2s ease-out infinite;
+  }
+  .yuani-chart[data-motion='true'] .yg-tools button {
+    transition:
+      color var(--yuani-duration-fast),
+      background-color var(--yuani-duration-fast),
+      transform var(--yuani-duration-fast);
+  }
+  .yuani-chart[data-motion='true'] .yg-tools button:enabled:active {
+    transform: scale(0.88);
+  }
+  @keyframes yg-halo {
+    0% {
+      scale: 0.65;
+      opacity: 0.84;
+    }
+    100% {
+      scale: 1.6;
+      opacity: 0;
+    }
+  }
+  @keyframes yg-orbit {
+    to {
+      stroke-dashoffset: -100;
+    }
+  }
+  @keyframes yg-appear {
+    from {
+      opacity: 0;
+      scale: 0.975;
+    }
+  }
+}

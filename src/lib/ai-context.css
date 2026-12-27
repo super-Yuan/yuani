@@ -1,0 +1,32 @@
+.yai-context {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--yuani-space-1) var(--yuani-space-3);
+  font-size: var(--yuani-text-sm);
+  color: var(--yuani-muted);
+  line-height: 1.65;
+  overflow-wrap: anywhere;
+}
+.yai-context strong {
+  color: var(--yuani-text);
+  font-weight: 600;
+}
+.yai-excerpt {
+  max-height: 10rem;
+  overflow: auto;
+  padding: var(--yuani-space-3);
+  border-radius: var(--yuani-radius-md);
+  background: var(--yuani-canvas);
+  color: var(--yuani-text);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  line-height: 1.75;
+}
+.yai-validation {
+  background: var(--yuani-danger-soft);
+  color: var(--yuani-danger-text);
+  font-size: var(--yuani-text-sm);
+  padding: var(--yuani-space-2) var(--yuani-space-3);
+  border-radius: var(--yuani-radius-md);
+}

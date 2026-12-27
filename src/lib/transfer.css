@@ -1,0 +1,200 @@
+.yuani-transfer {
+  position: relative;
+  container: yuani-transfer / inline-size;
+  width: 100%;
+  min-width: 0;
+  color: var(--yuani-text);
+  text-align: start;
+  font: var(--yuani-text-sm) / 1.5 var(--yuani-font);
+}
+.yuani-transfer-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 36px minmax(0, 1fr);
+  gap: 10px;
+}
+.yuani-transfer-panel {
+  display: flex;
+  flex-direction: column;
+  border: 1px solid var(--yuani-border);
+  border-radius: min(var(--yuani-radius-lg), calc(var(--yuani-radius-md) + 2px));
+  background: var(--yuani-surface);
+}
+.yuani-transfer-head,
+.yuani-transfer-row {
+  display: flex;
+  align-items: center;
+  gap: var(--yuani-space-2);
+  padding: var(--yuani-space-2);
+  cursor: pointer;
+  user-select: none;
+  overflow-wrap: anywhere;
+}
+.yuani-transfer-head {
+  border-bottom: 1px solid var(--yuani-border);
+  background: var(--yuani-canvas);
+  border-radius: inherit;
+  border-bottom-right-radius: 0;
+  border-bottom-left-radius: 0;
+  padding: 10px var(--yuani-space-3);
+  font-weight: 550;
+}
+.yuani-transfer-count {
+  margin-inline-start: auto;
+  font: 500 var(--yuani-text-xs) / 1.5 var(--yuani-font);
+  color: var(--yuani-muted);
+  font-variant-numeric: tabular-nums;
+}
+.yuani-transfer-head:has(:is(:indeterminate, :checked)) .yuani-transfer-count {
+  color: var(--yuani-primary);
+}
+.yuani-transfer-search {
+  position: relative;
+  margin: var(--yuani-space-2) var(--yuani-space-2) var(--yuani-space-1);
+  color: var(--yuani-muted);
+}
+.yuani-transfer-search svg {
+  display: block;
+}
+.yuani-transfer-search > svg,
+.yuani-transfer-search button {
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+}
+.yuani-transfer-search > svg {
+  inset-inline-start: 8px;
+  pointer-events: none;
+}
+.yuani-transfer-search .yuani-input {
+  font: inherit;
+  padding: 2px 26px;
+  min-height: var(--yuani-space-8);
+  border-color: var(--yuani-border);
+}
+.yuani-transfer-search button {
+  display: grid;
+  place-items: center;
+  inset-inline-end: 3px;
+  width: 24px;
+  height: 24px;
+  padding: 0;
+  border: none;
+  background: transparent;
+  border-radius: var(--yuani-radius-sm);
+  cursor: pointer;
+  color: inherit;
+}
+.yuani-transfer-search button:enabled:hover {
+  background: var(--yuani-canvas);
+  color: var(--yuani-text);
+}
+.yuani-transfer-search button:focus-visible {
+  outline: 2px solid var(--yuani-primary);
+}
+.yuani-transfer-rows {
+  position: relative;
+  overflow: hidden auto;
+  scrollbar-width: thin;
+  scrollbar-color: var(--yuani-border) transparent;
+  overscroll-behavior: contain;
+  box-sizing: border-box;
+  height: 170px;
+  padding: var(--yuani-space-1);
+}
+.yuani-transfer-row {
+  border-radius: var(--yuani-radius-sm);
+  font-weight: 500;
+}
+.yuani-transfer-row small {
+  display: block;
+  font-size: var(--yuani-text-xs);
+  font-weight: 400;
+  color: var(--yuani-muted);
+}
+.yuani-transfer-row:not(:has(:disabled)):hover {
+  background: var(--yuani-canvas);
+}
+.yuani-transfer .yuani-transfer-row:has(:checked) {
+  color: var(--yuani-primary);
+  background: var(--yuani-primary-soft);
+}
+.yuani-transfer :is(.yuani-transfer-head, .yuani-transfer-row):has(:disabled) {
+  color: var(--yuani-muted);
+  cursor: not-allowed;
+}
+.yuani-transfer-empty {
+  display: grid;
+  place-items: center;
+  height: 100%;
+  font-size: var(--yuani-text-xs);
+  color: var(--yuani-muted);
+}
+.yuani-transfer-actions {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: var(--yuani-space-2);
+}
+.yuani-transfer-actions button {
+  padding: 0;
+}
+.yuani-transfer-actions span {
+  display: none;
+}
+.yuani-transfer-actions:dir(rtl) svg {
+  rotate: 180deg;
+}
+.yuani-transfer-announcement {
+  position: absolute;
+  clip-path: inset(50%);
+  overflow: hidden;
+  white-space: nowrap;
+  width: 1px;
+  height: 1px;
+}
+@container yuani-transfer (max-width:347px) {
+  .yuani-transfer-layout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .yuani-transfer-actions {
+    flex-direction: row;
+    flex-wrap: wrap;
+  }
+  .yuani-transfer-actions button {
+    padding-inline: var(--yuani-space-3);
+    font-size: var(--yuani-text-sm);
+  }
+  .yuani-transfer-actions span {
+    display: inline;
+  }
+  .yuani-transfer .yuani-transfer-actions svg {
+    rotate: 90deg;
+  }
+  .yuani-transfer-rows {
+    height: 123px;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .yuani-transfer-row {
+    transition:
+      color var(--yuani-duration-fast),
+      background-color var(--yuani-duration-base) var(--yuani-ease-out);
+  }
+  .yuani-transfer-count,
+  .yuani-transfer-empty,
+  .yuani-transfer-actions button:enabled svg {
+    animation: yuani-transfer-pop var(--yuani-duration-base) var(--yuani-ease-out);
+  }
+  @keyframes yuani-transfer-pop {
+    from {
+      opacity: 0.35;
+      translate: 0 3px;
+      scale: 0.88;
+    }
+  }
+}
+@media (forced-colors: active) {
+  .yuani-transfer :is(.yuani-transfer-row, .yuani-transfer-head):has(:disabled) {
+    color: GrayText;
+  }
+}

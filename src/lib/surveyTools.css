@@ -1,0 +1,199 @@
+.yfb-distribution,
+.yfb-find,
+.yfb-bound {
+  display: grid;
+  gap: calc(var(--yuani-space-3) + 2px);
+  grid-template-columns: minmax(0, 1fr);
+  min-width: 0;
+  width: 100%;
+  font: var(--yuani-text-md) / 1.55 var(--yuani-font);
+  color: var(--yuani-text);
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+}
+.yfb-summary,
+.yfb-nav,
+.yfb-search,
+.yfb-row {
+  display: flex;
+  align-items: center;
+  gap: var(--yuani-space-2);
+}
+.yfb-summary,
+.yfb-nav,
+.yfb-row {
+  justify-content: space-between;
+  flex-wrap: wrap;
+}
+.yfb-row {
+  text-align: start;
+  width: 100%;
+}
+.yfb-summary > span,
+.yfb-summary small,
+.yfb-bound small,
+.yfb-search > span {
+  color: var(--yuani-muted);
+  font-weight: 400;
+  font-size: var(--yuani-text-xs);
+}
+.yfb-scores {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 2px;
+}
+.yfb-scores button,
+.yfb-search button {
+  appearance: none;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  border-radius: var(--yuani-radius-md);
+  cursor: pointer;
+  transition:
+    background 0.2s,
+    color 0.2s,
+    transform 0.22s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+.yfb-scores button {
+  font-size: var(--yuani-text-sm);
+  display: grid;
+  grid-template-columns: 3em minmax(0, 1fr) 3.6em 4em;
+  text-align: end;
+  padding: 6px 8px;
+  align-items: center;
+  gap: 6px;
+}
+.yfb-scores button > span:first-child {
+  text-align: start;
+}
+.yfb-scores button > span:last-child {
+  color: var(--yuani-muted);
+  font-size: var(--yuani-text-xs);
+}
+.yfb-track,
+.yfb-track span,
+.yfb-track i {
+  display: block;
+  height: 8px;
+  border-radius: 6px;
+  transform-origin: left;
+}
+.yfb-track {
+  background: color-mix(in srgb, var(--yuani-muted) 12%, transparent);
+}
+.yfb-track span {
+  transition: transform 0.52s cubic-bezier(0.16, 1, 0.3, 1);
+}
+.yfb-track i {
+  background: linear-gradient(
+    95deg,
+    var(--yuani-primary),
+    color-mix(in srgb, var(--yuani-primary) 70%, white)
+  );
+  animation: yfb-arrive 0.56s cubic-bezier(0.16, 1, 0.3, 1) backwards;
+}
+@keyframes yfb-arrive {
+  from {
+    transform: scaleX(0);
+  }
+}
+.yfb-search {
+  padding: 5px 7px 5px 11px;
+  gap: 4px;
+  border: 1px solid var(--yuani-border);
+  border-radius: min(var(--yuani-radius-lg), calc(var(--yuani-radius-md) + 4px));
+  color: var(--yuani-muted);
+  transition:
+    border-color 0.2s,
+    box-shadow 0.2s;
+}
+.yfb-search > input {
+  width: 0;
+  min-width: 0;
+  flex: 1;
+  padding: 3px;
+  appearance: none;
+  border: 0;
+  font: inherit;
+  color: var(--yuani-text);
+  background: transparent;
+  outline: none;
+}
+.yfb-search:has(> input:focus) {
+  border-color: var(--yuani-input-edge);
+  outline: none;
+  box-shadow: var(--yuani-input-halo);
+  animation: var(--yuani-input-bloom);
+}
+@media (forced-colors: active) {
+  .yfb-search:has(> input:focus) {
+    outline: 2px solid Highlight;
+    outline-offset: 2px;
+  }
+}
+.yfb-search button {
+  display: inline-grid;
+  place-items: center;
+  padding: 6px;
+}
+.yfb-search button:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+.yfb-scores button:disabled {
+  cursor: default;
+}
+.yfb-scores button:focus-visible,
+.yfb-search button:focus-visible {
+  outline: 2px solid var(--yuani-primary);
+  outline-offset: 1px;
+}
+.yfb-search button:enabled:hover,
+.yfb-scores button:enabled:hover {
+  background: var(--yuani-canvas);
+  color: var(--yuani-primary);
+}
+.yfb-scores button[aria-pressed='true'] {
+  background: color-mix(in srgb, var(--yuani-primary) 10%, transparent);
+  color: var(--yuani-primary);
+}
+.yfb-scores button:enabled:active,
+.yfb-search button:enabled:active {
+  transform: scale(0.98);
+}
+.yfb-source {
+  position: relative;
+  white-space: pre-wrap;
+  line-height: 2;
+  max-height: 16em;
+  overflow: auto;
+  scrollbar-width: thin;
+}
+.yfb-source mark {
+  background: color-mix(in srgb, var(--yuani-warning) 34%, transparent);
+  color: inherit;
+  border-radius: 4px;
+  box-decoration-break: clone;
+  cursor: pointer;
+  transition:
+    background 0.24s,
+    box-shadow 0.24s;
+}
+.yfb-source mark[data-current] {
+  background: var(--yuani-primary);
+  color: var(--yuani-on-primary);
+  box-shadow: 0 0 0 2px var(--yuani-primary);
+}
+@media (prefers-reduced-motion: reduce) {
+  .yfb-search,
+  .yfb-search button,
+  .yfb-track span,
+  .yfb-track i,
+  .yfb-source mark,
+  .yfb-scores button {
+    animation: none;
+    transition: none;
+  }
+}

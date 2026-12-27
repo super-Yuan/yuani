@@ -1,0 +1,76 @@
+.yuani-calendar-heat :is(text, .ych-focus),
+.yuani-violin :is(.yv-sample, .yv-mean, .yv-quartiles) {
+  pointer-events: none;
+}
+.yuani-violin.yv-compact .yuani-chart-tip {
+  font-size: 11px;
+  gap: 1px;
+  line-height: 1.2;
+  padding: 5px 8px;
+}
+.ych-legend {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px 10px;
+  margin-top: 14px;
+  font-size: var(--yuani-text-xs);
+  color: var(--yuani-muted);
+  overflow-wrap: anywhere;
+}
+.ych-legend > i {
+  height: 9px;
+  flex: 0 1 82px;
+  border-radius: 6px;
+}
+.ych-missing {
+  display: inline-flex;
+  gap: 5px;
+  align-items: center;
+}
+.ych-missing::before {
+  content: '';
+  width: 11px;
+  height: 11px;
+  border-radius: 3px;
+  border: 1px dashed var(--yuani-control-border);
+  background: var(--yuani-canvas);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .yuani-chart[data-motion='true'] :is(.yv-lane, .ych-focus rect) {
+    transition:
+      x 0.23s var(--yuani-ease-out),
+      y 0.23s var(--yuani-ease-out),
+      fill 0.27s var(--yuani-ease-out);
+  }
+  .yuani-chart[data-motion='true'] :is(.yv-group, .yv-density, .yv-sample, .ych-cell, .ych-day text) {
+    transition:
+      opacity 0.24s var(--yuani-ease-out),
+      fill 0.38s var(--yuani-ease-out),
+      stroke-width 0.28s var(--yuani-ease-out),
+      fill-opacity 0.26s var(--yuani-ease-out);
+  }
+  .yuani-chart[data-motion='true'] :is(.yv-quartiles, .yv-sample, .yv-mean) {
+    animation: yv-reveal 0.34s var(--yuani-ease-out);
+  }
+  .yuani-chart[data-motion='true'] .ych-day {
+    animation: ych-enter 0.42s var(--yuani-ease-out) backwards;
+    transform-box: fill-box;
+    transform-origin: center;
+  }
+  @keyframes yv-reveal {
+    from {
+      opacity: 0;
+    }
+  }
+  @keyframes ych-enter {
+    from {
+      opacity: 0;
+      transform: translateY(5px) scale(0.83);
+    }
+    70% {
+      transform: scale(1.015);
+    }
+  }
+}

@@ -1,0 +1,22 @@
+{
+  "extends": "./tsconfig.json",
+  "compilerOptions": {
+    "rootDir": "./src",
+    "outDir": "./dist/sdk",
+    "declaration": true
+  },
+  "include": [
+    "src/lib/index.ts",
+    "src/lib/ai.ts",
+    "src/lib/UiComposition.tsx",
+    "src/lib/BindingPreview.tsx",
+    "src/lib/pagePlan.ts",
+    "src/lib/config.ts",
+    "src/lib/locale.ts",
+    "src/lib/localeEnUS.ts",
+    "src/lib/localeZhCN.ts",
+    "src/lib/richTextHtml.ts",
+    "src/lib/tabular.ts",
+    "src/demo/media.ts"
+  ]
+}

@@ -1,0 +1,40 @@
+@media (prefers-reduced-motion: no-preference) {
+  .yuani-chart[data-motion='true'] .yma-highlight {
+    transition: x var(--yuani-duration-fast) var(--yuani-ease-out);
+  }
+  .yuani-chart[data-motion='true'] .yma-sample,
+  .yuani-chart[data-motion='true'] .yma-column {
+    transition: opacity var(--yuani-duration-base) var(--yuani-ease-out);
+  }
+  .yuani-chart[data-motion='true'] .yma-curve {
+    stroke-dasharray: 1;
+    animation: yuani-axis-plot 0.55s var(--yuani-ease-out) both;
+    transition:
+      stroke-width var(--yuani-duration-fast) var(--yuani-ease-out),
+      stroke var(--yuani-duration-base);
+  }
+  .yuani-chart[data-motion='true'] .yma-ring {
+    transform-origin: center;
+    transform-box: fill-box;
+    animation: yuani-axis-mark var(--yuani-duration-slow) var(--yuani-ease-out);
+  }
+  @keyframes yuani-axis-plot {
+    from {
+      stroke-dashoffset: 1;
+    }
+    to {
+      stroke-dashoffset: 0;
+    }
+  }
+  @keyframes yuani-axis-mark {
+    from {
+      scale: 0.35;
+    }
+    62% {
+      scale: 1.18;
+    }
+    to {
+      scale: 1;
+    }
+  }
+}

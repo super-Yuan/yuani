@@ -1,0 +1,245 @@
+.yuani-tip-anchor {
+  display: inline-flex;
+  align-items: center;
+  vertical-align: middle;
+  min-width: 0;
+  max-width: 100%;
+}
+.yuani-tooltip,
+.yuani-toast {
+  box-sizing: border-box;
+  position: fixed;
+  inset: auto;
+  margin: 0;
+  font: var(--yuani-text-sm) / 1.55 var(--yuani-font);
+  text-align: start;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  color: var(--yuani-text);
+  border: 0;
+  z-index: 1100;
+}
+:is(.yuani-tooltip, .yuani-toast):not([data-open]) {
+  pointer-events: none;
+  display: none;
+  opacity: 0;
+}
+.yuani-tooltip {
+  --yuani-tip-x: 50%;
+  --yuani-tip-y: 50%;
+  --yuani-tip-drift: 0 4px;
+  width: max-content;
+  max-width: min(272px, calc(100vw - 16px));
+  padding: var(--yuani-space-2) var(--yuani-space-3);
+  border-radius: var(--yuani-radius-md);
+  background: var(--yuani-text);
+  color: var(--yuani-surface);
+  box-shadow:
+    0 6px 18px #15244921,
+    0 2px 6px #15244912;
+  overflow: visible;
+  pointer-events: auto;
+}
+.yuani-tooltip::before {
+  content: '';
+  position: absolute;
+  width: 8px;
+  height: 8px;
+  background: inherit;
+  rotate: 45deg;
+  border-radius: 1.5px;
+  top: calc(var(--yuani-tip-y) - 4px);
+  left: calc(var(--yuani-tip-x) - 4px);
+}
+.yuani-tooltip[data-side='top']::before {
+  top: calc(100% - 5px);
+}
+.yuani-tooltip[data-side='bottom']::before {
+  top: -3px;
+}
+.yuani-tooltip[data-side='left']::before {
+  left: calc(100% - 5px);
+}
+.yuani-tooltip[data-side='right']::before {
+  left: -3px;
+}
+.yuani-tooltip[data-side='top'] {
+  transform-origin: var(--yuani-tip-x) bottom;
+}
+.yuani-tooltip[data-side='bottom'] {
+  --yuani-tip-drift: 0 -4px;
+  transform-origin: var(--yuani-tip-x) top;
+}
+.yuani-tooltip[data-side='left'] {
+  --yuani-tip-drift: 4px 0;
+  transform-origin: right var(--yuani-tip-y);
+}
+.yuani-tooltip[data-side='right'] {
+  --yuani-tip-drift: -4px 0;
+  transform-origin: left var(--yuani-tip-y);
+}
+.yuani-toast {
+  --yuani-layer-offset: 0px;
+  --yuani-layer-duration: 4s;
+  --yuani-toast-drift: -10px;
+  --yuani-toast-accent: var(--yuani-info-text);
+  --yuani-toast-bg: var(--yuani-info-soft);
+  width: max-content;
+  max-width: min(456px, calc(100vw - 24px));
+  left: 50%;
+  top: calc(max(20px, env(safe-area-inset-top)) + var(--yuani-layer-offset));
+  translate: -50% 0;
+  align-items: center;
+  gap: 10px;
+  padding: calc(var(--yuani-space-2) + 2px);
+  padding-inline-start: calc(var(--yuani-space-3) + 2px);
+  border: 1px solid var(--yuani-border);
+  border-radius: var(--yuani-radius-lg);
+  background: var(--yuani-surface);
+  overflow: hidden;
+  box-shadow:
+    0 12px 36px -6px #10224924,
+    0 3px 8px #1022490d;
+}
+.yuani-toast[data-open] {
+  display: flex;
+}
+.yuani-toast[data-placement='bottom'] {
+  --yuani-toast-drift: 10px;
+  top: auto;
+  bottom: calc(max(20px, env(safe-area-inset-bottom)) + var(--yuani-layer-offset));
+}
+.yuani-toast[data-tone='success'] {
+  --yuani-toast-accent: var(--yuani-success-text);
+  --yuani-toast-bg: var(--yuani-success-soft);
+}
+.yuani-toast[data-tone='warning'] {
+  --yuani-toast-accent: var(--yuani-warning-text);
+  --yuani-toast-bg: var(--yuani-warning-soft);
+}
+.yuani-toast[data-tone='danger'] {
+  --yuani-toast-accent: var(--yuani-danger-text);
+  --yuani-toast-bg: var(--yuani-danger-soft);
+}
+.yuani-toast-mark {
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  color: var(--yuani-toast-accent);
+  background: var(--yuani-toast-bg);
+  flex: none;
+}
+.yuani-toast-text {
+  min-width: 0;
+  font-weight: 500;
+}
+.yuani-toast button {
+  appearance: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  border: none;
+  cursor: pointer;
+  background: transparent;
+  color: var(--yuani-muted);
+  height: 30px;
+  min-width: 30px;
+  padding: 0 6px;
+  font: inherit;
+  border-radius: var(--yuani-radius-sm);
+}
+.yuani-toast button.yuani-toast-action {
+  color: var(--yuani-primary);
+  font-weight: 600;
+}
+.yuani-toast button:hover {
+  background: var(--yuani-canvas);
+}
+.yuani-toast button:focus-visible {
+  outline: 2px solid var(--yuani-primary);
+  outline-offset: 1px;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .yuani-tooltip,
+  .yuani-toast {
+    transition:
+      opacity var(--yuani-duration-fast),
+      scale var(--yuani-duration-base) var(--yuani-ease-out),
+      translate var(--yuani-duration-base) var(--yuani-ease-out),
+      transform var(--yuani-duration-base) var(--yuani-ease-out),
+      top var(--yuani-duration-base) var(--yuani-ease-out),
+      bottom var(--yuani-duration-base) var(--yuani-ease-out),
+      display var(--yuani-duration-base) allow-discrete,
+      overlay var(--yuani-duration-base) allow-discrete;
+  }
+  .yuani-tooltip {
+    transition-property: opacity, scale, translate, display, overlay;
+    transition-behavior: allow-discrete;
+  }
+  .yuani-tooltip:not([data-open]) {
+    scale: 0.96;
+    translate: var(--yuani-tip-drift);
+  }
+  .yuani-toast:not([data-open]) {
+    transform: translateY(var(--yuani-toast-drift)) scale(0.98);
+  }
+  .yuani-toast[data-open] .yuani-toast-mark {
+    animation: yuani-mark-in var(--yuani-duration-slow) cubic-bezier(0.22, 0.85, 0.28, 1.34);
+  }
+  .yuani-toast button {
+    transition:
+      background-color var(--yuani-duration-fast),
+      scale var(--yuani-duration-fast);
+  }
+  .yuani-toast button:active {
+    scale: 0.93;
+  }
+  .yuani-toast-timer {
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    height: 2px;
+    background: var(--yuani-toast-accent);
+    opacity: 0.55;
+    transform-origin: left;
+    animation: yuani-toast-life var(--yuani-layer-duration) linear forwards;
+  }
+  .yuani-toast[data-paused] .yuani-toast-timer {
+    animation-play-state: paused;
+  }
+  @keyframes yuani-toast-life {
+    to {
+      transform: scaleX(0);
+    }
+  }
+  @keyframes yuani-mark-in {
+    from {
+      opacity: 0.15;
+      transform: scale(0.66);
+    }
+  }
+  @starting-style {
+    .yuani-tooltip[data-open] {
+      opacity: 0;
+      scale: 0.96;
+      translate: var(--yuani-tip-drift);
+    }
+    .yuani-toast[data-open] {
+      opacity: 0;
+      transform: translateY(var(--yuani-toast-drift)) scale(0.98);
+    }
+  }
+}
+@media (forced-colors: active) {
+  .yuani-tooltip,
+  .yuani-toast {
+    border: 1px solid CanvasText;
+  }
+  .yuani-tooltip::before {
+    content: none;
+  }
+}

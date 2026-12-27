@@ -1,0 +1,138 @@
+/* A nested provider only redefines the axes explicitly supplied to it.
+   light-dark() also works in popovers and dialogs moved to the top layer. */
+:where(.yuani-config[data-yuani-scheme='light']) {
+  color-scheme: light;
+}
+:where(.yuani-config[data-yuani-scheme='dark']) {
+  color-scheme: dark;
+}
+:where(.yuani-config[data-yuani-scheme='system']) {
+  color-scheme: light dark;
+}
+:where(.yuani-config[data-yuani-neutral='stone']) {
+  --yuani-neutral-text: light-dark(#2b261e, #f7f3ed);
+  --yuani-neutral-muted: light-dark(#6a6054, #cec3b5);
+  --yuani-neutral-border: light-dark(#e7e1d9, #494137);
+  --yuani-neutral-control: light-dark(#918476, #9d8f80);
+  --yuani-neutral-surface: light-dark(#fffefb, #27221d);
+  --yuani-neutral-canvas: light-dark(#f7f5ef, #191611);
+}
+:where(.yuani-config[data-yuani-neutral='zinc']) {
+  --yuani-neutral-text: light-dark(#25252b, #f2f2f5);
+  --yuani-neutral-muted: light-dark(#63636b, #bcbcc7);
+  --yuani-neutral-border: light-dark(#e3e3e9, #41414b);
+  --yuani-neutral-control: light-dark(#87878f, #93939e);
+  --yuani-neutral-surface: light-dark(#ffffff, #232328);
+  --yuani-neutral-canvas: light-dark(#f6f6f8, #17171a);
+}
+:where(.yuani-config[data-yuani-neutral='slate']) {
+  --yuani-neutral-text: initial;
+  --yuani-neutral-muted: initial;
+  --yuani-neutral-border: initial;
+  --yuani-neutral-control: initial;
+  --yuani-neutral-surface: initial;
+  --yuani-neutral-canvas: initial;
+}
+:where(.yuani-config:is([data-yuani-scheme], [data-yuani-neutral], [data-yuani-contrast])) {
+  --yuani-text: var(--yuani-neutral-text, light-dark(#192235, #edf2ff));
+  --yuani-muted: var(--yuani-neutral-muted, light-dark(#59677f, #acbbd4));
+  --yuani-border: var(--yuani-neutral-border, light-dark(#e2e7ef, #34435a));
+  --yuani-control-border: var(--yuani-neutral-control, light-dark(#808ea3, #788baa));
+  --yuani-surface: var(--yuani-neutral-surface, light-dark(#ffffff, #192437));
+  --yuani-canvas: var(--yuani-neutral-canvas, light-dark(#f6f8fc, #101929));
+  --yuani-success: light-dark(#13bc85, #3bd8a5);
+  --yuani-success-soft: light-dark(#e7faf2, #153e38);
+  --yuani-success-text: light-dark(#007c55, #68e5bc);
+  --yuani-warning: light-dark(#ffa51f, #ffb949);
+  --yuani-warning-soft: light-dark(#fff5de, #49341e);
+  --yuani-warning-text: light-dark(#ac5400, #ffd28d);
+  --yuani-danger: light-dark(#f95268, #ff798a);
+  --yuani-danger-soft: light-dark(#ffedf1, #4c2638);
+  --yuani-danger-text: light-dark(#ce2749, #ff9eaf);
+  --yuani-info: light-dark(#4589ff, #78b3ff);
+  --yuani-info-soft: light-dark(#ebf3ff, #203b61);
+  --yuani-info-text: light-dark(#2264cf, #a1cbff);
+  --yuani-chart-2: light-dark(#16bba6, #3ad7bd);
+  --yuani-chart-3: light-dark(#9271f5, #b79cff);
+  --yuani-chart-4: light-dark(#ffb23e, #ffc46b);
+  --yuani-chart-5: light-dark(#3eabe6, #64cafa);
+  --yuani-chart-6: light-dark(#ed709a, #ff89b2);
+  --yuani-shadow: 0 2px 5px light-dark(#23305b05, #02071833), 0 1px 2px light-dark(#23305b03, #0207181a);
+  color: var(--yuani-text);
+}
+
+:where(.yuani-config:is([data-yuani-primary], [data-yuani-scheme], [data-yuani-contrast])) {
+  --yuani-primary: light-dark(var(--yuani-primary-light, #285dea), var(--yuani-primary-dark, #92afff));
+  --yuani-primary-hover: light-dark(
+    var(--yuani-primary-hover-light, #1c49c5),
+    var(--yuani-primary-hover-dark, #b2c6ff)
+  );
+  --yuani-primary-soft: light-dark(
+    var(--yuani-primary-soft-light, #edf3ff),
+    var(--yuani-primary-soft-dark, #2b3955)
+  );
+  --yuani-on-primary: light-dark(#fff, #101929);
+  --yuani-chart-1: var(--yuani-primary);
+  accent-color: var(--yuani-primary);
+}
+/* Re-resolve high-contrast values in local brand/scheme overrides, stopping
+   at an explicit normal provider. Both color schemes work without JS media listeners. */
+@scope (.yuani-config[data-yuani-contrast='high']) to (.yuani-config[data-yuani-contrast='normal']) {
+  :scope,
+  :where(.yuani-config:is([data-yuani-neutral], [data-yuani-primary], [data-yuani-scheme])) {
+    --yuani-primary: light-dark(var(--yuani-primary-high-light, #2049b9), var(--yuani-primary-high-dark, #a0b8f6));
+    --yuani-primary-hover: light-dark(
+      var(--yuani-primary-hover-high-light, #1b3d9b),
+      var(--yuani-primary-hover-high-dark, #b1c5f8)
+    );
+    --yuani-primary-soft: light-dark(
+      var(--yuani-primary-soft-high-light, #f2f4fb),
+      var(--yuani-primary-soft-high-dark, #212d42)
+    );
+    --yuani-text: light-dark(#101725, #ffffff);
+    --yuani-muted: light-dark(#38465a, #d9e1f3);
+    --yuani-border: light-dark(#77859a, #8798b7);
+    --yuani-control-border: light-dark(#485973, #b4c4de);
+    --yuani-success-text: light-dark(#005337, #a5fbd8);
+    --yuani-warning-text: light-dark(#763900, #ffe4b6);
+    --yuani-danger-text: light-dark(#8e1939, #ffc6d1);
+    --yuani-info-text: light-dark(#123f94, #d3e3ff);
+    --yuani-chart-1: var(--yuani-primary);
+    color: var(--yuani-text);
+    accent-color: var(--yuani-primary);
+  }
+}
+:where(.yuani-config[data-yuani-font-size]) {
+  font-size: var(--yuani-text-md);
+}
+
+/* Preserve animationend for controls that use it to finish lifecycle work.
+   Transitions are disabled to avoid creating new transitions on every node. */
+@scope (.yuani-config[data-yuani-motion='reduced']) to (.yuani-config[data-yuani-motion='normal']) {
+  :scope,
+  *,
+  *::before,
+  *::after,
+  *::backdrop {
+    animation-duration: 0.01ms !important;
+    animation-delay: 0ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0ms !important;
+    transition-delay: 0ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .yuani-config,
+  .yuani-config *,
+  .yuani-config *::before,
+  .yuani-config *::after,
+  .yuani-config *::backdrop {
+    animation-duration: 0.01ms !important;
+    animation-delay: 0ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0ms !important;
+    transition-delay: 0ms !important;
+    scroll-behavior: auto !important;
+  }
+}

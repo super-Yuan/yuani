@@ -1,0 +1,82 @@
+import { useState } from 'react'
+import { ComponentTree, VersionCompare, type PlanVersion } from '../../lib/Primitives.tsx'
+import { pageData, parsePagePlan, planPage } from '../../lib/pagePlan.ts'
+
+const layout = {
+  display: 'grid',
+  gridTemplateColumns: 'repeat(auto-fit,minmax(min(100%,340px),1fr))',
+  alignItems: 'start',
+  gap: 16,
+}
+const pane = { display: 'grid', gridTemplateColumns: 'minmax(0,1fr)', gap: 12 }
+const source = planPage('项目管理')
+const data = pageData(source, 4)
+const projects = ['星图发布', '电商改版', '渠道试投', '门店调研']
+data.rows.forEach((row, index) => {
+  row[data.columns.indexOf('项目名称')] = projects[index]
+})
+const bindings = [
+  {
+    id: 'filters',
+    component: 'Tabs',
+    field: '项目状态',
+    label: '状态筛选',
+    action: 'filter',
+    target: 'table',
+  },
+  {
+    id: 'projects',
+    component: 'Tabs',
+    field: '项目名称',
+    label: '选择项目',
+    action: 'select',
+    target: 'card',
+  },
+  {
+    id: 'card',
+    component: 'Descriptions',
+    field: '项目名称',
+    value: '负责人',
+    label: '项目详情',
+    action: 'select',
+    target: 'page',
+  },
+]
+const plan = parsePagePlan({
+  ...source,
+  title: '项目追踪',
+  filters: [],
+  columns: ['项目名称', '项目状态', '负责人'],
+  actions: ['detail'],
+  rowAction: 'select',
+  bindings,
+})
+const previous = parsePagePlan({
+  ...plan,
+  title: '项目台账',
+  bindings: bindings.map((b, i) =>
+    i === 0 ? { ...b, field: '负责人', label: '负责人筛选', target: 'page', span: 6 } : b,
+  ),
+})
+const original = parsePagePlan({
+  ...previous,
+  columns: ['项目名称', '负责人'],
+  bindings: [previous.bindings[0]],
+})
+const versions: PlanVersion[] = [
+  { id: 'r2', label: '第二版 · 负责人筛选', plan: previous },
+  { id: 'r1', label: '初版 · 项目台账', plan: original },
+]
+export default function VersionsScope() {
+  const [id, select] = useState('filters')
+  const active = plan
+  return (
+    <div style={layout}>
+      <div style={pane}>
+        <small>只看当前对象，切换对比对象。点击差异标题可在组件树同步定位。</small>
+        <VersionCompare plan={active} data={data} versions={versions} selectedId={id} onSelect={select} />
+      </div>
+      <ComponentTree plan={active} selectedId={id} onSelect={select} />
+    </div>
+  )
+}

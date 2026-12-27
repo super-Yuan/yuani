@@ -1,0 +1,224 @@
+.yuani-splitter {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: minmax(0, 1fr);
+  min-width: 0;
+  min-height: 0;
+  box-sizing: border-box;
+  height: 240px;
+  width: 100%;
+}
+.yuani-splitter[hidden] {
+  display: none;
+}
+.yuani-split-pane {
+  min-width: 0;
+  min-height: 0;
+  overflow: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  scrollbar-color: var(--yuani-control-border) transparent;
+  overflow-wrap: anywhere;
+  border-radius: var(--yuani-radius-md);
+}
+.yuani-split-handle {
+  display: grid;
+  position: relative;
+  place-items: center;
+  cursor: col-resize;
+  user-select: none;
+  touch-action: none;
+  color: var(--yuani-control-border);
+  border-radius: var(--yuani-radius-sm);
+  outline-offset: -2px;
+}
+.yuani-split-handle::before {
+  content: '';
+  position: absolute;
+  border-radius: 1px;
+  width: 2px;
+  height: 100%;
+  background: var(--yuani-border);
+}
+.yuani-split-handle > span {
+  position: relative;
+  width: 6px;
+  height: 32px;
+  background: currentColor;
+  border-radius: 6px;
+  box-shadow: 0 0 0 3px var(--yuani-surface);
+}
+.yuani-split-handle[aria-orientation='horizontal'] {
+  cursor: row-resize;
+}
+.yuani-split-handle[aria-orientation='horizontal']::before {
+  width: 100%;
+  height: 2px;
+}
+.yuani-split-handle[aria-orientation='horizontal'] > span {
+  width: 32px;
+  height: 6px;
+}
+.yuani-split-handle[aria-disabled] {
+  cursor: default;
+  touch-action: auto;
+  opacity: 0.6;
+}
+.yuani-splitter[data-dragging] > .yuani-split-pane {
+  user-select: none;
+}
+.yuani-splitter[data-dragging] > .yuani-split-handle,
+.yuani-split-handle:not([aria-disabled]):is(:hover, :focus-visible) {
+  color: var(--yuani-primary);
+}
+.yuani-splitter[data-dragging] > .yuani-split-handle::before,
+.yuani-split-handle:not([aria-disabled]):is(:hover, :focus-visible)::before {
+  background: currentColor;
+}
+.yuani-splitter[data-dragging] > .yuani-split-handle > span {
+  scale: 1.16;
+}
+.yuani-scrollbar {
+  position: relative;
+  box-sizing: border-box;
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+  min-height: 0;
+}
+.yuani-scrollbar-view {
+  box-sizing: border-box;
+  min-width: 0;
+  height: 100%;
+  overscroll-behavior: contain;
+  overflow: auto;
+  border-radius: inherit;
+  scrollbar-width: none;
+}
+.yuani-scrollbar-view::-webkit-scrollbar {
+  display: none;
+}
+.yuani-scrollbar-body {
+  display: flow-root;
+  min-width: 100%;
+}
+.yuani-scrollbar:not([data-axis='vertical']) > .yuani-scrollbar-view > .yuani-scrollbar-body {
+  width: max-content;
+}
+.yuani-scrollbar[data-axis='vertical'] > .yuani-scrollbar-view {
+  overflow-x: hidden;
+}
+.yuani-scrollbar[data-axis='horizontal'] > .yuani-scrollbar-view {
+  overflow-y: hidden;
+  overscroll-behavior-y: auto;
+}
+.yuani-scrollbar:not([data-axis='horizontal']) {
+  padding-inline-end: var(--yuani-space-4);
+}
+.yuani-scrollbar:not([data-axis='vertical']) {
+  padding-bottom: var(--yuani-space-4);
+}
+.yuani-scrollbar-track {
+  position: absolute;
+  box-sizing: border-box;
+  touch-action: none;
+  user-select: none;
+  cursor: pointer;
+  color: var(--yuani-control-border);
+  border-radius: var(--yuani-radius-md);
+}
+.yuani-scrollbar-track[aria-hidden] {
+  visibility: hidden;
+  pointer-events: none;
+}
+.yuani-scrollbar-track[aria-orientation='vertical'] {
+  inset-inline-end: 0;
+  inset-block: 0;
+  width: var(--yuani-space-4);
+}
+.yuani-scrollbar-track[aria-orientation='horizontal'] {
+  inset-inline: 0;
+  bottom: 0;
+  height: var(--yuani-space-4);
+}
+.yuani-scrollbar[data-axis='both'] > .yuani-scrollbar-track[aria-orientation='horizontal'] {
+  inset-inline-end: var(--yuani-space-4);
+}
+.yuani-scrollbar[data-axis='both'] > .yuani-scrollbar-track[aria-orientation='vertical'] {
+  bottom: var(--yuani-space-4);
+}
+.yuani-scrollbar-thumb {
+  position: absolute;
+  inset: 0;
+  cursor: grab;
+}
+.yuani-scrollbar-track::before,
+.yuani-scrollbar-thumb::before {
+  position: absolute;
+  content: '';
+  inset: 0 6px;
+  background: var(--yuani-border);
+  border-radius: var(--yuani-radius-sm);
+}
+.yuani-scrollbar-track[aria-orientation='horizontal']::before,
+.yuani-scrollbar-track[aria-orientation='horizontal'] > .yuani-scrollbar-thumb::before {
+  inset: 6px 0;
+}
+.yuani-scrollbar-thumb::before {
+  background: currentColor;
+  scale: 1.5 1;
+}
+.yuani-scrollbar-track[aria-orientation='horizontal'] > .yuani-scrollbar-thumb::before {
+  scale: 1 1.5;
+}
+.yuani-scrollbar-track[data-dragging],
+.yuani-scrollbar-track[data-dragging] > .yuani-scrollbar-thumb {
+  cursor: grabbing;
+}
+.yuani-scrollbar-track:is(:hover, :focus-visible, [data-dragging]) {
+  color: var(--yuani-primary);
+}
+.yuani-scrollbar-track:is(:hover, :focus-visible, [data-dragging]) > .yuani-scrollbar-thumb::before {
+  scale: 2 1;
+}
+.yuani-scrollbar-track[aria-orientation='horizontal']:is(:hover, :focus-visible, [data-dragging])
+  > .yuani-scrollbar-thumb::before {
+  scale: 1 2;
+}
+.yuani-split-handle:focus-visible,
+.yuani-scrollbar-view:focus-visible,
+.yuani-scrollbar-track:focus-visible {
+  outline: 2px solid var(--yuani-primary);
+  outline-offset: -2px;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .yuani-splitter:not([data-dragging])[data-direction='horizontal'] {
+    transition: grid-template-columns var(--yuani-duration-base) var(--yuani-ease-out);
+  }
+  .yuani-splitter:not([data-dragging])[data-direction='vertical'] {
+    transition: grid-template-rows var(--yuani-duration-base) var(--yuani-ease-out);
+  }
+  .yuani-split-handle,
+  .yuani-scrollbar-track {
+    transition: color var(--yuani-duration-fast);
+  }
+  .yuani-split-handle > span,
+  .yuani-scrollbar-thumb::before {
+    transition: scale var(--yuani-duration-base) var(--yuani-ease-out);
+  }
+  .yuani-split-handle::before {
+    transition: background-color var(--yuani-duration-fast);
+  }
+}
+@media (forced-colors: active) {
+  .yuani-split-handle > span,
+  .yuani-scrollbar-thumb::before {
+    background: ButtonText;
+    forced-color-adjust: none;
+  }
+  .yuani-split-handle:focus-visible,
+  .yuani-scrollbar-track:focus-visible,
+  .yuani-scrollbar-view:focus-visible {
+    outline-color: Highlight;
+  }
+}

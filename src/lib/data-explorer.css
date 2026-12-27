@@ -1,0 +1,398 @@
+.yuani-data-explorer {
+  display: grid;
+  container: yuani-analysis / inline-size;
+  grid-template-columns: minmax(0, 1fr);
+  grid-auto-columns: minmax(0, 1fr);
+  gap: var(--yuani-space-5);
+  min-width: 0;
+  color: var(--yuani-text);
+  font: var(--yuani-text-md) / 1.6 var(--yuani-font);
+  overflow-wrap: anywhere;
+}
+.yd-map,
+.yd-report,
+.yd-details {
+  min-width: 0;
+  background: var(--yuani-surface);
+  border-radius: calc(var(--yuani-radius-lg) + min(2px, var(--yuani-radius-sm)));
+  border: 1px solid var(--yuani-border);
+  box-shadow: var(--yuani-shadow);
+  padding: var(--yuani-space-6);
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--yuani-space-4);
+}
+.yd-prompt,
+.yd-commands,
+.yd-row,
+.yd-title,
+.yd-filter,
+.yd-peak button,
+.yd-commands button {
+  display: flex;
+  gap: var(--yuani-space-2);
+  align-items: center;
+}
+.yd-row,
+.yd-commands {
+  flex-wrap: wrap;
+  min-width: 0;
+}
+.yd-row {
+  justify-content: space-between;
+  gap: var(--yuani-space-3);
+}
+.yd-prompt {
+  padding: 7px 8px 7px 16px;
+  border-radius: min(var(--yuani-radius-lg), calc(var(--yuani-radius-md) + 4px));
+  border: 1px solid color-mix(in srgb, var(--yuani-primary) 40%, var(--yuani-border));
+  color: var(--yuani-primary);
+  background-color: color-mix(in srgb, var(--yuani-primary-soft) 30%, var(--yuani-surface));
+}
+.yd-prompt:has(input:focus) {
+  background-color: var(--yuani-surface);
+  border-color: var(--yuani-input-edge);
+  outline: none;
+  box-shadow: var(--yuani-input-halo);
+  animation: var(--yuani-input-bloom);
+}
+@media (forced-colors: active) {
+  .yd-prompt:has(input:focus) {
+    outline: 2px solid Highlight;
+    outline-offset: 2px;
+  }
+}
+.yd-prompt > svg,
+.yd-prompt > button,
+.yd-title svg,
+.yd-peak svg,
+.yd-filter svg {
+  flex: none;
+}
+.yd-prompt input.yuani-input {
+  outline: none;
+  text-overflow: ellipsis;
+  padding-inline: 4px;
+  min-width: 0;
+  width: 100%;
+  border: none;
+  background: transparent;
+  box-shadow: none;
+}
+.yd-prompt .yuani-input::placeholder {
+  color: var(--yuani-muted);
+}
+.yd-commands,
+.yd-note,
+.yd-secondary,
+.yd-title span,
+.yd-peak > span {
+  font-size: var(--yuani-text-sm);
+  color: var(--yuani-muted);
+}
+.yd-commands {
+  margin-top: -4px;
+  gap: 6px;
+}
+.yd-commands > span {
+  margin-right: 5px;
+}
+.yd-commands button,
+.yd-filter,
+.yd-peak button {
+  font: inherit;
+  color: inherit;
+  text-align: left;
+  cursor: pointer;
+  border: 0;
+  padding: 0;
+  background: none;
+  min-width: 0;
+  max-width: 100%;
+  border-radius: var(--yuani-radius-md);
+}
+.yd-commands button {
+  min-height: 30px;
+  background: var(--yuani-canvas);
+  padding: 4px 10px;
+}
+.yd-commands button.yd-reset {
+  background: none;
+  margin-left: auto;
+}
+.yd-commands button:hover,
+.yd-peak button:hover,
+.yd-filter {
+  background: var(--yuani-primary-soft);
+  color: var(--yuani-primary);
+}
+.yd-commands button:focus-visible,
+.yd-peak button:focus-visible,
+.yd-filter:focus-visible {
+  outline: 2px solid var(--yuani-primary);
+  outline-offset: 2px;
+}
+.yd-mapping {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: var(--yuani-space-4);
+}
+.yd-mapping label {
+  font-size: var(--yuani-text-sm);
+  color: var(--yuani-muted);
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 7px;
+}
+.yd-mapping label:focus-within {
+  color: var(--yuani-primary);
+}
+.yd-title {
+  min-width: 0;
+  margin-right: auto;
+}
+.yd-title svg {
+  color: var(--yuani-primary);
+}
+.yd-title strong {
+  font-size: var(--yuani-text-lg);
+  font-weight: 610;
+}
+.yd-title span {
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.yd-row .yuani-search-input {
+  width: min(40%, 300px);
+}
+.yd-row .yuani-button {
+  font-size: var(--yuani-text-sm);
+  white-space: nowrap;
+  flex: none;
+}
+.yd-stats {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  padding: var(--yuani-space-5) 0;
+  align-items: start;
+  border-radius: var(--yuani-radius-lg);
+  background: var(--yuani-canvas);
+}
+.yd-stats > * {
+  padding: 0 var(--yuani-space-5);
+  min-width: 0;
+}
+.yd-stats > * + * {
+  border-inline-start: 1px solid var(--yuani-border);
+}
+.yd-stats .yuani-statistic-value {
+  font-size: clamp(20px, 3cqw, 28px);
+}
+.yd-stats .yuani-statistic:first-child .yuani-statistic-number {
+  color: var(--yuani-primary);
+}
+.yd-peak {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 4px;
+}
+.yd-peak button,
+.yd-peak strong {
+  font-size: clamp(18px, 2.5cqw, 23px);
+  width: fit-content;
+  min-height: 1.55em;
+  font-weight: 600;
+}
+.yd-peak button svg {
+  color: var(--yuani-primary);
+}
+.yd-peak button span,
+.yd-filter span {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.yd-filter {
+  padding: 6px 10px;
+  font-size: var(--yuani-text-sm);
+}
+.yd-filter:hover {
+  background: color-mix(in srgb, var(--yuani-primary) 15%, var(--yuani-surface));
+}
+.yd-note {
+  font-variant-numeric: tabular-nums;
+}
+.yd-blank {
+  color: var(--yuani-muted);
+}
+.yd-cell,
+.yd-label {
+  display: inline-block;
+  width: max-content;
+  max-width: min(290px, 68cqw);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  vertical-align: middle;
+}
+.yd-cell {
+  max-height: 140px;
+  overflow: auto;
+  scrollbar-width: thin;
+}
+.yd-details .yuani-table-frame {
+  overscroll-behavior-inline: contain;
+}
+.yd-details .yuani-table-frame:has(> table:focus-visible) {
+  outline: 2px solid var(--yuani-primary);
+  outline-offset: 2px;
+}
+.yd-details .yuani-table-frame:has(> table:focus-visible) > table {
+  outline: none;
+}
+.yd-report .yuani-chart-tooltip {
+  overflow-wrap: anywhere;
+}
+/* The mapping panel creates a second track only when the explorer itself
+   has room. A narrow host or simulated phone keeps the one-column layout. */
+@container yuani-analysis (min-width: 1760px) {
+  .yd-map {
+    grid-column: span 2;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: var(--yuani-space-6);
+  }
+  .yd-mapping {
+    grid-area: 1 / 2 / 3 / 3;
+    align-self: center;
+  }
+  .yd-report,
+  .yd-details {
+    align-self: start;
+  }
+}
+@container yuani-analysis (max-width:690px) {
+  .yd-mapping {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--yuani-space-3);
+  }
+  .yd-map,
+  .yd-report,
+  .yd-details {
+    padding: var(--yuani-space-4);
+  }
+  .yd-stats > * {
+    padding-inline: var(--yuani-space-3);
+  }
+  .yd-commands button.yd-reset {
+    margin-left: 0;
+  }
+}
+@container yuani-analysis (max-width:540px) {
+  .yd-report > .yd-row:first-child .yd-title {
+    width: 100%;
+  }
+  .yd-report .yuani-search-input {
+    flex: 1 1 130px;
+  }
+  .yd-commands > span {
+    width: 100%;
+  }
+  .yd-stats {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    row-gap: 14px;
+    padding-block: 14px;
+  }
+  .yd-stats .yd-peak {
+    grid-column: 1/-1;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    border: none;
+  }
+  .yd-peak > span {
+    flex: none;
+  }
+  .yd-peak button {
+    font-size: 16px;
+  }
+  .yd-row .yuani-pagination {
+    min-width: 0;
+    max-width: 100%;
+  }
+  .yd-report .yuani-segmented > button {
+    padding-inline: 9px;
+  }
+}
+@container yuani-analysis (width < 400px) {
+  .yd-map,
+  .yd-report,
+  .yd-details {
+    padding: 12px;
+  }
+  .yd-prompt {
+    padding: 6px;
+  }
+  .yd-prompt > svg,
+  .yd-mapping .yuani-select-trigger > svg:not(.yuani-select-arrow) {
+    display: none;
+  }
+  .yd-prompt .yuani-button {
+    padding-inline: 8px;
+    gap: 4px;
+  }
+  .yd-mapping .yuani-select-trigger {
+    padding-inline: 8px;
+    font-size: 13px;
+  }
+  .yd-row {
+    gap: 8px;
+  }
+  .yd-details .yd-row .yuani-button {
+    gap: 4px;
+    padding-inline: 8px;
+  }
+  .yd-commands button {
+    padding-inline: 7px;
+  }
+  .yd-report .yuani-segmented {
+    width: 100%;
+    gap: 2px;
+  }
+  .yd-report .yuani-segmented > button {
+    flex: 1;
+    gap: 3px;
+    padding-inline: 4px;
+  }
+}
+@container yuani-analysis (width < 320px) {
+  .yd-mapping {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .yd-prompt,
+  .yd-stats .yd-peak {
+    flex-wrap: wrap;
+  }
+  .yd-prompt > .yuani-button {
+    width: 100%;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .yd-commands button,
+  .yd-prompt,
+  .yd-peak button,
+  .yd-filter {
+    transition:
+      background-color var(--yuani-duration-base),
+      border-color var(--yuani-duration-base),
+      color var(--yuani-duration-base),
+      box-shadow var(--yuani-duration-base);
+  }
+  .yd-filter {
+    animation: yd-reveal var(--yuani-duration-base) var(--yuani-ease-out) both;
+  }
+  @keyframes yd-reveal {
+    from {
+      opacity: 0;
+      transform: translateY(3px);
+    }
+  }
+}

@@ -1,0 +1,50 @@
+.yuani-range .yr-scale {
+  font-size: 11px;
+  fill: var(--yuani-muted);
+}
+.yuani-range .yr-scale [data-active='true'] {
+  fill: var(--yuani-primary);
+  font-weight: 650;
+}
+.yuani-range :is(.yr-box, .yr-candle)[data-dim='true'] {
+  opacity: 0.68;
+}
+.yuani-range.yr-compact .yuani-chart-tip {
+  font-size: 11px;
+  gap: 1px;
+  padding: 5px 8px;
+  line-height: 1.25;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .yuani-range[data-motion='true'] :is(.yr-box, .yr-candle) {
+    transition:
+      opacity var(--yuani-duration-base) var(--yuani-ease-out),
+      fill var(--yuani-duration-base),
+      stroke var(--yuani-duration-base);
+  }
+  .yuani-range[data-motion='true'] .yr-lane {
+    transition:
+      x var(--yuani-duration-fast) var(--yuani-ease-out),
+      fill var(--yuani-duration-base);
+  }
+  .yuani-range[data-motion='true'] :is(.yr-outlier, .yr-mean) {
+    animation: yr-enter var(--yuani-duration-slow) var(--yuani-ease-out);
+  }
+  .yuani-range[data-motion='true'] .yr-average {
+    stroke-dasharray: 1;
+    animation: yr-average-in 0.56s var(--yuani-ease-out) both;
+  }
+  @keyframes yr-average-in {
+    from {
+      stroke-dashoffset: 1;
+    }
+    to {
+      stroke-dashoffset: 0;
+    }
+  }
+  @keyframes yr-enter {
+    from {
+      opacity: 0;
+    }
+  }
+}

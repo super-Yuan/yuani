@@ -1,0 +1,109 @@
+/* Low specificity keeps host overrides independent of stylesheet order. */
+:where(:root) {
+  --yuani-primary: #285dea;
+  --yuani-primary-hover: #1c49c5;
+  --yuani-primary-soft: #edf3ff;
+  --yuani-on-primary: #ffffff;
+  --yuani-text: #192235;
+  --yuani-muted: #59677f;
+  --yuani-border: #e2e7ef;
+  --yuani-control-border: #808ea3;
+  --yuani-surface: #ffffff;
+  --yuani-canvas: #f6f8fc;
+
+  /* Accents for markers, soft fills for labels, darker foregrounds for text. */
+  --yuani-success: #13bc85;
+  --yuani-success-soft: #e7faf2;
+  --yuani-success-text: #007c55;
+  --yuani-warning: #ffa51f;
+  --yuani-warning-soft: #fff5de;
+  --yuani-warning-text: #ac5400;
+  --yuani-danger: #f95268;
+  --yuani-danger-soft: #ffedf1;
+  --yuani-danger-text: #ce2749;
+  --yuani-info: #4589ff;
+  --yuani-info-soft: #ebf3ff;
+  --yuani-info-text: #2264cf;
+
+  --yuani-chart-1: var(--yuani-primary);
+  --yuani-chart-2: #16bba6;
+  --yuani-chart-3: #9271f5;
+  --yuani-chart-4: #ffb23e;
+  --yuani-chart-5: #3eabe6;
+  --yuani-chart-6: #ed709a;
+
+  --yuani-space-1: 4px;
+  --yuani-space-2: 8px;
+  --yuani-space-3: 12px;
+  --yuani-space-4: 16px;
+  --yuani-space-5: 20px;
+  --yuani-space-6: 24px;
+  --yuani-space-8: 32px;
+  --yuani-space-10: 40px;
+  --yuani-space-12: 48px;
+
+  --yuani-font: 'Inter Variable', 'Noto Sans SC Variable', 'PingFang SC', 'Microsoft YaHei', sans-serif;
+  --yuani-text-xs: 12px;
+  --yuani-text-sm: 13px;
+  --yuani-text-md: 14px;
+  --yuani-text-lg: 16px;
+  --yuani-text-xl: 22px;
+  --yuani-radius-sm: 6px;
+  --yuani-radius-md: 8px;
+  --yuani-radius-lg: 14px;
+  --yuani-control-height: 36px;
+  --yuani-shadow: 0 2px 5px #23305b05, 0 1px 2px #23305b03;
+
+  /* AI motion: scan, route, propose, wait, protect, revise, commit and reverse. */
+  --yuani-ai-scan-duration: 880ms;
+  --yuani-ai-link-duration: 620ms;
+  --yuani-ai-suggest-duration: 360ms;
+  --yuani-ai-confirm-duration: 1600ms;
+  --yuani-ai-lock-duration: 280ms;
+  --yuani-ai-regenerate-duration: 520ms;
+  --yuani-ai-accept-duration: 420ms;
+  --yuani-ai-undo-duration: 420ms;
+  --yuani-ai-ease: cubic-bezier(0.22, 0.78, 0.22, 1);
+
+  --yuani-duration-fast: 140ms;
+  --yuani-duration-base: 220ms;
+  --yuani-duration-slow: 360ms;
+  --yuani-ease-out: cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+/* One focus surface per field. Resolve the tints inside each theme, including
+   nested previews. A validation error retains its own color without a blue flash. */
+:where(:root, .yuani-config) {
+  --yuani-input-edge: color-mix(in srgb, var(--yuani-primary) 78%, var(--yuani-surface));
+  --yuani-input-halo:
+    0 0 0 3px color-mix(in srgb, var(--yuani-primary) 8%, transparent),
+    0 0 20px 2px color-mix(in srgb, var(--yuani-primary) 10%, transparent);
+  --yuani-input-error-halo:
+    0 0 0 3px color-mix(in srgb, var(--yuani-danger) 9%, transparent),
+    0 0 16px 2px color-mix(in srgb, var(--yuani-danger) 9%, transparent);
+  --yuani-input-bloom: none;
+}
+@media (prefers-reduced-motion: no-preference) {
+  :where(:root, .yuani-config) {
+    --yuani-input-bloom: yuani-input-bloom 560ms var(--yuani-ease-out);
+  }
+  @keyframes yuani-input-bloom {
+    from {
+      box-shadow: 0 0 0 0 transparent, 0 0 2px 0 color-mix(in srgb, var(--yuani-primary) 16%, transparent);
+    }
+    42% {
+      box-shadow:
+        0 0 0 3px color-mix(in srgb, var(--yuani-primary) 9%, transparent),
+        0 0 18px 6px color-mix(in srgb, var(--yuani-primary) 11%, transparent);
+    }
+    to {
+      box-shadow: var(--yuani-input-halo);
+    }
+  }
+}
+:where(.yuani-config[data-yuani-motion='reduced'], [data-doc-motion='reduced']) {
+  --yuani-input-bloom: none;
+}
+:where(.yuani-config[data-yuani-contrast='high']) {
+  --yuani-input-edge: var(--yuani-primary);
+}

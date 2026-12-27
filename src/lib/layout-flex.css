@@ -1,0 +1,173 @@
+.yuani-flex,
+.yuani-flex-item,
+.yuani-layout,
+.yuani-layout-header,
+.yuani-layout-heading,
+.yuani-layout-body,
+.yuani-layout-content,
+.yuani-layout-rail,
+.yuani-layout-sidebar,
+.yuani-layout-footer {
+  box-sizing: border-box;
+  min-width: 0;
+  min-height: 0;
+}
+.yuani-flex {
+  display: flex;
+  position: relative;
+}
+.yuani-flex[hidden],
+.yuani-layout[hidden] {
+  display: none;
+}
+.yuani-flex-item {
+  overflow-wrap: anywhere;
+}
+
+:where(.yuani-layout) {
+  --yuani-layout-width: 120px;
+  --yuani-layout-padding: var(--yuani-space-4);
+  --yuani-layout-rail-padding: var(--yuani-space-3);
+}
+.yuani-layout {
+  display: flex;
+  flex-direction: column;
+  container: yuani-layout / inline-size;
+  overflow: clip;
+  width: 100%;
+  border-radius: var(--yuani-radius-lg);
+  font: var(--yuani-text-md) / 1.6 var(--yuani-font);
+  overflow-wrap: anywhere;
+  background: var(--yuani-surface);
+  color: var(--yuani-text);
+}
+.yuani-layout[data-bordered] {
+  border: 1px solid var(--yuani-border);
+  box-shadow: var(--yuani-shadow);
+}
+.yuani-layout-header,
+.yuani-layout-footer {
+  flex: none;
+  padding: var(--yuani-space-3) var(--yuani-layout-padding);
+}
+.yuani-layout-header {
+  display: flex;
+  align-items: center;
+  gap: var(--yuani-space-3);
+  border-bottom: 1px solid var(--yuani-border);
+}
+.yuani-layout-heading {
+  flex: 1;
+}
+.yuani-layout-footer {
+  border-top: 1px solid var(--yuani-border);
+}
+.yuani-layout-body {
+  display: flex;
+  flex: 1 1 auto;
+}
+.yuani-layout-content {
+  padding: var(--yuani-layout-padding);
+  flex: 1 1 0%;
+  overflow: auto;
+  scrollbar-width: thin;
+}
+.yuani-layout-rail {
+  --yuani-layout-extent: min(var(--yuani-layout-width), 44cqi);
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: 1fr;
+  overflow: clip;
+  flex: none;
+  width: var(--yuani-layout-extent);
+}
+.yuani-layout-sidebar {
+  width: var(--yuani-layout-extent);
+  padding: var(--yuani-layout-rail-padding);
+  overflow: auto;
+  scrollbar-width: thin;
+  background: var(--yuani-canvas);
+}
+.yuani-layout[data-side='left'] > .yuani-layout-body > .yuani-layout-rail > .yuani-layout-sidebar {
+  border-inline-end: 1px solid var(--yuani-border);
+}
+.yuani-layout[data-side='right'] > .yuani-layout-body > .yuani-layout-rail > .yuani-layout-sidebar {
+  border-inline-start: 1px solid var(--yuani-border);
+  justify-self: end;
+}
+.yuani-layout-rail[aria-hidden='true'] {
+  width: 0;
+  grid-template-rows: 0fr;
+  visibility: hidden;
+  opacity: 0;
+}
+.yuani-layout-toggle {
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  box-sizing: border-box;
+  width: 32px;
+  height: 32px;
+  color: var(--yuani-muted);
+  background: none;
+  border: 0;
+  padding: 0;
+  border-radius: var(--yuani-radius-md);
+  cursor: pointer;
+}
+.yuani-layout[data-side='right'] > .yuani-layout-header > .yuani-layout-toggle {
+  margin-inline-start: auto;
+}
+.yuani-layout-toggle:is(:hover, :focus-visible) {
+  color: var(--yuani-primary);
+  background: var(--yuani-primary-soft);
+}
+.yuani-layout-toggle:focus-visible,
+.yuani-layout-content:focus-visible,
+.yuani-layout-sidebar:focus-visible {
+  outline: 2px solid var(--yuani-primary);
+  outline-offset: -2px;
+}
+@container yuani-layout (max-width:320px) {
+  .yuani-layout-header,
+  .yuani-layout-footer {
+    padding-inline: min(var(--yuani-layout-padding), var(--yuani-space-3));
+  }
+  .yuani-layout-content {
+    padding: min(var(--yuani-layout-padding), var(--yuani-space-3));
+  }
+  .yuani-layout-sidebar {
+    padding: min(var(--yuani-layout-rail-padding), var(--yuani-space-2));
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .yuani-layout-rail {
+    transition:
+      width var(--yuani-duration-slow) var(--yuani-ease-out),
+      grid-template-rows var(--yuani-duration-slow) var(--yuani-ease-out),
+      opacity var(--yuani-duration-base),
+      visibility var(--yuani-duration-slow);
+  }
+  .yuani-layout-toggle {
+    transition:
+      color var(--yuani-duration-fast),
+      background-color var(--yuani-duration-fast),
+      scale var(--yuani-duration-fast);
+  }
+  .yuani-layout-toggle:active {
+    scale: 0.92;
+  }
+  .yuani-layout-toggle svg {
+    animation: yuani-layout-toggle-in var(--yuani-duration-base) var(--yuani-ease-out);
+  }
+  @keyframes yuani-layout-toggle-in {
+    from {
+      opacity: 0.35;
+      scale: 0.75;
+    }
+  }
+}
+
+.yuani-layout-body[data-dual] > .yuani-layout-rail {
+  --yuani-layout-extent: min(var(--yuani-layout-width), 28cqi);
+}

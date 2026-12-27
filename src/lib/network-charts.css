@@ -1,0 +1,91 @@
+.yuani-chart-plot > .yuani-network {
+  overflow: hidden;
+  cursor: default;
+}
+.yuani-network :is(.yn-link, .yn-band, .yn-node) {
+  cursor: pointer;
+}
+.yuani-network .yn-label {
+  font: 600 12px var(--yuani-font);
+  fill: var(--yuani-text);
+  stroke: var(--yuani-surface);
+  stroke-width: 4;
+  stroke-linejoin: round;
+  paint-order: stroke fill;
+}
+.yuani-network .yn-value {
+  font-size: 11px;
+  font-weight: 500;
+  fill: var(--yuani-muted);
+}
+.yuani-network .yn-flow {
+  fill: none;
+  stroke: var(--yuani-surface);
+  stroke-opacity: 0.76;
+  stroke-linecap: round;
+  stroke-dasharray: 3 10;
+  pointer-events: none;
+}
+.yuani-network .yn-node[data-draggable='true'] {
+  cursor: grab;
+  touch-action: none;
+}
+.yuani-network .yn-node[data-moving='true'] {
+  cursor: grabbing;
+}
+.yuani-chart .yn-restore {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  cursor: pointer;
+  margin: 8px auto 0;
+  padding: 6px 10px;
+  font: inherit;
+  border: 0;
+  border-radius: var(--yuani-radius-md);
+  color: var(--yuani-primary);
+  background: var(--yuani-primary-soft);
+}
+.yuani-chart .yn-restore:hover {
+  color: var(--yuani-primary-hover);
+}
+.yuani-chart .yn-restore:focus-visible {
+  outline: 2px solid var(--yuani-primary);
+  outline-offset: 2px;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .yuani-chart[data-motion='true'] .yuani-network :is(.yn-link, .yn-band, .yn-node) {
+    transition: opacity var(--yuani-duration-base) var(--yuani-ease-out);
+  }
+  .yuani-chart[data-motion='true'] .yuani-network .yn-halo {
+    transform-box: fill-box;
+    transform-origin: center;
+    animation: yn-focus var(--yuani-duration-slow) var(--yuani-ease-out);
+  }
+  .yuani-chart[data-motion='true'] .yuani-network .yn-flow {
+    animation: yn-current 1s linear infinite;
+  }
+  .yuani-chart[data-motion='true'] .yn-restore {
+    animation: yn-in var(--yuani-duration-base) var(--yuani-ease-out);
+  }
+  @keyframes yn-current {
+    to {
+      stroke-dashoffset: -39;
+    }
+  }
+  @keyframes yn-focus {
+    from {
+      scale: 0.88;
+      opacity: 0.32;
+    }
+    55% {
+      scale: 1.09;
+    }
+  }
+  @keyframes yn-in {
+    from {
+      opacity: 0;
+      transform: translateY(-4px);
+    }
+  }
+}

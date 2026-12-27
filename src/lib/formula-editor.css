@@ -1,0 +1,367 @@
+.yuani-formula-editor {
+  container: yuani-formula / inline-size;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--yuani-space-3);
+  min-width: 0;
+  width: 100%;
+  font: var(--yuani-text-sm) / 1.55 var(--yuani-font);
+  color: var(--yuani-text);
+  --yfe-mono: ui-monospace, 'SFMono-Regular', Consolas, 'Liberation Mono', monospace;
+}
+.yuani-formula-editor *,
+.yuani-formula-editor *::before {
+  box-sizing: border-box;
+}
+.yfe-top,
+.yfe-bottom,
+.yfe-toolbar,
+.yfe-operators,
+.yfe-pills {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+  min-width: 0;
+}
+.yfe-top,
+.yfe-bottom,
+.yfe-pills,
+.yfe-library > span {
+  color: var(--yuani-muted);
+  font-size: var(--yuani-text-xs);
+}
+.yfe-top label,
+.yfe-top strong {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--yuani-space-2);
+  font-size: var(--yuani-text-sm);
+  color: var(--yuani-text);
+  font-weight: 600;
+  margin-inline-end: auto;
+}
+.yfe-top label svg {
+  color: var(--yuani-primary);
+}
+.yfe-check {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  color: var(--yuani-success-text);
+}
+.yfe-check[data-invalid='true'] {
+  color: var(--yuani-warning-text);
+}
+.yfe-icon,
+.yfe-toolbar button,
+.yfe-operators button,
+.yfe-pills button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--yuani-muted);
+  font: 500 var(--yuani-text-sm) / 1.3 var(--yuani-font);
+  min-height: 30px;
+  min-width: 30px;
+  cursor: pointer;
+  background: transparent;
+  padding: 4px;
+  border: 1px solid transparent;
+  border-radius: var(--yuani-radius-sm);
+  gap: 5px;
+}
+.yfe-operators button {
+  font: 600 var(--yuani-text-md) / 1 var(--yfe-mono);
+  white-space: nowrap;
+}
+.yfe-operators {
+  gap: 2px;
+  margin: 0 8px;
+  padding: 4px 0;
+  border-top: 1px solid var(--yuani-border);
+}
+.yfe-expression {
+  min-width: 0;
+  border: 1px solid var(--yuani-control-border);
+  background: var(--yuani-surface);
+  border-radius: var(--yuani-radius-md);
+  overflow: hidden;
+}
+.yfe-expression:focus-within {
+  border-color: var(--yuani-input-edge);
+  outline: none;
+  box-shadow: var(--yuani-input-halo);
+  animation: var(--yuani-input-bloom);
+}
+.yfe-expression[data-invalid='true'] {
+  border-color: var(--yuani-danger);
+  --yuani-input-halo: var(--yuani-input-error-halo);
+  --yuani-input-bloom: none;
+}
+@media (forced-colors: active) {
+  .yfe-expression:focus-within {
+    outline: 2px solid Highlight;
+    outline-offset: 2px;
+  }
+}
+.yfe-expression textarea {
+  display: block;
+  font: var(--yuani-text-md) / 1.65 var(--yfe-mono);
+  color: var(--yuani-text);
+  background: transparent;
+  border: none;
+  outline: none;
+  box-shadow: none;
+  padding: var(--yuani-space-3);
+  margin: 0;
+  resize: vertical;
+  field-sizing: content;
+  min-height: calc(3.3em + 2 * var(--yuani-space-3));
+  max-height: 270px;
+  width: 100%;
+  caret-color: var(--yuani-primary);
+  scrollbar-width: thin;
+}
+.yfe-expression textarea::placeholder {
+  color: var(--yuani-muted);
+  font: var(--yuani-text-sm) / 1.5 var(--yuani-font);
+}
+.yfe-expression textarea::selection {
+  background: var(--yuani-primary-soft);
+  color: var(--yuani-primary);
+}
+.yfe-bank,
+.yfe-preview,
+.yfe-library {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--yuani-space-2);
+}
+.yfe-toolbar {
+  gap: 4px;
+}
+.yfe-toolbar button {
+  padding-inline: 9px;
+}
+.yfe-toolbar .yuani-input {
+  max-width: 100%;
+  width: 152px;
+  min-width: 0;
+  min-height: 30px;
+  margin-inline-start: auto;
+  font-size: var(--yuani-text-sm);
+}
+.yfe-pills {
+  padding: 2px;
+  max-height: 130px;
+  overflow: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+}
+.yfe-pills button {
+  padding-inline: 9px;
+  max-width: 100%;
+  color: var(--yuani-text);
+  background: var(--yuani-canvas);
+  border-color: var(--yuani-border);
+  font-size: var(--yuani-text-xs);
+}
+.yfe-pills svg {
+  color: var(--yuani-muted);
+  flex: none;
+}
+.yfe-pills button span {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.yfe-toolbar button[aria-pressed='true'],
+.yfe-pills button[data-used='true'],
+.yuani-formula-editor
+  :is(.yfe-icon, .yfe-toolbar button, .yfe-operators button, .yfe-pills button):enabled:hover {
+  color: var(--yuani-primary);
+  background-color: var(--yuani-primary-soft);
+}
+.yfe-pills button[data-used='true'] svg {
+  color: inherit;
+}
+.yfe-pills button:enabled:hover {
+  border-color: color-mix(in srgb, var(--yuani-primary) 50%, transparent);
+}
+.yuani-formula-editor :is(.yfe-icon, .yfe-toolbar button, .yfe-operators button, .yfe-pills button):disabled {
+  cursor: not-allowed;
+  opacity: 0.52;
+}
+.yuani-formula-editor
+  :is(.yfe-icon, .yfe-toolbar button, .yfe-operators button, .yfe-pills button, .yfe-sheet):focus-visible {
+  outline: 2px solid var(--yuani-primary);
+  outline-offset: -2px;
+}
+.yfe-library > span {
+  overflow-wrap: anywhere;
+}
+.yfe-library code,
+.yfe-library button {
+  font-family: var(--yfe-mono);
+}
+.yfe-preview {
+  border-top: 1px solid var(--yuani-border);
+  padding-block-start: var(--yuani-space-3);
+}
+.yfe-sheet {
+  max-width: 100%;
+  overflow: auto;
+  border: 1px solid var(--yuani-border);
+  border-radius: var(--yuani-radius-md);
+  scrollbar-width: thin;
+}
+.yfe-sheet table {
+  width: 100%;
+  border-spacing: 0;
+  font: var(--yuani-text-sm) / 1.5 var(--yuani-font);
+  color: var(--yuani-text);
+  font-variant-numeric: tabular-nums;
+}
+.yfe-sheet :is(th, td) {
+  text-align: start;
+  padding: 8px 12px;
+  max-width: 200px;
+  overflow-wrap: anywhere;
+}
+.yfe-sheet th {
+  font-weight: 500;
+  color: var(--yuani-muted);
+  font-size: var(--yuani-text-xs);
+}
+.yfe-sheet thead th {
+  background: var(--yuani-canvas);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.yfe-sheet tbody :is(th, td) {
+  border-top: 1px solid var(--yuani-border);
+}
+.yfe-sheet :is(th, td):first-child {
+  width: 42px;
+}
+.yfe-sheet :is(th, td):last-child {
+  position: sticky;
+  inset-inline-end: 0;
+  text-align: end;
+  font-weight: 600;
+  color: var(--yuani-primary);
+  background: color-mix(in srgb, var(--yuani-primary) 5%, var(--yuani-surface));
+}
+.yfe-sheet td[data-error='true'],
+.yfe-error {
+  color: var(--yuani-danger-text);
+  font-size: var(--yuani-text-xs);
+  overflow-wrap: anywhere;
+}
+.yfe-sheet td[data-error='true'] {
+  background: var(--yuani-danger-soft);
+  font-weight: 500;
+}
+.yfe-empty {
+  min-width: 0;
+  text-align: center;
+  padding: var(--yuani-space-4);
+  border-radius: var(--yuani-radius-md);
+  background: var(--yuani-canvas);
+  color: var(--yuani-muted);
+}
+.yfe-bottom {
+  justify-content: flex-end;
+  font-variant-numeric: tabular-nums;
+}
+.yfe-bottom > span {
+  flex: 1 1 140px;
+  overflow-wrap: anywhere;
+}
+.yfe-bottom > .yuani-button {
+  font-size: var(--yuani-text-sm);
+}
+@container yuani-formula (width < 410px) {
+  @supports not (field-sizing: content) {
+    .yfe-expression textarea {
+      min-height: calc(6.6em + 2 * var(--yuani-space-3));
+    }
+  }
+  .yfe-toolbar .yuani-input {
+    flex: 1 0 130px;
+  }
+  .yfe-operators button {
+    flex: 1;
+    min-width: 26px;
+  }
+  .yfe-sheet :is(th, td) {
+    padding: 7px 8px;
+    max-width: 130px;
+  }
+  .yfe-sheet :is(th, td):first-child {
+    width: 28px;
+  }
+  .yfe-bottom > .yuani-button {
+    flex: 1 0 120px;
+  }
+}
+@container yuani-formula (width<265px) {
+  .yfe-operators button {
+    flex: 1 1 21%;
+  }
+  .yfe-sheet :is(th, td):last-child {
+    position: static;
+  }
+}
+@media (hover: none) {
+  .yuani-formula-editor :is(.yfe-icon, .yfe-toolbar button, .yfe-operators button, .yfe-pills button) {
+    min-height: 36px;
+  }
+  .yfe-expression textarea {
+    font-size: 16px;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .yfe-icon,
+  .yfe-pills button,
+  .yfe-toolbar button,
+  .yfe-operators button,
+  .yfe-expression,
+  .yfe-check,
+  .yfe-sheet td {
+    transition:
+      color var(--yuani-duration-fast),
+      background-color var(--yuani-duration-base),
+      border-color var(--yuani-duration-fast),
+      box-shadow var(--yuani-duration-fast),
+      transform var(--yuani-duration-fast) var(--yuani-ease-out);
+  }
+  .yuani-formula-editor
+    :is(.yfe-icon, .yfe-toolbar button, .yfe-operators button, .yfe-pills button):enabled:active {
+    transform: scale(0.96);
+  }
+  .yfe-error,
+  .yfe-pills,
+  .yfe-empty,
+  .yfe-sheet tbody tr {
+    animation: yfe-enter var(--yuani-duration-base) var(--yuani-ease-out) both;
+  }
+  .yfe-sheet tbody tr:nth-child(2) {
+    animation-delay: 28ms;
+  }
+  .yfe-sheet tbody tr:nth-child(n + 3) {
+    animation-delay: 52ms;
+  }
+  @keyframes yfe-enter {
+    from {
+      opacity: 0;
+      translate: 0 4px;
+    }
+    to {
+      opacity: 1;
+      translate: 0 0;
+    }
+  }
+}

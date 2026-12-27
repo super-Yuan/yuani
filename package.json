@@ -1,0 +1,125 @@
+{
+  "name": "yuani",
+  "version": "1.11.0",
+  "private": true,
+  "type": "module",
+  "description": "yuani · React and Vue components for data-driven interfaces and AI workflows",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/super-Yuan/yuani.git"
+  },
+  "engines": {
+    "node": ">=24"
+  },
+  "exports": {
+    ".": {
+      "types": "./dist/sdk/lib/index.d.ts",
+      "import": "./dist/sdk/lib/index.js"
+    },
+    "./media": {
+      "types": "./dist/sdk/demo/media.d.ts",
+      "import": "./dist/sdk/demo/media.js"
+    },
+    "./page": {
+      "types": "./dist/sdk/lib/pagePlan.d.ts",
+      "import": "./dist/sdk/lib/pagePlan.js"
+    },
+    "./tabular": {
+      "types": "./dist/sdk/lib/tabular.d.ts",
+      "import": "./dist/sdk/lib/tabular.js"
+    },
+    "./compose.css": "./dist/sdk/lib/composition-plan.css",
+    "./compose": {
+      "types": "./dist/sdk/lib/UiComposition.d.ts",
+      "import": "./dist/sdk/lib/UiComposition.js"
+    },
+    "./ai": {
+      "types": "./dist/sdk/lib/ai.d.ts",
+      "import": "./dist/sdk/lib/ai.js"
+    },
+    "./catalog.json": "./dist/sdk/yuani.catalog.json",
+    "./plan.schema.json": "./dist/sdk/yuani.plan.schema.json",
+    "./ui": {
+      "types": "./dist/sdk/lib/Primitives.d.ts",
+      "import": "./dist/sdk/lib/Primitives.js"
+    },
+    "./ui/*": {
+      "types": "./dist/sdk/ui/*.d.ts",
+      "import": "./dist/sdk/ui/*.js"
+    },
+    "./rich-text": {
+      "types": "./dist/sdk/lib/richTextHtml.d.ts",
+      "import": "./dist/sdk/lib/richTextHtml.js"
+    },
+    "./config": {
+      "types": "./dist/sdk/lib/config.d.ts",
+      "import": "./dist/sdk/lib/config.js"
+    },
+    "./locale": {
+      "types": "./dist/sdk/lib/locale.d.ts",
+      "import": "./dist/sdk/lib/locale.js"
+    },
+    "./locale/en-US": {
+      "types": "./dist/sdk/lib/localeEnUS.d.ts",
+      "import": "./dist/sdk/lib/localeEnUS.js"
+    },
+    "./locale/zh-CN": {
+      "types": "./dist/sdk/lib/localeZhCN.d.ts",
+      "import": "./dist/sdk/lib/localeZhCN.js"
+    },
+    "./responsive": {
+      "types": "./dist/sdk/lib/responsive.d.ts",
+      "import": "./dist/sdk/lib/responsive.js"
+    },
+    "./responsive.css": "./dist/sdk/lib/responsive.css",
+    "./base.css": "./dist/sdk/lib/base.css",
+    "./ui.css": "./dist/sdk/lib/ui.css",
+    "./ai-motion.css": "./dist/sdk/lib/ai-motion.css",
+    "./tokens.css": "./dist/sdk/lib/tokens.css",
+    "./preview": {
+      "types": "./dist/sdk/lib/BindingPreview.d.ts",
+      "import": "./dist/sdk/lib/BindingPreview.js"
+    }
+  },
+  "files": [
+    "dist/sdk",
+    "docs",
+    "README.md"
+  ],
+  "scripts": {
+    "build": "npm run build:lib",
+    "build:lib": "tsc -p tsconfig.lib.json && node scripts/package.mjs && npm run build:vue",
+    "build:vue": "node scripts/vue-generate.mjs && node scripts/vue-pack.mjs",
+    "test": "node scripts/website.mjs --check && node --test scripts/public.test.mjs scripts/locale-sdk.test.mjs scripts/sdk-copy.test.mjs",
+    "docs:links": "node scripts/website.mjs"
+  },
+  "dependencies": {
+    "dompurify": "3.4.2",
+    "fflate": "0.8.4",
+    "lucide-react": "0.468.0",
+    "marked": "18.4.2",
+    "pdfjs-dist": "6.5.438",
+    "qrcode.react": "4.2.0",
+    "zod": "4.6.7"
+  },
+  "devDependencies": {
+    "@fontsource-variable/inter": "^5.2.6",
+    "@fontsource-variable/noto-sans-sc": "^5.3.2",
+    "@types/node": "^24.0.0",
+    "@types/react": "19.2.14",
+    "@types/react-dom": "19.2.3",
+    "lucide-vue-next": "0.468.0",
+    "postcss": "8.5.35",
+    "prettier": "3.6.2",
+    "qrcode-generator": "2.0.4",
+    "react": "19.2.8",
+    "react-dom": "19.2.8",
+    "typescript": "5.9.3",
+    "vite": "8.4.4",
+    "vue": "3.5.48"
+  },
+  "peerDependencies": {
+    "react": ">=19",
+    "react-dom": ">=19"
+  }
+}

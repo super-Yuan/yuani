@@ -1,0 +1,41 @@
+.yuani-masonry {
+  box-sizing: border-box;
+  min-width: 0;
+  width: 100%;
+  color: var(--yuani-text);
+  font: var(--yuani-text-md) / 1.5 var(--yuani-font);
+}
+.yuani-masonry-track {
+  --yuani-tile-width: 100%;
+  display: grid;
+  position: relative;
+  align-items: start;
+  min-width: 0;
+}
+.yuani-masonry-track > [role='listitem'] {
+  display: flow-root;
+  min-width: 0;
+  box-sizing: border-box;
+  overflow-wrap: anywhere;
+}
+.yuani-masonry-track[data-ready] {
+  display: block;
+}
+.yuani-masonry-track[data-ready] > [role='listitem'] {
+  position: absolute;
+  width: var(--yuani-tile-width);
+}
+.yuani-masonry-track > [role='listitem']:focus-within {
+  z-index: 1;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .yuani-masonry-track[data-animated] > [role='listitem'] {
+    animation: yuani-masonry-in var(--yuani-duration-slow) var(--yuani-ease-out);
+  }
+  @keyframes yuani-masonry-in {
+    from {
+      opacity: 0.1;
+      translate: 0 8px;
+    }
+  }
+}

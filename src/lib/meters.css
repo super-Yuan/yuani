@@ -1,0 +1,117 @@
+.yuani-gauge {
+  box-sizing: border-box;
+  width: 100%;
+  min-width: 0;
+  aspect-ratio: 320 / 230;
+  min-height: 120px;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: minmax(0, 1fr);
+  place-items: center;
+  color: var(--yuani-muted);
+  font: var(--yuani-text-sm) / 1.5 var(--yuani-font);
+  font-variant-numeric: tabular-nums;
+}
+.yuani-gauge svg {
+  display: block;
+  min-width: 0;
+  min-height: 0;
+}
+.yuani-funnel,
+.yuani-funnel-labels {
+  pointer-events: none;
+  user-select: none;
+}
+.yuani-funnel-labels {
+  position: absolute;
+  inset: 0 0 0 auto;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  container: yuani-funnel-info / inline-size;
+  font: var(--yuani-text-sm) / 1.4 var(--yuani-font);
+  color: var(--yuani-text);
+  font-variant-numeric: tabular-nums;
+}
+.yuani-funnel-step {
+  align-self: stretch;
+  margin-block: 2px;
+  border-radius: var(--yuani-radius-md);
+  display: grid;
+  align-content: center;
+  align-items: center;
+  grid-template-columns: 7px minmax(0, 1fr) auto;
+  grid-template-areas: 'key name name' '. number rate';
+  column-gap: 6px;
+  row-gap: 2px;
+  padding: 0 8px;
+  min-width: 0;
+}
+.yuani-funnel-step i {
+  grid-area: key;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+}
+.yuani-funnel-step :is(span, strong, small) {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.yuani-funnel-step span {
+  grid-area: name;
+  font-size: var(--yuani-text-xs);
+  color: var(--yuani-muted);
+}
+.yuani-funnel-step strong {
+  grid-area: number;
+  font-weight: 600;
+}
+.yuani-funnel-step small {
+  grid-area: rate;
+  font-size: var(--yuani-text-xs);
+  color: var(--yuani-muted);
+}
+.yuani-funnel-step[data-current='true'] {
+  background: var(--yuani-canvas);
+}
+.yuani-funnel-step[data-selected='true'] {
+  background: var(--yuani-primary-soft);
+}
+.yuani-funnel-step[data-current='true'] span,
+.yuani-funnel-step[data-selected='true'] span {
+  color: var(--yuani-primary-hover);
+}
+@container yuani-funnel-info (min-width:224px) {
+  .yuani-funnel-step {
+    grid-template-areas: 'key name number rate';
+    grid-template-columns: 7px minmax(0, 1fr) minmax(0, 0.95fr) 52px;
+    column-gap: 9px;
+  }
+  .yuani-funnel-step strong,
+  .yuani-funnel-step small {
+    text-align: right;
+  }
+  .yuani-funnel-step span {
+    font-size: var(--yuani-text-sm);
+    color: var(--yuani-text);
+  }
+}
+@container yuani-funnel-info (max-width:136px) {
+  .yuani-funnel-step {
+    grid-template-columns: 6px minmax(0, 1fr) auto;
+    grid-template-areas: 'key name rate' '. number number';
+    padding: 0 4px;
+    column-gap: 4px;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .yuani-funnel[data-animated='true'] g {
+    transition: opacity var(--yuani-duration-base) var(--yuani-ease-out);
+  }
+  .yuani-funnel-labels[data-animated='true'] .yuani-funnel-step,
+  .yuani-funnel-labels[data-animated='true'] .yuani-funnel-step span {
+    transition:
+      background-color var(--yuani-duration-base),
+      color var(--yuani-duration-base);
+  }
+}

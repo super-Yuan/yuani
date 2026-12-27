@@ -1,0 +1,259 @@
+.yuani-avatar,
+.yuani-avatar-group,
+.yuani-count {
+  box-sizing: border-box;
+  display: inline-flex;
+  align-items: center;
+  vertical-align: middle;
+  position: relative;
+  flex: none;
+  line-height: 1;
+  font-family: var(--yuani-font);
+}
+.yuani-avatar {
+  border-radius: 50%;
+  color: var(--yuani-primary);
+  background: var(--yuani-primary-soft);
+  font-weight: 600;
+  isolation: isolate;
+  user-select: none;
+}
+.yuani-avatar[data-shape='square'] {
+  border-radius: 28%;
+}
+.yuani-avatar[data-tone='success'] {
+  color: var(--yuani-success-text);
+  background: var(--yuani-success-soft);
+}
+.yuani-avatar[data-tone='warning'] {
+  color: var(--yuani-warning-text);
+  background: var(--yuani-warning-soft);
+}
+.yuani-avatar[data-tone='info'] {
+  color: var(--yuani-info-text);
+  background: var(--yuani-info-soft);
+}
+.yuani-avatar[data-tone='neutral'] {
+  color: var(--yuani-muted);
+  background: var(--yuani-canvas);
+}
+.yuani-avatar-face {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  position: relative;
+  border-radius: inherit;
+  width: 100%;
+  height: 100%;
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, currentColor 6%, transparent);
+}
+.yuani-avatar-face img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  opacity: 0;
+}
+.yuani-avatar-face img[data-ready] {
+  opacity: 1;
+}
+.yuani-avatar-face:has(img[data-ready]) {
+  color: transparent;
+}
+.yuani-avatar-face:has(img[data-ready]) > svg {
+  visibility: hidden;
+}
+.yuani-avatar-state {
+  position: absolute;
+  inset-inline-end: 3%;
+  bottom: 3%;
+  width: 24%;
+  min-width: 6px;
+  aspect-ratio: 1;
+  background: var(--yuani-control-border);
+  border-radius: 50%;
+  box-shadow: 0 0 0 2px var(--yuani-surface);
+}
+.yuani-avatar[data-shape='square'] .yuani-avatar-state {
+  inset-inline-end: -2%;
+  bottom: -2%;
+}
+.yuani-avatar-state[data-status='online'] {
+  background: var(--yuani-success);
+}
+.yuani-avatar-state[data-status='away'] {
+  background: var(--yuani-warning);
+}
+.yuani-avatar-state[data-status='busy'] {
+  background: var(--yuani-danger);
+}
+.yuani-avatar-group {
+  flex-wrap: wrap;
+  max-width: 100%;
+  padding-inline-start: 7px;
+  row-gap: 6px;
+  isolation: isolate;
+}
+.yuani-avatar-group > * {
+  margin-inline-start: -7px;
+  box-shadow: 0 0 0 2px var(--yuani-surface);
+}
+.yuani-avatar-group > button {
+  position: relative;
+  display: inline-grid;
+  place-items: center;
+  border: 0;
+  border-radius: 50%;
+  padding: 0;
+  background: var(--yuani-primary-soft);
+  color: var(--yuani-primary);
+  font-family: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+.yuani-avatar-group > button:hover {
+  background: var(--yuani-primary);
+  color: var(--yuani-on-primary);
+}
+.yuani-avatar-group > button:focus-visible {
+  outline: 2px solid var(--yuani-primary);
+  outline-offset: 2px;
+}
+.yuani-count {
+  --yuani-count-background: var(--yuani-danger-text);
+  --yuani-count-color: var(--yuani-on-primary);
+}
+.yuani-count[data-tone='success'] {
+  --yuani-count-background: var(--yuani-success-text);
+}
+.yuani-count[data-tone='primary'] {
+  --yuani-count-background: var(--yuani-primary);
+}
+.yuani-count[data-tone='neutral'] {
+  --yuani-count-background: var(--yuani-muted);
+}
+.yuani-count[data-tone='warning'] {
+  --yuani-count-background: var(--yuani-warning-text);
+}
+.yuani-count-status {
+  position: relative;
+  box-sizing: border-box;
+  display: inline-grid;
+  place-items: center;
+  min-width: 20px;
+  height: 20px;
+  padding-inline: 6px;
+  border-radius: 999px;
+  pointer-events: none;
+  color: var(--yuani-count-color);
+  background: var(--yuani-count-background);
+  font-size: 12px;
+  font-weight: 650;
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
+}
+.yuani-count-status[data-dot] {
+  height: 10px;
+  min-width: 10px;
+  padding: 0;
+}
+.yuani-count[data-attached] > .yuani-count-status {
+  position: absolute;
+  top: 0;
+  inset-inline-end: 0;
+  translate: 45% -35%;
+  box-shadow: 0 0 0 2px var(--yuani-surface);
+}
+.yuani-count[data-attached]:dir(rtl) > .yuani-count-status {
+  translate: -45% -35%;
+}
+.yuani-count-status:not([data-visible]) {
+  opacity: 0;
+  scale: 0.5;
+}
+.yuani-count-label {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  clip-path: inset(50%);
+  overflow: hidden;
+  white-space: nowrap;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .yuani-avatar {
+    transition:
+      border-radius var(--yuani-duration-slow) var(--yuani-ease-out),
+      background-color var(--yuani-duration-base),
+      color var(--yuani-duration-base);
+  }
+  .yuani-avatar-state {
+    transition: background-color var(--yuani-duration-base);
+  }
+  .yuani-avatar-face img[data-ready] {
+    animation: yuani-avatar-in var(--yuani-duration-slow) var(--yuani-ease-out);
+  }
+  .yuani-avatar-group > * {
+    animation: yuani-avatar-add var(--yuani-duration-slow) var(--yuani-ease-out);
+    transition:
+      translate var(--yuani-duration-base) var(--yuani-ease-out),
+      color var(--yuani-duration-base),
+      background-color var(--yuani-duration-base);
+  }
+  .yuani-avatar-group > button:active {
+    scale: 0.94;
+  }
+  @media (hover: hover) {
+    .yuani-avatar-group > *:hover {
+      translate: 0 -3px;
+      z-index: 1;
+    }
+  }
+  .yuani-count-status {
+    transition:
+      opacity var(--yuani-duration-fast),
+      scale var(--yuani-duration-base) cubic-bezier(0.2, 0.8, 0.3, 1.35),
+      background-color var(--yuani-duration-base);
+  }
+  .yuani-count-status[data-visible] .yuani-count-number {
+    animation: yuani-count-rise 0.3s cubic-bezier(0.2, 0.8, 0.3, 1.25);
+  }
+  @starting-style {
+    .yuani-count-status[data-visible] {
+      scale: 0.6;
+      opacity: 0;
+    }
+  }
+  @keyframes yuani-count-rise {
+    from {
+      translate: 0 4px;
+      scale: 0.78;
+      opacity: 0.25;
+    }
+  }
+  @keyframes yuani-avatar-in {
+    from {
+      opacity: 0;
+      scale: 1.1;
+    }
+  }
+  @keyframes yuani-avatar-add {
+    from {
+      opacity: 0;
+      transform: translateX(-6px) scale(0.85);
+    }
+  }
+}
+@media (forced-colors: active) {
+  .yuani-avatar,
+  .yuani-count-status,
+  .yuani-avatar-group > button {
+    outline: 1px solid CanvasText;
+  }
+  .yuani-count-status[data-dot],
+  .yuani-avatar-state {
+    background: Highlight;
+    forced-color-adjust: none;
+  }
+}
