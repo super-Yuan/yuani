@@ -10,7 +10,6 @@ import {
 } from 'node:fs'
 import { join } from 'node:path'
 import ts from 'typescript'
-import { controlDocs } from '../src/studio/controlDocs.ts'
 import { vueDoc } from '../src/studio/vueDocs.ts'
 import { vueLicenses } from './notices.mjs'
 import { componentSideEffects, writeComponentEntries } from './component-entries.mjs'
@@ -85,7 +84,7 @@ function declarations(code, file) {
     .replaceAll('React key', 'Vue key')
   return result + '\n'
 }
-for (const dir of ['lib', 'demo', 'studio']) {
+for (const dir of ['lib', 'studio']) {
   const path = join(stage, dir)
   mkdirSync(path, { recursive: true })
   for (const file of readdirSync(join(modules, dir))) {
@@ -129,11 +128,6 @@ save(
 )
 for (const file of readdirSync('dist/sdk/lib').filter((file) => file.endsWith('.css'))) {
   copyFileSync('dist/sdk/lib/' + file, stage + '/lib/' + file)
-}
-mkdirSync('dist/vue-examples', { recursive: true })
-for (const doc of Object.values(controlDocs)) {
-  for (const [file] of doc.cases)
-    copyFileSync('output/vue-sources/' + file + '.vue', 'dist/vue-examples/' + file + '.vue')
 }
 for (const file of ['yuani.catalog.json', 'yuani.plan.schema.json']) {
   save(file, vueDoc(read('dist/sdk/' + file)))

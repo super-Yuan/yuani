@@ -22,7 +22,7 @@ const defaultExport = (node) => node.modifiers?.some((m) => m.kind === ts.Syntax
 const attr = (node, name) =>
   ts.isObjectLiteralExpression(node) && node.properties.some((x) => x.name?.text === name)
 
-export function vueModule(source, file, example = false) {
+export function vueModule(source, file) {
   let js = ts
     .transpileModule(source, { compilerOptions: options, fileName: file })
     .outputText.replace(/from (['"])lucide-react\1/g, "from 'lucide-vue-next'")
@@ -31,9 +31,8 @@ export function vueModule(source, file, example = false) {
     .replace(/\.nativeEvent\b/g, '')
   if (file.endsWith('/lib/ai.ts')) js = js.replace("package: 'yuani'", "package: 'yuani-vue'")
   if (file.endsWith('controlDocs.ts') || /Docs\.ts$/.test(file)) {
-    js = vueDoc(js.replace(/\bexport function exampleSource[\s\S]*$/, ''))
+    js = vueDoc(js)
   }
-  if (example) js = js.replaceAll('npm install ./yuani.tgz', 'npm install ./yuani-vue.tgz')
   if (file.endsWith('/ResourceLink.tsx'))
     js = js
       .replaceAll("'React'", "'Vue 3'")
@@ -295,18 +294,11 @@ export function vueModule(source, file, example = false) {
         " } from '" +
         path +
         "';\n"
-  const result = imports(vue, 'vue') + imports(helpers, example ? 'yuani-vue/native' : './native.js') + code
+  const result = imports(vue, 'vue') + imports(helpers, './native.js') + code
   const out = parse(result)
   if (out.parseDiagnostics.length) {
     const err = out.parseDiagnostics[0]
     throw new Error(file + ' ' + err.messageText + ' ' + result.slice(err.start - 95, err.start + 95))
   }
-  let text = printer.printFile(out)
-  if (example) {
-    for (const key of [...vue, ...helpers]) {
-      if (key === 'Fragment' || new RegExp('\\b' + key + '\\b').test(js)) continue
-      text = text.replace(key + ' as __' + key, key).replace(new RegExp('\\b__' + key + '\\b', 'g'), key)
-    }
-  }
-  return text
+  return printer.printFile(out)
 }

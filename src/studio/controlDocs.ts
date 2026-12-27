@@ -1,9 +1,8 @@
 import { families, primaryId, type ControlMode } from '../lib/controlFamilies.ts'
-import { componentSource } from './importDocs.ts'
 
 type Documentation = {
   intro: string
-  cases: [file: string, name: string, hint: string][]
+  cases: [key: string, name: string][]
   props: [name: string, type: string, description: string][]
 }
 export type PublicControlId = "Button"
@@ -229,7 +228,7 @@ export type PublicControlId = "Button"
   | "Spinner"
   | "Empty"
   | "Result"
-// A host may bind additional controls. Only published IDs resolve to examples.
+// A host may bind additional controls. Only published IDs resolve to registered paths.
 export type HostControlId = string & {}
 export type ControlId = PublicControlId | HostControlId
 const keywords: Record<string, string> = {
@@ -335,38 +334,31 @@ const records: Record<string, Documentation> = {
     "cases": [
       [
         "PublishReport",
-        "异步发布",
-        "发布周报，等待完成后撤回"
+        "异步发布"
       ],
       [
         "ArchiveFile",
-        "二次确认",
-        "归档文件，取消或撤销操作"
+        "二次确认"
       ],
       [
         "EditorActions",
-        "格式工具",
-        "组合文字样式，再清除格式"
+        "格式工具"
       ],
       [
         "MapGroup",
-        "港湾地图",
-        "切换地点，使用竖排按钮放大、缩小和还原地图。"
+        "港湾地图"
       ],
       [
         "TypeGroup",
-        "题签排印",
-        "编辑题签文字，叠加粗体、斜体与下划线。"
+        "题签排印"
       ],
       [
         "MixerGroup",
-        "声景控制台",
-        "切换曲目并控制波形动画，模拟播放与暂停。"
+        "声景控制台"
       ],
       [
         "SplitAction",
-        "分裂按钮",
-        "直接发送校样，或从箭头菜单切换收件范围。发送时禁用两侧操作。"
+        "分裂按钮"
       ]
     ]
   },
@@ -407,18 +399,15 @@ const records: Record<string, Documentation> = {
     "cases": [
       [
         "FindIcon",
-        "图标检索",
-        "按中英文搜索，切换尺寸并查看调用代码。"
+        "图标检索"
       ],
       [
         "WeatherIcon",
-        "湖畔天气",
-        "切换天气和昼夜，观察图标、温度和背景变化。"
+        "湖畔天气"
       ],
       [
         "SyncIcon",
-        "手记归档",
-        "开始归档、暂停再继续，查看进度和状态图标。"
+        "手记归档"
       ]
     ]
   },
@@ -459,18 +448,15 @@ const records: Record<string, Documentation> = {
     "cases": [
       [
         "ChapterLink",
-        "章节定位",
-        "点击目录前往章节，手动滚动时目录同步更新。"
+        "章节定位"
       ],
       [
         "ResourceLink",
-        "开发书架",
-        "收藏常用文档，筛选书签并在新标签页打开。"
+        "开发书架"
       ],
       [
         "DownloadLink",
-        "行前清单",
-        "核对时间，下载纯文本或 Markdown 文件。"
+        "行前清单"
       ]
     ]
   },
@@ -526,33 +512,27 @@ const records: Record<string, Documentation> = {
     "cases": [
       [
         "DeploymentStatus",
-        "构建状态",
-        "重试失败的构建，跟踪进度"
+        "构建状态"
       ],
       [
         "InboxCounts",
-        "未读计数",
-        "逐条或全部标为已读"
+        "未读计数"
       ],
       [
         "TaskFilters",
-        "任务筛选",
-        "切换状态，查看数量与空态"
+        "任务筛选"
       ],
       [
         "MessageBadge",
-        "未读会话",
-        "逐条或批量标记会话已读"
+        "未读会话"
       ],
       [
         "LimitBadge",
-        "待审队列",
-        "模拟任务增减，切换显示上限"
+        "待审队列"
       ],
       [
         "DotBadge",
-        "更新速览",
-        "查看新内容，逐项消除提示点"
+        "更新速览"
       ]
     ]
   },
@@ -608,23 +588,19 @@ const records: Record<string, Documentation> = {
     "cases": [
       [
         "PackingTags",
-        "可关闭的行李标签",
-        "逐件核对出行物品，移除已装箱的物品，支持撤销。"
+        "可关闭的行李标签"
       ],
       [
         "PriorityTags",
-        "可选的优先标记",
-        "用带图标和不同色调的单标签标记稿件，查看优先处理队列。"
+        "可选的优先标记"
       ],
       [
         "TopicTags",
-        "多选专题筛选",
-        "点选多个主题筛选阅读清单，用方向键切换标签焦点。"
+        "多选专题筛选"
       ],
       [
         "SkillTags",
-        "折叠标签组",
-        "在技能库中选择培训方向，展开更多技能，切换单选和多选。"
+        "折叠标签组"
       ]
     ]
   },
@@ -675,23 +651,19 @@ const records: Record<string, Documentation> = {
     "cases": [
       [
         "ProfileAvatar",
-        "个人名片",
-        "更换插画、形状或姓名缩写"
+        "个人名片"
       ],
       [
         "StatusAvatar",
-        "语音状态",
-        "切换在线状态，测试邀请反馈"
+        "语音状态"
       ],
       [
         "GroupAvatar",
-        "项目成员",
-        "展开头像组并添加协作者"
+        "项目成员"
       ],
       [
         "ReviewGroupAvatar",
-        "设计评审",
-        "切换评审名单，展开头像组查看其余成员。"
+        "设计评审"
       ]
     ]
   },
@@ -717,23 +689,19 @@ const records: Record<string, Documentation> = {
     "cases": [
       [
         "TrailStory",
-        "图文卡片",
-        "收藏路线，展开行程详情"
+        "图文卡片"
       ],
       [
         "ReviewInvite",
-        "会议邀请",
-        "回复邀请，更新出席人数"
+        "会议邀请"
       ],
       [
         "UsageCard",
-        "存储用量",
-        "模拟清理，查看容量变化"
+        "存储用量"
       ],
       [
         "LayoutChoice",
-        "布局选择",
-        "点击整张卡片切换布局"
+        "布局选择"
       ]
     ]
   },
@@ -899,63 +867,51 @@ const records: Record<string, Documentation> = {
     "cases": [
       [
         "MotionStudio",
-        "动画工作台",
-        "切换动效预设，比较时长和缓动曲线"
+        "动画工作台"
       ],
       [
         "MotionPath",
-        "路径动画",
-        "切换直航与绕行，观察飞机沿曲线自动转向"
+        "路径动画"
       ],
       [
         "MotionShared",
-        "共享元素转场",
-        "展开播放器再收起，追踪封面的位置和尺寸"
+        "共享元素转场"
       ],
       [
         "MotionScroll",
-        "滚动进度联动",
-        "滚动游记或跳转章节，让太阳跟随阅读进度升起"
+        "滚动进度联动"
       ],
       [
         "MotionSpring",
-        "物理弹簧",
-        "调节质量、刚度与阻尼，比较不同的回弹轨迹"
+        "物理弹簧"
       ],
       [
         "MotionNumber",
-        "数字翻牌",
-        "模拟入账与退款，观察余额跨零和千分位变化"
+        "数字翻牌"
       ],
       [
         "MotionTimeline",
-        "多组件时间轴",
-        "编排推送回执的四条轨道，切换串行与重叠播放"
+        "多组件时间轴"
       ],
       [
         "MotionPresence",
-        "进出场与状态保留",
-        "收起再展开，检查编辑内容是否保留"
+        "进出场与状态保留"
       ],
       [
         "MotionSequence",
-        "关键帧与进度",
-        "拖动播放进度，逐帧查看位移、旋转与缩放"
+        "关键帧与进度"
       ],
       [
         "MotionList",
-        "错峰与重排",
-        "让列表逐项入场，调整顺序时跟踪每一项"
+        "错峰与重排"
       ],
       [
         "MotionGesture",
-        "指针与按压",
-        "用悬停、按压或键盘体验操作反馈"
+        "指针与按压"
       ],
       [
         "MotionViewport",
-        "滚动入场",
-        "滚动内容，比较首次进入与重复触发"
+        "滚动入场"
       ]
     ]
   },
@@ -1031,33 +987,27 @@ const records: Record<string, Documentation> = {
     "cases": [
       [
         "ReaderType",
-        "山间随笔",
-        "切换字号，展开文章并添加书签"
+        "山间随笔"
       ],
       [
         "QuoteType",
-        "摘句卡片",
-        "标记金句，复制出处或换一句"
+        "摘句卡片"
       ],
       [
         "ProofType",
-        "文稿校对",
-        "逐条采纳修改建议，撤销上一次操作"
+        "文稿校对"
       ],
       [
         "FeedbackHighlights",
-        "回访原文",
-        "输入关键词或选择常用词，在反馈中循环查看命中位置。"
+        "回访原文"
       ],
       [
         "ManualHighlights",
-        "操作手册",
-        "区分大小写，按原样查找含括号、加号的代码片段。"
+        "操作手册"
       ],
       [
         "InterviewHighlights",
-        "访谈摘录",
-        "用统一的搜索框过滤多条访谈，并在每一条中高亮关键词。"
+        "访谈摘录"
       ]
     ]
   },
@@ -1098,18 +1048,15 @@ const records: Record<string, Documentation> = {
     "cases": [
       [
         "ProjectConversations",
-        "项目会话",
-        "输入标题或摘要筛选项目。选择一条查看最近对话，置顶后仍保留选中项。"
+        "项目会话"
       ],
       [
         "DraftConversations",
-        "草稿保留",
-        "创建独立会话，切换后继续编辑未发送的草稿。提交后更新会话标题和消息预览。"
+        "草稿保留"
       ],
       [
         "SearchConversations",
-        "分组检索",
-        "按团队缩小范围后检索摘要，标记待办为完成，也可切换到仅看未处理。"
+        "分组检索"
       ]
     ]
   },
@@ -1180,23 +1127,19 @@ const records: Record<string, Documentation> = {
     "cases": [
       [
         "BranchArchive",
-        "分支与虚拟滚动",
-        "切换两个分支，在 600 条消息中查找历史，点击定位跨组消息。"
+        "分支与虚拟滚动"
       ],
       [
         "ThreadMessages",
-        "引用追问",
-        "选中消息填入 Sender 草稿，补充问题后发送，查看本地检索结果。"
+        "引用追问"
       ],
       [
         "LiveMessages",
-        "跟随流式回复",
-        "开始播放清单，暂停或恢复。向上查看历史后，点「有新消息」回到底部。"
+        "跟随流式回复"
       ],
       [
         "HistoryMessages",
-        "历史与定位",
-        "加载更早记录，保持原阅读位置。标记任一消息，或从工具栏定位到首条和末条。"
+        "历史与定位"
       ]
     ]
   },
@@ -1262,23 +1205,19 @@ const records: Record<string, Documentation> = {
     "cases": [
       [
         "MediaResponse",
-        "多版本放映提案",
-        "播放本地短片，切换回答版本并在内嵌预约卡中报名。"
+        "多版本放映提案"
       ],
       [
         "StreamBubble",
-        "流式回答",
-        "用本地文本分段演示生成简报。随时停止、继续，完成后可以复制原文或重新生成。"
+        "流式回答"
       ],
       [
         "ReviewBubble",
-        "答复评估",
-        "切换两种邀请语气，独立记录每个版本的评价，再次点选即可撤回。"
+        "答复评估"
       ],
       [
         "RetryBubble",
-        "失败重试",
-        "演练超时后的重试和取消。打开模拟断网可复现失败，关闭后重试恢复。"
+        "失败重试"
       ]
     ]
   },
@@ -1344,23 +1283,19 @@ const records: Record<string, Documentation> = {
     "cases": [
       [
         "VersionFeedback",
-        "多版本与详细反馈",
-        "切换回答，提交当前版本的反馈说明。重新生成后新版本加入历史。"
+        "多版本与详细反馈"
       ],
       [
         "AnswerActions",
-        "建议与评价",
-        "复制回答，试试评价、撤销和重新生成。采用建议后更新草稿。"
+        "建议与评价"
       ],
       [
         "ReviewActions",
-        "自定义工具栏",
-        "收藏消息，引用到发送框，编辑后预览回复。无草稿时清空操作自动禁用。"
+        "自定义工具栏"
       ],
       [
         "RetryActions",
-        "失败重试",
-        "从失败状态重试，生成中可取消，完成后可重新生成。"
+        "失败重试"
       ]
     ]
   },
@@ -1406,23 +1341,19 @@ const records: Record<string, Documentation> = {
     "cases": [
       [
         "PageCitations",
-        "行内引用与定位",
-        "点击回答里的引用序号，高亮原文并联动文档页码。"
+        "行内引用与定位"
       ],
       [
         "ResearchSources",
-        "报告溯源",
-        "展开研究记录，联动对应的改进建议，也可从建议处反向切换依据。"
+        "报告溯源"
       ],
       [
         "SearchSources",
-        "知识检索",
-        "搜索标题或摘录，查看匹配的文档并跳转原文。尝试无匹配和清空搜索。"
+        "知识检索"
       ],
       [
         "CompareSources",
-        "版本核对",
-        "对照新旧手册的入场时间，先预览出处，确认后再更新答复。"
+        "版本核对"
       ]
     ]
   },
@@ -1508,28 +1439,23 @@ const records: Record<string, Documentation> = {
     "cases": [
       [
         "RichComposer",
-        "语音、附件与指令",
-        "粘贴截图或选择附件，输入 @ 引用项目、/ 插入命令。确认后在本地显示提交内容。语音识别需浏览器支持和麦克风授权。"
+        "语音、附件与指令"
       ],
       [
         "BriefSender",
-        "需求起草",
-        "从模板起草页面需求，编辑后发送，随时取回上一条指令。"
+        "需求起草"
       ],
       [
         "SummarySender",
-        "生成与停止",
-        "在本地逐条提取会议要点，停止后保留当前结果，可继续生成。"
+        "生成与停止"
       ],
       [
         "ChatComposer",
-        "对话自由组合",
-        "组合资料选择、用量统计、消息列表和发送框。切换上下文，发送后查看公开摘要、逐字回复和操作反馈。"
+        "对话自由组合"
       ],
       [
         "ReviewSender",
-        "修订重发",
-        "保留多行原稿，使用 Ctrl 或 ⌘ + Enter 提交，回看并恢复之前的版本。"
+        "修订重发"
       ]
     ]
   },
@@ -1575,18 +1501,15 @@ const records: Record<string, Documentation> = {
     "cases": [
       [
         "ExplorePrompts",
-        "数据探索",
-        "选择分析问题，切换日期，用本地到访记录计算并更新统计结果。"
+        "数据探索"
       ],
       [
         "FollowUpPrompts",
-        "关联追问",
-        "逐级浏览发布助手的常见问题，保留问答路径并支持退回上一步。"
+        "关联追问"
       ],
       [
         "LibraryPrompts",
-        "提示词库",
-        "搜索和筛选提示词，选择模板后调整文本，再加入本地任务清单。"
+        "提示词库"
       ]
     ]
   },
@@ -1637,18 +1560,15 @@ const records: Record<string, Documentation> = {
     "cases": [
       [
         "ServicePrompt",
-        "客户回访",
-        "把客户、产品和期限带入回访模板。核对预览，应用后在消息输入框继续修改。"
+        "客户回访"
       ],
       [
         "IncidentPrompt",
-        "工单交接",
-        "选择一条工单自动填写上下文。锁定模板，补充处理建议并将结果加入交接清单。"
+        "工单交接"
       ],
       [
         "PromptComposer",
-        "模板编辑",
-        "插入新变量、试写内容、查看缺失校验。修改模板后保留已填值，随时恢复初稿。"
+        "模板编辑"
       ]
     ]
   },
@@ -1714,23 +1634,19 @@ const records: Record<string, Documentation> = {
     "cases": [
       [
         "ModelDirectory",
-        "模型目录",
-        "从多个提供方中搜索模型，切换对比视图核对费用与上下文。示例使用虚构的目录数据。"
+        "模型目录"
       ],
       [
         "ModelRouting",
-        "按任务推荐",
-        "在文字、图片和文档任务间切换，按能力及服务状态限制可用模型，确认后更新任务配置。"
+        "按任务推荐"
       ],
       [
         "ModelCapacity",
-        "能力组合与服务状态",
-        "按多项能力和可用状态叠加筛选。比较上下文长度与单价，选中型号后查看任务余量。"
+        "能力组合与服务状态"
       ],
       [
         "ModelPlayground",
-        "组装请求",
-        "选择模型并填写提示词。预览即将提交的请求体，切换配置后重新核对。"
+        "组装请求"
       ]
     ]
   },
@@ -1786,23 +1702,19 @@ const records: Record<string, Documentation> = {
     "cases": [
       [
         "ContextOrigins",
-        "跨来源选择",
-        "从当前表格选择记录，与文件、网页和数据库条目一起附加。按来源切换并预览，取消勾选后同步移除引用。"
+        "跨来源选择"
       ],
       [
         "KnowledgeContext",
-        "资料选择与预览",
-        "搜索标题、分组或摘要，预览原文后勾选两项。清空搜索、移除已选项或全部重选。"
+        "资料选择与预览"
       ],
       [
         "ContextComposer",
-        "关联发送框",
-        "受控选择参考资料，编辑问题后预览本地请求。恢复上一次草稿及其关联资料。"
+        "关联发送框"
       ],
       [
         "ContextBudget",
-        "限制上下文用量",
-        "将已选资料的 token 合计传给用量组件，切换窗口上限，查看不可选原因并调整组合。"
+        "限制上下文用量"
       ]
     ]
   },
@@ -1868,23 +1780,19 @@ const records: Record<string, Documentation> = {
     "cases": [
       [
         "TypingStream",
-        "打字效果",
-        "切换速度，暂停或跳过后观察完成回调。使用新的 key 从头播放。"
+        "打字效果"
       ],
       [
         "MarkdownStream",
-        "报告渲染",
-        "流式展示标题、强调、清单与代码。切换纯文本检查原文，外部图片保留为占位说明。"
+        "报告渲染"
       ],
       [
         "RichReportStream",
-        "公式、代码和流式表格",
-        "观察 Markdown 分段渲染，完成后选择要重新生成的段落。示例只替换选中的报告内容。"
+        "公式、代码和流式表格"
       ],
       [
         "LiveStream",
-        "增量接收",
-        "模拟分段返回。暂停期间仍可接收后续片段，继续后从暂停处追上最新内容。"
+        "增量接收"
       ]
     ]
   },
@@ -1945,23 +1853,19 @@ const records: Record<string, Documentation> = {
     "cases": [
       [
         "SearchThink",
-        "知识检索",
-        "绑定当前引用和受控展开状态。切换来源时同步更新公开摘要和答复。"
+        "知识检索"
       ],
       [
         "ProgressThink",
-        "任务进度",
-        "模拟分段进度，体验等待、运行、停止和完成。停止后可以重新计时。"
+        "任务进度"
       ],
       [
         "MilestoneThink",
-        "分阶段执行摘要",
-        "逐步接收服务公开的阶段记录，检查每步耗时及已完成数，折叠后仍可查看总进度。"
+        "分阶段执行摘要"
       ],
       [
         "RetryThink",
-        "异常恢复",
-        "模拟读取失败，重试后展示可核对的结果。在摘要内加入后续操作。"
+        "异常恢复"
       ]
     ]
   },
@@ -2017,23 +1921,19 @@ const records: Record<string, Documentation> = {
     "cases": [
       [
         "AssemblyTrace",
-        "组装回放",
-        "播放或暂停四步组装，点选步骤查看当时的界面并继续播放。"
+        "组装回放"
       ],
       [
         "SearchTrace",
-        "资料检索",
-        "在本地帮助文档中检索，点选步骤检查关键词、命中文档和引用。"
+        "资料检索"
       ],
       [
         "ParallelTrace",
-        "并行任务与依赖",
-        "定位失败的检索分支，单独重试并接收执行结果。所有依赖完成后进入合并阶段。"
+        "并行任务与依赖"
       ],
       [
         "RecoveryTrace",
-        "失败恢复",
-        "检查缺失的字段映射，修复后从失败步骤继续，保留已处理的数据。"
+        "失败恢复"
       ]
     ]
   },
@@ -2104,23 +2004,19 @@ const records: Record<string, Documentation> = {
     "cases": [
       [
         "ScheduleTool",
-        "日程确认",
-        "选择时段并核对会议参数，确认后加入示例日程，也可以拒绝或停止。"
+        "日程确认"
       ],
       [
         "ExportTool",
-        "导出授权",
-        "选择导出范围，审核字段和记录数。确认后才在本机创建并下载 CSV 文件。"
+        "导出授权"
       ],
       [
         "AuthorizeTools",
-        "参数编辑与批量授权",
-        "修改 JSON 数量并保存。核对风险，选择允许的工具，再次确认后预览结构化结果。"
+        "参数编辑与批量授权"
       ],
       [
         "ReportTool",
-        "失败重试",
-        "试算处理时长，检查无效记录。选择跳过问题记录再重试，核对统计口径。"
+        "失败重试"
       ]
     ]
   },
@@ -2196,23 +2092,19 @@ const records: Record<string, Documentation> = {
     "cases": [
       [
         "UsageCache",
-        "实时费用与缓存命中",
-        "按累计用量模拟三次更新。切换缓存命中量，检查费用、预算提醒和服务端账单的优先级。"
+        "实时费用与缓存命中"
       ],
       [
         "ModelBudget",
-        "模型窗口与预警",
-        "切换模型，观察正常、接近上限和超额三种状态。通过底部操作切换更大的上下文窗口。"
+        "模型窗口与预警"
       ],
       [
         "UsageBreakdown",
-        "调用费用明细",
-        "按请求切换输入、输出、缓存用量与费用，使用外部按钮控制详情展开。"
+        "调用费用明细"
       ],
       [
         "StreamingUsage",
-        "流式响应回放",
-        "播放本地模拟的响应事件，按累计用量更新分段比例。支持暂停、继续、重置和重新播放。"
+        "流式响应回放"
       ]
     ]
   },
@@ -2253,18 +2145,15 @@ const records: Record<string, Documentation> = {
     "cases": [
       [
         "InlineRewrite",
-        "精简与分段",
-        "选中一段文字再执行操作。未选中时处理全文，确认替换后可撤销。"
+        "精简与分段"
       ],
       [
         "InlineSelection",
-        "只读材料摘录",
-        "同一选区可以作为事实或需求加入笔记，保留原文不变。"
+        "只读材料摘录"
       ],
       [
         "InlineAudit",
-        "异步检查与取消",
-        "本地模拟邮箱隐藏。生成中可以输入新内容或按 Esc 取消，未命中时显示重试提示。"
+        "异步检查与取消"
       ]
     ]
   },
@@ -2305,18 +2194,15 @@ const records: Record<string, Documentation> = {
     "cases": [
       [
         "SuggestionReply",
-        "回复补全",
-        "预览、采纳并模拟发送回复，检验长度限制和受控输入。"
+        "回复补全"
       ],
       [
         "SuggestionCycle",
-        "切换与忽略",
-        "Alt + ↑ 或 ↓ 切换候选，Esc 忽略当前建议。也可使用触控按钮。"
+        "切换与忽略"
       ],
       [
         "SuggestionAsync",
-        "异步候选与重试",
-        "本地模拟请求、防抖和过期取消。输入「重试」体验一次失败与恢复。"
+        "异步候选与重试"
       ]
     ]
   },
@@ -2357,18 +2243,15 @@ const records: Record<string, Documentation> = {
     "cases": [
       [
         "ClarifyScope",
-        "确定分析范围",
-        "切换单选项，确认后刷新对应示例指标。未归档数据不可选。"
+        "确定分析范围"
       ],
       [
         "ClarifyColumns",
-        "有上限的字段多选",
-        "最多选三项，达到限制后取消一项即可改选。按选择顺序预览客户字段。"
+        "有上限的字段多选"
       ],
       [
         "ClarifyCustom",
-        "自由补充",
-        "可以选择语气并附加要求，也可以跳过预设选项直接输入。"
+        "自由补充"
       ]
     ]
   },
@@ -2409,18 +2292,15 @@ const records: Record<string, Documentation> = {
     "cases": [
       [
         "AiCommandSearch",
-        "搜索并执行指令",
-        "搜索关键词、分组或指令说明，用方向键选择，按 Enter 查看计算结果。"
+        "搜索并执行指令"
       ],
       [
         "AiCommandBatch",
-        "批量操作与确认",
-        "勾选资料后请求归档。上下文变化时取消原确认，防止误操作。"
+        "批量操作与确认"
       ],
       [
         "AiCommandCustom",
-        "输入自定义指令",
-        "支持快捷指令和自由输入，两种操作均可向本地队列添加任务。"
+        "输入自定义指令"
       ]
     ]
   },
@@ -2456,18 +2336,15 @@ const records: Record<string, Documentation> = {
     "cases": [
       [
         "ChangePricing",
-        "续订价格审核",
-        "选择多项调整，展开依据、定位方案，核对价格并试试逐项或整批撤销。"
+        "续订价格审核"
       ],
       [
         "ChangeConflict",
-        "远端更新与冲突",
-        "核对库存线后切换基准。在二次确认期间模拟远端更新，观察过期修改如何被拦截。"
+        "远端更新与冲突"
       ],
       [
         "ChangeReview",
-        "跨页选择与业务校验",
-        "排班确认前提交会被业务规则阻止。勾选后重试，或跨页排除无需调整的提醒。"
+        "跨页选择与业务校验"
       ]
     ]
   },
@@ -2518,18 +2395,15 @@ const records: Record<string, Documentation> = {
     "cases": [
       [
         "GeneratedSales",
-        "图表联动回款明细",
-        "点击区域查看本组回款和客户数，再点一次取消。使用记录序号定位客户。"
+        "图表联动回款明细"
       ],
       [
         "GeneratedTriage",
-        "工单调整与派发",
-        "选择一条工单，编辑负责人和工时。保存后派单，测试非法数值、业务校验和重复派发。"
+        "工单调整与派发"
       ],
       [
         "GeneratedSurvey",
-        "自动布局与配置校验",
-        "省略区块配置会从表头推断布局。切换未知列和空数据，查看错误和恢复行为。"
+        "自动布局与配置校验"
       ]
     ]
   },
@@ -2575,18 +2449,15 @@ const records: Record<string, Documentation> = {
     "cases": [
       [
         "ArtifactNotes",
-        "方案快照与恢复",
-        "在 Markdown 预览和原文间切换。恢复历史方案时保留已有记录，新增一个版本。"
+        "方案快照与恢复"
       ],
       [
         "ArtifactConfig",
-        "JSON 配置检查",
-        "对照原文与格式化结果，下载选中版本，检查错误 JSON 如何阻止恢复。"
+        "JSON 配置检查"
       ],
       [
         "ArtifactStream",
-        "分段生成与暂停",
-        "模拟分段写入任务清单。试试暂停和继续，等待生成结束再复制或下载。"
+        "分段生成与暂停"
       ]
     ]
   },
@@ -2642,18 +2513,15 @@ const records: Record<string, Documentation> = {
     "cases": [
       [
         "CursorSelection",
-        "定位超时工单",
-        "按等待时长定位真实记录。移动途中点击其他工单即可接管，取消尚未完成的定位。"
+        "定位超时工单"
       ],
       [
         "CursorLayout",
-        "把图表拖到栅格",
-        "选择半宽或整行，在拖动途中暂停、继续或清空。落位后按每日报表数据绘制柱状图。"
+        "把图表拖到栅格"
       ],
       [
         "CursorLink",
-        "从筛选字段到统计卡",
-        "切换团队，先绑定字段，再沿连线更新工时合计。支持中途切换倍速、重新演示。"
+        "从筛选字段到统计卡"
       ]
     ]
   },
@@ -2689,18 +2557,15 @@ const records: Record<string, Documentation> = {
     "cases": [
       [
         "PlanLaunch",
-        "从大纲到发布",
-        "选择任务，尝试开始、暂停、恢复、完成与重新打开。确认后进度环和记录状态同步更新。"
+        "从大纲到发布"
       ],
       [
         "PlanApproval",
-        "核准、重试和远端更新",
-        "先直接继续任务并确认，查看校验信息。勾选核准后重试。待确认期间改变远端状态，原确认自动失效。"
+        "核准、重试和远端更新"
       ],
       [
         "PlanHistory",
-        "跨页定位与只读计划",
-        "从外部定位第六条记录，也可手动翻页查看说明。清空后恢复记录，检查空状态与选择同步。"
+        "跨页定位与只读计划"
       ]
     ]
   },
@@ -2736,18 +2601,15 @@ const records: Record<string, Documentation> = {
     "cases": [
       [
         "TeamDispatch",
-        "文档协同与条件筛选",
-        "点击智能体查看分工，选择不同文档更新外部编号。再次点击该成员或清除筛选回到全部任务。"
+        "文档协同与条件筛选"
       ],
       [
         "TeamRoster",
-        "成员与任务计划联动",
-        "选择成员后计划同步缩小范围，在任一面板定位任务。确认完成后，两侧进度与成员负载同时更新。"
+        "成员与任务计划联动"
       ],
       [
         "TeamQueue",
-        "跨页跟随与锁定",
-        "在七个智能体中定位暂停任务，成员分页与任务分页同时跟随。尝试锁定面板，再恢复交互。"
+        "跨页跟随与锁定"
       ]
     ]
   },
@@ -2788,18 +2650,15 @@ const records: Record<string, Documentation> = {
     "cases": [
       [
         "TraceLatency",
-        "耗时与定位",
-        "读取一次选址任务的工具调用，比较条形长度。点击最慢调用，再定位到关联记录。"
+        "耗时与定位"
       ],
       [
         "TraceRetry",
-        "失败与重试",
-        "从失败的调用定位到异常详情，模拟重试并追踪追加的新记录，保留最初的失败日志。"
+        "失败与重试"
       ],
       [
         "TraceScope",
-        "范围与空状态",
-        "按状态切换调用范围，检查未计时、零耗时与空结果。上一条和下一条可以跨页浏览。"
+        "范围与空状态"
       ]
     ]
   },
@@ -2845,18 +2704,15 @@ const records: Record<string, Documentation> = {
     "cases": [
       [
         "HandoffDesk",
-        "双向交接",
-        "在客服工单中发起接管，填写原因后确认。交回 AI 时记录后续安排，查看两次交接的历史。"
+        "双向交接"
       ],
       [
         "HandoffRetry",
-        "提交与重试",
-        "模拟第一次提交遇到网络异常，保留说明并允许重试。等待响应时防止重复提交。"
+        "提交与重试"
       ],
       [
         "HandoffPermission",
-        "权限与切换",
-        "在编辑、只读及已完成任务间切换，检查交接申请是否被清空，防止跨任务误提交。"
+        "权限与切换"
       ]
     ]
   },
@@ -2902,18 +2758,15 @@ const records: Record<string, Documentation> = {
     "cases": [
       [
         "KnowledgeDesk",
-        "检索客服手册",
-        "输入「改签 时间」，用方向键和回车选中资料。切换相关优先与原始顺序，对照底部的答复依据。"
+        "检索客服手册"
       ],
       [
         "KnowledgeScope",
-        "跨页筛选工单",
-        "输入「配送」，点击应用筛选。跨页命中项一起进入待处理列表，清除筛选可恢复全部记录。"
+        "跨页筛选工单"
       ],
       [
         "KnowledgeLibrary",
-        "检索与原文联动",
-        "切换知识库或选择同名资料，检查下方引用定位。再试试无匹配、空资料库和锁定状态。"
+        "检索与原文联动"
       ]
     ]
   },
@@ -2954,18 +2807,15 @@ const records: Record<string, Documentation> = {
     "cases": [
       [
         "CitationHandbook",
-        "重复引用与详情",
-        "跟随上下文切换两处相同引文，查看所在行与原始偏移，再打开对应章节的来源详情。"
+        "重复引用与详情"
       ],
       [
         "CitationRevision",
-        "版本变更与未命中",
-        "切换到已更新的原文，观察引文失效，使用新引文重新定位。无来源时保留明确反馈。"
+        "版本变更与未命中"
       ],
       [
         "CitationReader",
-        "长文与多条引文",
-        "切换三条摘录，展开全文后跳到相应段落。打开只读模式可锁定来源操作。"
+        "长文与多条引文"
       ]
     ]
   },
@@ -3011,18 +2861,15 @@ const records: Record<string, Documentation> = {
     "cases": [
       [
         "ConfidenceQueue",
-        "待核对队列",
-        "按 5 个百分点调整阈值。切换评分范围，点一条记录定位到复核任务。"
+        "待核对队列"
       ],
       [
         "ConfidenceUnits",
-        "比例和百分比",
-        "切换数据单位，观察 0、1、百分号、空值和越界评分如何处理。"
+        "比例和百分比"
       ],
       [
         "ConfidenceScope",
-        "联动处理清单",
-        "先预览低分或未评分记录，再应用到下方清单。修改阈值不会直接替换已应用的筛选。"
+        "联动处理清单"
       ]
     ]
   },
@@ -3063,18 +2910,15 @@ const records: Record<string, Documentation> = {
     "cases": [
       [
         "RiskTriage",
-        "按级别排查",
-        "查看风险分布，切换风险级别并定位工单，核对检测依据。"
+        "按级别排查"
       ],
       [
         "RiskResolve",
-        "人工复核",
-        "对选定的预警二次确认后标记复核通过，可撤销。分布同步更新。"
+        "人工复核"
       ],
       [
         "RiskScope",
-        "下发待办清单",
-        "选择级别后按标识筛选下方待办。切换检查结果预览不改变已提交范围。"
+        "下发待办清单"
       ]
     ]
   },
@@ -3110,18 +2954,15 @@ const records: Record<string, Documentation> = {
     "cases": [
       [
         "SampleQueue",
-        "分类与样本查找",
-        "过滤分类后查找问题，回车选中当前页首项。"
+        "分类与样本查找"
       ],
       [
         "SampleFocus",
-        "跨页定位和清空",
-        "定位末页记录，清空后查看空状态。"
+        "跨页定位和清空"
       ],
       [
         "SampleReview",
-        "联动参考答案",
-        "在样本集中选择一项，同步查看对应的参考答案和模型输出。"
+        "联动参考答案"
       ]
     ]
   },
@@ -3157,18 +2998,15 @@ const records: Record<string, Documentation> = {
     "cases": [
       [
         "AnswerAudit",
-        "高亮差异",
-        "对照候选回答与参考答案，切换两个版本。"
+        "高亮差异"
       ],
       [
         "AnswerLookup",
-        "检索并定位来源",
-        "输入关键字逐字查找匹配，通过来源详情回查文档。"
+        "检索并定位来源"
       ],
       [
         "AnswerMissing",
-        "缺失与恢复",
-        "查看缺失答案的提示，恢复后核对全文一致性。"
+        "缺失与恢复"
       ]
     ]
   },
@@ -3209,18 +3047,15 @@ const records: Record<string, Documentation> = {
     "cases": [
       [
         "VoteRound",
-        "盲测与偏好",
-        "选择回答或平局，确认后查看原始来源。"
+        "盲测与偏好"
       ],
       [
         "VoteGuard",
-        "校验与重试",
-        "未获准时投票被拒，开启权限后再次确认。"
+        "校验与重试"
       ],
       [
         "VoteHistory",
-        "只读与缺失数据",
-        "检查已存投票，切换至回答未就绪的记录。"
+        "只读与缺失数据"
       ]
     ]
   },
@@ -3261,18 +3096,15 @@ const records: Record<string, Documentation> = {
     "cases": [
       [
         "RubricSupport",
-        "客服量表",
-        "从准确性、完整性和可用性三方面判断回答，选完所有分档查看总分，再确认评分。"
+        "客服量表"
       ],
       [
         "RubricWeights",
-        "自定义权重",
-        "入馆材料齐全占三份，简洁清晰占一份。组件自动归一化权重，允许对原有分数重新评估。"
+        "自定义权重"
       ],
       [
         "RubricPolicy",
-        "权限与业务限制",
-        "尝试给出全满分，查看业务端的复核提示。修订一个维度后重新提交，切换只读查看结果。"
+        "权限与业务限制"
       ]
     ]
   },
@@ -3308,18 +3140,15 @@ const records: Record<string, Documentation> = {
     "cases": [
       [
         "LabelFact",
-        "已有标记",
-        "复核发货时效承诺。保留不在预设清单内的标签，或清空后确认移除全部标记。"
+        "已有标记"
       ],
       [
         "LabelCustom",
-        "自定义与校验",
-        "在输入框用逗号分隔多个标签，按回车添加。业务端限制最多两项，超出后调整并重试。"
+        "自定义与校验"
       ],
       [
         "LabelQueue",
-        "同名样本",
-        "输入自定义标签后切换到同名问题，检查草稿隔离。空回答也可标注信息遗漏。"
+        "同名样本"
       ]
     ]
   },
@@ -3360,18 +3189,15 @@ const records: Record<string, Documentation> = {
     "cases": [
       [
         "RegressionDelta",
-        "定位回归样本",
-        "切换分组、翻页或点击样本，检查同名任务的真实分差。"
+        "定位回归样本"
       ],
       [
         "RegressionTolerance",
-        "容差边界",
-        "用方向键修改容差。观察边界值、零分、无基线样本，切换为空数据检查占位。"
+        "容差边界"
       ],
       [
         "RegressionScope",
-        "联动复测队列",
-        "选择退步并应用筛选，再调整容差。已下发的复测队列只在重新应用时变化。"
+        "联动复测队列"
       ]
     ]
   },
@@ -3412,18 +3238,15 @@ const records: Record<string, Documentation> = {
     "cases": [
       [
         "GateThreshold",
-        "验收门槛",
-        "拖动门槛或精确增减 1 分。点选未达标条目定位原始样本。"
+        "验收门槛"
       ],
       [
         "GateCoverage",
-        "补录与清空",
-        "补录缺失评分，查看有效样本覆盖与达标率，再切换空表或恢复数据。"
+        "补录与清空"
       ],
       [
         "GateScope",
-        "联动整改清单",
-        "下发未达标条件，修正当前分数后自动重新计算命中行，清除后显示全部。"
+        "联动整改清单"
       ]
     ]
   },
@@ -3464,18 +3287,15 @@ const records: Record<string, Documentation> = {
     "cases": [
       [
         "VerdictDesk",
-        "提交验收",
-        "选择验收结果并尝试提交空白理由。补全后确认写回，也可重新提交为待验收。"
+        "提交验收"
       ],
       [
         "VerdictGate",
-        "评分与验收联动",
-        "缺少分数时无法通过。完成量表评分后尝试通过，项目要求至少 80 分。"
+        "评分与验收联动"
       ],
       [
         "VerdictArchive",
-        "归档与空状态",
-        "只读查看退回理由，清除当前记录后显示选择提示。"
+        "归档与空状态"
       ]
     ]
   },
@@ -3536,18 +3356,15 @@ const records: Record<string, Documentation> = {
     "cases": [
       [
         "WorkspaceReview",
-        "多区协同复核",
-        "从待办选择客户问题，在回复区编辑并对照原建议，切换记录保留草稿。"
+        "多区协同复核"
       ],
       [
         "WorkspaceMemory",
-        "折叠与布局记忆",
-        "收起区域或调整栏宽，重新打开工作区检查偏好。重置布局可恢复初始状态。"
+        "折叠与布局记忆"
       ],
       [
         "WorkspaceFocus",
-        "步骤驱动聚焦",
-        "从样本池选择城市，填写调研目标后生成任务单，自动定位到核对区域。"
+        "步骤驱动聚焦"
       ]
     ]
   },
@@ -3618,18 +3435,15 @@ const records: Record<string, Documentation> = {
     "cases": [
       [
         "ChatBrief",
-        "固定发送区",
-        "用快捷问题填入发送框，多次提问。回复来自本地资料，向上翻阅时保持阅读位置。"
+        "固定发送区"
       ],
       [
         "ChatHistory",
-        "独立会话草稿",
-        "输入内容后先切换会话，返回原会话继续编辑并发送，消息按会话分开。"
+        "独立会话草稿"
       ],
       [
         "ChatWelcome",
-        "从欢迎页开始",
-        "选择筹备任务或直接提问，切换为对话，重新开始后恢复欢迎界面。"
+        "从欢迎页开始"
       ]
     ]
   },
@@ -3680,18 +3494,15 @@ const records: Record<string, Documentation> = {
     "cases": [
       [
         "CopilotModes",
-        "四种助手布局",
-        "打开切换布局，在推挤、覆盖、浮动和内嵌间切换，确认输入内容不丢失。"
+        "四种助手布局"
       ],
       [
         "CopilotContext",
-        "客户跟进建议",
-        "切换客户查看联动建议，确认后只更新选中客户的跟进记录。"
+        "客户跟进建议"
       ],
       [
         "CopilotDraft",
-        "随时收起与继续",
-        "从文稿打开助手，编辑草稿，按 Esc 收起。重新展开后应用编辑结果。"
+        "随时收起与继续"
       ]
     ]
   },
@@ -3757,18 +3568,15 @@ const records: Record<string, Documentation> = {
     "cases": [
       [
         "CanvasRevision",
-        "精简与采纳",
-        "在原文区修改公告，侧栏对照本地精简规则给出的建议，采纳后可撤销。"
+        "精简与采纳"
       ],
       [
         "CanvasSelection",
-        "选区摘录",
-        "在访谈正文拖选文字，核对下方摘录，确认收藏后定位至摘录本。也可使用键盘入口选择关键句。"
+        "选区摘录"
       ],
       [
         "CanvasVersions",
-        "快照恢复",
-        "编辑公告并保存新版本，在快照面板查看旧稿并恢复到可编辑画布。"
+        "快照恢复"
       ]
     ]
   },
@@ -3819,18 +3627,15 @@ const records: Record<string, Documentation> = {
     "cases": [
       [
         "DockEdges",
-        "吸附位置与快捷键",
-        "拖动手柄到任意边缘，或聚焦手柄按方向键。按 Esc 取消拖动。"
+        "吸附位置与快捷键"
       ],
       [
         "DockTasks",
-        "后台任务与最小化",
-        "收起任务栏，在主区推进当前任务，展开后查看进度和下一项任务。"
+        "后台任务与最小化"
       ],
       [
         "DockControlled",
-        "受控位置与锁定",
-        "从主区切换停靠位置，锁定后禁止移动，恢复默认布局后继续操作。"
+        "受控位置与锁定"
       ]
     ]
   },
@@ -3901,18 +3706,15 @@ const records: Record<string, Documentation> = {
     "cases": [
       [
         "CompareResponses",
-        "长文同步阅读",
-        "滚动任一回答，另一侧按阅读进度同步。关闭同步可单独核对执行细则。"
+        "长文同步阅读"
       ],
       [
         "CompareStreams",
-        "双路流式生成",
-        "运行两种速度的本地流式示例，观察两路独立完成，支持暂停、继续与重放。"
+        "双路流式生成"
       ],
       [
         "CompareDecision",
-        "统一评价",
-        "在两个回答中选择一项，填写理由并确认，清空后可再次评价。"
+        "统一评价"
       ]
     ]
   },
@@ -3963,18 +3765,15 @@ const records: Record<string, Documentation> = {
     "cases": [
       [
         "InspectorRecord",
-        "按编号检查同名记录",
-        "切换同名项目，展开完整字段后检查不同记录的归属和期限。"
+        "按编号检查同名记录"
       ],
       [
         "InspectorEvidence",
-        "引用依据与定位",
-        "选择不同条款，查看摘录和页码，返回对应段落复核原文。"
+        "引用依据与定位"
       ],
       [
         "InspectorActions",
-        "复核、清空和撤回",
-        "确认当前申请后检查状态。清空选区时收起检查面板，也可撤回复核。"
+        "复核、清空和撤回"
       ]
     ]
   },
@@ -4035,18 +3834,15 @@ const records: Record<string, Documentation> = {
     "cases": [
       [
         "WelcomeTasks",
-        "按目标打开工作区",
-        "选择整理资料、核对差异或生成简报，进入对应内容后返回入口切换任务。"
+        "按目标打开工作区"
       ],
       [
         "WelcomeRecent",
-        "最近任务与草稿",
-        "按编号恢复最近的编辑草稿，权限不足的记录不可打开。"
+        "最近任务与草稿"
       ],
       [
         "WelcomePrompt",
-        "推荐问题联动发送框",
-        "选择问题自动填入发送框，可继续改写后提交，也可手动输入。"
+        "推荐问题联动发送框"
       ]
     ]
   },
@@ -4056,7 +3852,7 @@ const records: Record<string, Documentation> = {
       [
         "plan",
         "PagePlan",
-        "当前页面方案，可通过 planPage 创建，或由 parsePagePlan 校验后传入。"
+        "当前页面方案，由 parsePagePlan 校验后传入。"
       ],
       [
         "selectedId",
@@ -4082,18 +3878,15 @@ const records: Record<string, Documentation> = {
     "cases": [
       [
         "TreeInspector",
-        "树与属性联动",
-        "搜索“柱状图”或选中主表，直接在属性面板修改字段与组件设置。"
+        "树与属性联动"
       ],
       [
         "TreeHistory",
-        "复制、删除与撤销",
-        "复制一个组件，再移除副本。通过撤销和重做核对节点与选中项。"
+        "复制、删除与撤销"
       ],
       [
         "TreeWorkspace",
-        "多区结构检查",
-        "在三栏工作空间内折叠分区、查找节点，切换只读模式检查权限。"
+        "多区结构检查"
       ]
     ]
   },
@@ -4103,7 +3896,7 @@ const records: Record<string, Documentation> = {
       [
         "plan",
         "PagePlan",
-        "当前页面方案，可通过 planPage 创建，或由 parsePagePlan 校验后传入。"
+        "当前页面方案，由 parsePagePlan 校验后传入。"
       ],
       [
         "selectedId",
@@ -4129,18 +3922,15 @@ const records: Record<string, Documentation> = {
     "cases": [
       [
         "LayoutArrange",
-        "网格排序与宽度",
-        "拖动组件，在半宽与全宽间切换。对照下方的布局示意确认顺序。"
+        "网格排序与宽度"
       ],
       [
         "LayoutRegions",
-        "工作空间分区",
-        "将组件移到另一区域，观察下方组件树的分区变化。"
+        "工作空间分区"
       ],
       [
         "LayoutComparePlans",
-        "方案对比与恢复",
-        "调整分区并保存一个版本，继续编辑后恢复保存的方案。"
+        "方案对比与恢复"
       ]
     ]
   },
@@ -4150,7 +3940,7 @@ const records: Record<string, Documentation> = {
       [
         "plan",
         "PagePlan",
-        "当前页面方案，可通过 planPage 创建，或由 parsePagePlan 校验后传入。"
+        "当前页面方案，由 parsePagePlan 校验后传入。"
       ],
       [
         "selectedId",
@@ -4176,18 +3966,15 @@ const records: Record<string, Documentation> = {
     "cases": [
       [
         "PropertyTitles",
-        "标题编辑",
-        "编辑页面标题或组件名称，查看最新值并恢复初始标题。"
+        "标题编辑"
       ],
       [
         "PropertyColumns",
-        "主表列管理",
-        "调整主表列的可见性与顺序，用示例数据预览当前列。"
+        "主表列管理"
       ],
       [
         "PropertyChart",
-        "图表配置",
-        "切换图表宽度和聚合方式，查看绑定字段、指标和统计规则。"
+        "图表配置"
       ]
     ]
   },
@@ -4197,7 +3984,7 @@ const records: Record<string, Documentation> = {
       [
         "plan",
         "PagePlan",
-        "当前页面方案，可通过 planPage 创建，或由 parsePagePlan 校验后传入。"
+        "当前页面方案，由 parsePagePlan 校验后传入。"
       ],
       [
         "selectedId",
@@ -4228,18 +4015,15 @@ const records: Record<string, Documentation> = {
     "cases": [
       [
         "BindingSheet",
-        "从数据表绑定字段",
-        "切换列表标题字段，对照导入表前几条记录核对显示内容。"
+        "从数据表绑定字段"
       ],
       [
         "BindingChart",
-        "维度与指标",
-        "调整图表分组字段与取值列，检查当前汇总规则。"
+        "维度与指标"
       ],
       [
         "BindingWrite",
-        "录入字段与权限",
-        "查看项目预算的写回目标，在锁定和可编辑状态间切换。"
+        "录入字段与权限"
       ]
     ]
   },
@@ -4249,7 +4033,7 @@ const records: Record<string, Documentation> = {
       [
         "plan",
         "PagePlan",
-        "当前页面方案，可通过 planPage 创建，或由 parsePagePlan 校验后传入。"
+        "当前页面方案，由 parsePagePlan 校验后传入。"
       ],
       [
         "selectedId",
@@ -4275,18 +4059,15 @@ const records: Record<string, Documentation> = {
     "cases": [
       [
         "EventFilter",
-        "筛选范围",
-        "修改部门筛选的目标，核对事件会影响哪些区域。"
+        "筛选范围"
       ],
       [
         "EventSelection",
-        "选择与详情",
-        "从列表或描述组件切换事件来源，检查触发行为和目标。"
+        "选择与详情"
       ],
       [
         "EventTrace",
-        "联动与追踪",
-        "调整事件后，通过血缘图追踪消息传到的组件。"
+        "联动与追踪"
       ]
     ]
   },
@@ -4296,7 +4077,7 @@ const records: Record<string, Documentation> = {
       [
         "plan",
         "PagePlan",
-        "当前页面方案，可通过 planPage 创建，或由 parsePagePlan 校验后传入。"
+        "当前页面方案，由 parsePagePlan 校验后传入。"
       ],
       [
         "selectedId",
@@ -4317,18 +4098,15 @@ const records: Record<string, Documentation> = {
     "cases": [
       [
         "LineageFields",
-        "追踪字段",
-        "从图中选择数据节点，查看其使用的维度和指标。"
+        "追踪字段"
       ],
       [
         "LineageBinding",
-        "修改字段后复核",
-        "从图中定位组件，修改绑定后核对来源是否随之更新。"
+        "修改字段后复核"
       ],
       [
         "LineagePages",
-        "切换业务视图",
-        "切换两种业务页面，比较不同布局中的字段来源与动作路径。"
+        "切换业务视图"
       ]
     ]
   },
@@ -4338,7 +4116,7 @@ const records: Record<string, Documentation> = {
       [
         "plan",
         "PagePlan",
-        "当前页面方案，可通过 planPage 创建，或由 parsePagePlan 校验后传入。"
+        "当前页面方案，由 parsePagePlan 校验后传入。"
       ],
       [
         "selectedId",
@@ -4374,18 +4152,15 @@ const records: Record<string, Documentation> = {
     "cases": [
       [
         "DebugFilter",
-        "测试筛选联动",
-        "触发筛选测试，使用真实示例行计算命中数量并写入日志。"
+        "测试筛选联动"
       ],
       [
         "DebugFailure",
-        "异常定位与恢复",
-        "模拟目标不可用和恢复，比较失败与成功记录，随时清空日志。"
+        "异常定位与恢复"
       ],
       [
         "DebugHistory",
-        "事件记录与追踪",
-        "查看多种执行结果，切换选中组件并追加测试事件。"
+        "事件记录与追踪"
       ]
     ]
   },
@@ -4436,18 +4211,15 @@ const records: Record<string, Documentation> = {
     "cases": [
       [
         "NavigatorTabs",
-        "分页面编辑",
-        "切换页面并修改标题，返回之前的页面查看保留的配置。"
+        "分页面编辑"
       ],
       [
         "NavigatorManage",
-        "增加、排序与删除",
-        "新增页面，为当前页面重命名、调整顺序或确认移除。"
+        "增加、排序与删除"
       ],
       [
         "NavigatorPermissions",
-        "只读与操作权限",
-        "切换页面管理权限，比较仅浏览和允许调整页面顺序两种状态。"
+        "只读与操作权限"
       ]
     ]
   },
@@ -4457,7 +4229,7 @@ const records: Record<string, Documentation> = {
       [
         "plan",
         "PagePlan",
-        "当前页面方案，可通过 planPage 创建，或由 parsePagePlan 校验后传入。"
+        "当前页面方案，由 parsePagePlan 校验后传入。"
       ],
       [
         "selectedId",
@@ -4483,18 +4255,15 @@ const records: Record<string, Documentation> = {
     "cases": [
       [
         "ExploreFields",
-        "字段概况",
-        "在项目、部门和金额之间切换，比较有效值、缺失值和不同取值的数量。"
+        "字段概况"
       ],
       [
         "ExploreDistribution",
-        "分布检索",
-        "输入关键词缩小取值范围，点选分布条查看命中的来源行。"
+        "分布检索"
       ],
       [
         "ExploreSelection",
-        "绑定定位",
-        "在组件树中选中不同节点，观察探查字段随绑定对象切换。"
+        "绑定定位"
       ]
     ]
   },
@@ -4504,7 +4273,7 @@ const records: Record<string, Documentation> = {
       [
         "plan",
         "PagePlan",
-        "当前页面方案，可通过 planPage 创建，或由 parsePagePlan 校验后传入。"
+        "当前页面方案，由 parsePagePlan 校验后传入。"
       ],
       [
         "selectedId",
@@ -4535,18 +4304,15 @@ const records: Record<string, Documentation> = {
     "cases": [
       [
         "TransformRows",
-        "局部筛选",
-        "设置筛选条件，核对结果条数后应用到选中的组件。"
+        "局部筛选"
       ],
       [
         "TransformSort",
-        "排序截取",
-        "选择数值列并指定排序方向，限制最多显示条数，查看排序后的数据。"
+        "排序截取"
       ],
       [
         "TransformCompare",
-        "转换对照",
-        "比较转换前后的记录和顺序，撤销设置后检查原始数据。"
+        "转换对照"
       ]
     ]
   },
@@ -4556,7 +4322,7 @@ const records: Record<string, Documentation> = {
       [
         "plan",
         "PagePlan",
-        "当前页面方案，可通过 planPage 创建，或由 parsePagePlan 校验后传入。"
+        "当前页面方案，由 parsePagePlan 校验后传入。"
       ],
       [
         "selectedId",
@@ -4587,18 +4353,15 @@ const records: Record<string, Documentation> = {
     "cases": [
       [
         "ConditionGuard",
-        "触发门槛",
-        "调整金额条件，核对满足触发要求的记录，再应用到当前组件。"
+        "触发门槛"
       ],
       [
         "ConditionHits",
-        "命中检查",
-        "修改示例数据后复核条件，查看命中数量和记录变化。"
+        "命中检查"
       ],
       [
         "ConditionLink",
-        "条件联动",
-        "同时查看触发条件与事件配置，核对动作和联动对象。"
+        "条件联动"
       ]
     ]
   },
@@ -4608,7 +4371,7 @@ const records: Record<string, Documentation> = {
       [
         "plan",
         "PagePlan",
-        "当前页面方案，可通过 planPage 创建，或由 parsePagePlan 校验后传入。"
+        "当前页面方案，由 parsePagePlan 校验后传入。"
       ],
       [
         "selectedId",
@@ -4639,18 +4402,15 @@ const records: Record<string, Documentation> = {
     "cases": [
       [
         "ChainTargets",
-        "多目标",
-        "追加筛选、选中或提示动作，检查各步骤的联动目标。"
+        "多目标"
       ],
       [
         "ChainOrder",
-        "步骤排序",
-        "调整附加动作的先后顺序，应用新编排后可撤销。"
+        "步骤排序"
       ],
       [
         "ChainRun",
-        "联动试验",
-        "修改动作后操作来源组件，核对接收方与当前记录。"
+        "联动试验"
       ]
     ]
   },
@@ -4660,7 +4420,7 @@ const records: Record<string, Documentation> = {
       [
         "plan",
         "PagePlan",
-        "当前页面方案，可通过 planPage 创建，或由 parsePagePlan 校验后传入。"
+        "当前页面方案，由 parsePagePlan 校验后传入。"
       ],
       [
         "selectedId",
@@ -4691,18 +4451,15 @@ const records: Record<string, Documentation> = {
     "cases": [
       [
         "StateLive",
-        "选中行",
-        "切换记录，对照绑定字段和当前取值。"
+        "选中行"
       ],
       [
         "StateDiff",
-        "快照对比",
-        "固定当前状态后调整选中项，检查差异并清除快照。"
+        "快照对比"
       ],
       [
         "StateScope",
-        "范围追踪",
-        "切换来源和目标，检查筛选后各自可见的数据条数。"
+        "范围追踪"
       ]
     ]
   },
@@ -4712,7 +4469,7 @@ const records: Record<string, Documentation> = {
       [
         "plan",
         "PagePlan",
-        "当前页面方案，可通过 planPage 创建，或由 parsePagePlan 校验后传入。"
+        "当前页面方案，由 parsePagePlan 校验后传入。"
       ],
       [
         "selectedId",
@@ -4758,18 +4515,15 @@ const records: Record<string, Documentation> = {
     "cases": [
       [
         "BreakpointPause",
-        "单步放行",
-        "触发暂停后核对动作、目标与条件，继续执行当前事件。"
+        "单步放行"
       ],
       [
         "BreakpointSkip",
-        "跳过事件",
-        "跳过待执行动作，确认目标保持原有状态。"
+        "跳过事件"
       ],
       [
         "BreakpointTargets",
-        "多断点",
-        "分别开关多个组件的断点，也可全部启用或批量清空。"
+        "多断点"
       ]
     ]
   },
@@ -4779,7 +4533,7 @@ const records: Record<string, Documentation> = {
       [
         "plan",
         "PagePlan",
-        "当前页面方案，可通过 planPage 创建，或由 parsePagePlan 校验后传入。"
+        "当前页面方案，由 parsePagePlan 校验后传入。"
       ],
       [
         "selectedId",
@@ -4815,18 +4569,15 @@ const records: Record<string, Documentation> = {
     "cases": [
       [
         "ScenarioFilter",
-        "定向筛选",
-        "用指定来源行触发筛选，验证预期的接收对象。"
+        "定向筛选"
       ],
       [
         "ScenarioSelect",
-        "详情选中",
-        "选定一条记录，核对详情组件是否接收选中动作。"
+        "详情选中"
       ],
       [
         "ScenarioBatch",
-        "批量回归",
-        "批量运行多个用例，定位失败项并修改预期后复测。"
+        "批量回归"
       ]
     ]
   },
@@ -4836,7 +4587,7 @@ const records: Record<string, Documentation> = {
       [
         "plan",
         "PagePlan",
-        "当前页面方案，可通过 planPage 创建，或由 parsePagePlan 校验后传入。"
+        "当前页面方案，由 parsePagePlan 校验后传入。"
       ],
       [
         "selectedId",
@@ -4872,18 +4623,15 @@ const records: Record<string, Documentation> = {
     "cases": [
       [
         "VersionsReview",
-        "版本差异",
-        "切换历史记录，查看字段、动作与布局差异。"
+        "版本差异"
       ],
       [
         "VersionsRestore",
-        "恢复版本",
-        "核对变更后确认恢复指定配置，再查看当前版本。"
+        "恢复版本"
       ],
       [
         "VersionsScope",
-        "组件变更",
-        "限定到指定组件，定位其在两个版本之间的配置变化。"
+        "组件变更"
       ]
     ]
   },
@@ -4924,18 +4672,15 @@ const records: Record<string, Documentation> = {
     "cases": [
       [
         "LibraryAssistant",
-        "图书馆问答",
-        "选择借阅、续借或自习室，点击回答下方的出处，定位到对应的服务窗口。"
+        "图书馆问答"
       ],
       [
         "StreamAssistant",
-        "流式简报",
-        "用本地数据模拟分段返回。生成时可中止，开启故障模拟后重试，并对最终简报评分。"
+        "流式简报"
       ],
       [
         "PolicyAssistant",
-        "制度检索",
-        "切换团队范围，检索同一关键词，对照不同团队的制度原文并标记已读。"
+        "制度检索"
       ]
     ]
   },
@@ -4981,18 +4726,15 @@ const records: Record<string, Documentation> = {
     "cases": [
       [
         "TicketWriter",
-        "工单摘要",
-        "从处理记录中摘取首句和关键信息，核对后填入摘要栏，原始记录保持只读。"
+        "工单摘要"
       ],
       [
         "NoticeWriter",
-        "公告润色",
-        "修改公告正文，检查标点和重复词，采用草稿后再保存，支持恢复原始内容。"
+        "公告润色"
       ],
       [
         "DigestWriter",
-        "流式改写",
-        "按本地规则模拟分段返回，可中途停止。开启首次失败后重试，再将采用的结果插入交接单。"
+        "流式改写"
       ]
     ]
   },
@@ -5053,23 +4795,19 @@ const records: Record<string, Documentation> = {
     "cases": [
       [
         "ExtractionProof",
-        "批量校正与原文定位",
-        "批量读取两张申请，按字段定位原文并查看业务提供的置信度。补充缺失字段，校正低置信结果，确认整批后输出记录。"
+        "批量校正与原文定位"
       ],
       [
         "TicketExtraction",
-        "工单录入",
-        "切换来信，识别字段别名，补齐必填项并确认生成工单草稿。"
+        "工单录入"
       ],
       [
         "ContactExtraction",
-        "名片归档",
-        "按自定义模式识别邮箱和分机号，修改字段后保存联系人，按邮箱更新。"
+        "名片归档"
       ],
       [
         "AsyncExtraction",
-        "异步提取",
-        "模拟提取采购明细，体验停止、失败重试和最终核对。"
+        "异步提取"
       ]
     ]
   },
@@ -5130,18 +4868,15 @@ const records: Record<string, Documentation> = {
     "cases": [
       [
         "QuoteFormula",
-        "项目报价",
-        "插入字段或选中表达式后套用函数。按单价、数量、折扣率计算每项报价，应用后核对总金额。"
+        "项目报价"
       ],
       [
         "StockFormula",
-        "动态补货标签",
-        "按库存和安全库存计算缺口，用 IF 与 CONCAT 生成文字标签。模拟入库，观察同一公式如何重新计算。"
+        "动态补货标签"
       ],
       [
         "ReviewFormula",
-        "完成率核查",
-        "先预览前两行，再提交全部记录。发现后续行分母为零时自动翻页定位，可修复原表或用 IFERROR 指定备用值。"
+        "完成率核查"
       ]
     ]
   },
@@ -5197,18 +4932,15 @@ const records: Record<string, Documentation> = {
     "cases": [
       [
         "ContactMapping",
-        "手动补齐联系人映射",
-        "姓名和邮箱自动识别。将城市关联到所在区域，试着选用重复的源列查看冲突。"
+        "手动补齐联系人映射"
       ],
       [
         "BalanceMapping",
-        "转换账单数据",
-        "把日期、带货币符号的金额和是非值转成统一格式。切换类型查看校验与预览。"
+        "转换账单数据"
       ],
       [
         "MappingLibrary",
-        "保存和复用映射预设",
-        "保存当前规则，再载入按仓库编号的预设，对比两种输出顺序。"
+        "保存和复用映射预设"
       ]
     ]
   },
@@ -5259,18 +4991,15 @@ const records: Record<string, Documentation> = {
     "cases": [
       [
         "QualityInbox",
-        "定位与手动纠错",
-        "选择问题查看整行，修改格式错误的邮箱，用预设值填补缺失部门。"
+        "定位与手动纠错"
       ],
       [
         "BillingQuality",
-        "按规则批量修复",
-        "按格式或异常筛选，预览日期标准化及折扣率边界调整，再确认或取消。"
+        "按规则批量修复"
       ],
       [
         "DuplicateReview",
-        "核对重复记录",
-        "先保留原始行数。允许去重后，仅完全相同的行可移除，同编号的不同记录仍需核对。"
+        "核对重复记录"
       ]
     ]
   },
@@ -5316,18 +5045,15 @@ const records: Record<string, Documentation> = {
     "cases": [
       [
         "ImportRoster",
-        "增量导入花名册",
-        "匹配英文表头和中文字段，追加到现有表，校验工号是否已存在。"
+        "增量导入花名册"
       ],
       [
         "ImportStock",
-        "库存纠错与替换",
-        "修正负库存后再核对，选择追加或替换，确认前不更改原表。"
+        "库存纠错与替换"
       ],
       [
         "ImportSurvey",
-        "导入多表工作簿",
-        "从 Excel 选择可见工作表，也可导入 CSV、TSV 或 JSON。支持从剪贴板粘贴。"
+        "导入多表工作簿"
       ]
     ]
   },
@@ -5368,18 +5094,15 @@ const records: Record<string, Documentation> = {
     "cases": [
       [
         "ExportOrders",
-        "筛选订单导出",
-        "联动外部筛选，仅导出当前范围，调整导出顺序，生成 CSV 或 Excel。"
+        "筛选订单导出"
       ],
       [
         "ExportAttendance",
-        "按选中成员导出",
-        "切换勾选名单，同步导出数量；清空选择后停止导出。"
+        "按选中成员导出"
       ],
       [
         "ExportArchive",
-        "限定字段与 JSON 归档",
-        "只提供允许导出的列，保留编号前导零，生成 JSON 或 TSV。"
+        "限定字段与 JSON 归档"
       ]
     ]
   },
@@ -5435,23 +5158,19 @@ const records: Record<string, Documentation> = {
     "cases": [
       [
         "MailLayout",
-        "收件箱",
-        "切换信件并标为已读，收起侧栏专注阅读。"
+        "收件箱"
       ],
       [
         "StudioLayout",
-        "插画工作室",
-        "展开右侧工具，在暖阳、晚霞和月色间切换。"
+        "插画工作室"
       ],
       [
         "GuideLayout",
-        "场馆导览",
-        "切换楼层，把感兴趣的展厅加入路线。"
+        "场馆导览"
       ],
       [
         "WorkspaceShell",
-        "两级工作区导航",
-        "联动栏目和页面，缩窄容器后自动折叠，恢复桌面布局偏好。"
+        "两级工作区导航"
       ]
     ]
   },
@@ -5492,18 +5211,15 @@ const records: Record<string, Documentation> = {
     "cases": [
       [
         "ShelfFlex",
-        "唱片架",
-        "切换排列方向，再点选一张唱片。"
+        "唱片架"
       ],
       [
         "PlanFlex",
-        "时间分配",
-        "调整各项时长，观察每块空间如何重新分配。"
+        "时间分配"
       ],
       [
         "TeamFlex",
-        "分组名单",
-        "切换整行对齐方式，指定领队并查看成员换位。"
+        "分组名单"
       ]
     ]
   },
@@ -5544,23 +5260,19 @@ const records: Record<string, Documentation> = {
     "cases": [
       [
         "BirdStation",
-        "候鸟观察站",
-        "布置观测台，调整巡护任务与日期，绘制路线并导出观察简报。"
+        "候鸟观察站"
       ],
       [
         "TideLayout",
-        "潮汐仪表盘",
-        "拖动观测卡片，切换网格密度并还原布局。"
+        "潮汐仪表盘"
       ],
       [
         "StampLayout",
-        "旅行邮票册",
-        "调整城市邮票的排布，选择一枚放大为主图。"
+        "旅行邮票册"
       ],
       [
         "KitchenLayout",
-        "咖啡操作台",
-        "添加或收起手冲工具，排好顺序后锁定台面。"
+        "咖啡操作台"
       ]
     ]
   },
@@ -5606,18 +5318,15 @@ const records: Record<string, Documentation> = {
     "cases": [
       [
         "FrameResize",
-        "山景取景框",
-        "切换取景比例，拖动角标观察画面裁切。"
+        "山景取景框"
       ],
       [
         "NewsResize",
-        "响应式专栏",
-        "拉宽阅读区，观察图文重排与断点变化。"
+        "响应式专栏"
       ],
       [
         "LabelResize",
-        "包装标签",
-        "按网格调整标签尺寸，保存样张或恢复上次规格。"
+        "包装标签"
       ]
     ]
   },
@@ -5658,18 +5367,15 @@ const records: Record<string, Documentation> = {
     "cases": [
       [
         "PhotoSplitter",
-        "取景工作室",
-        "拖动分隔条，对比原图和滤镜的色调。"
+        "取景工作室"
       ],
       [
         "ManuscriptSplitter",
-        "双栏手稿",
-        "边写边预览，试试锁定分栏比例。"
+        "双栏手稿"
       ],
       [
         "ScoreSplitter",
-        "乐谱排练",
-        "上下调整乐谱与歌词的高度，再切换小节。"
+        "乐谱排练"
       ]
     ]
   },
@@ -5705,18 +5411,15 @@ const records: Record<string, Documentation> = {
     "cases": [
       [
         "ArchiveScroll",
-        "唱片收藏",
-        "滚动查找唱片，收藏或跳到目录末尾。"
+        "唱片收藏"
       ],
       [
         "FilmScroll",
-        "胶片长卷",
-        "横向浏览缩略图，切换喜爱的画面。"
+        "胶片长卷"
       ],
       [
         "LogScroll",
-        "观测日志",
-        "双向查看观测数据，追加一行并定位新记录。"
+        "观测日志"
       ]
     ]
   },
@@ -5747,18 +5450,15 @@ const records: Record<string, Documentation> = {
     "cases": [
       [
         "ChapterDivider",
-        "章节导读",
-        "切换章节，调整分割线标题的对齐方式"
+        "章节导读"
       ],
       [
         "ChatDivider",
-        "会话分界",
-        "模拟收到新消息，标记未读分界"
+        "会话分界"
       ],
       [
         "CompareDivider",
-        "晨昏对照",
-        "拖动滑块改变两幅风景的分界"
+        "晨昏对照"
       ]
     ]
   },
@@ -5794,18 +5494,15 @@ const records: Record<string, Documentation> = {
     "cases": [
       [
         "ToolSpace",
-        "编辑工具栏",
-        "移动工具栏并切换文字格式"
+        "编辑工具栏"
       ],
       [
         "LabelSpace",
-        "兴趣画布",
-        "选取兴趣，拖动滑块调整标签间距"
+        "兴趣画布"
       ],
       [
         "QueueSpace",
-        "观影队列",
-        "变换排列方向，将影片移到队首"
+        "观影队列"
       ]
     ]
   },
@@ -5841,18 +5538,15 @@ const records: Record<string, Documentation> = {
     "cases": [
       [
         "ExhibitGrid",
-        "纸上画廊",
-        "调整画廊列数，挑选喜欢的版画"
+        "纸上画廊"
       ],
       [
         "DeskGrid",
-        "专注面板",
-        "选择星期，将关注的项目展开为整行"
+        "专注面板"
       ],
       [
         "ViewportGrid",
-        "容器实验室",
-        "改变容器宽度，观察分栏与跨列"
+        "容器实验室"
       ]
     ]
   },
@@ -5968,53 +5662,43 @@ const records: Record<string, Documentation> = {
     "cases": [
       [
         "WorkshopForm",
-        "工坊报名",
-        "填写昵称、挑选时段，领取体验券"
+        "工坊报名"
       ],
       [
         "ProfileForm",
-        "作者资料",
-        "校验笔名，预览并还原作者介绍"
+        "作者资料"
       ],
       [
         "RouteForm",
-        "骑行计划",
-        "检查起终点是否相同，生成骑行路线"
+        "骑行计划"
       ],
       [
         "ResidencyForm",
-        "分步申请",
-        "填写驻留计划，回看资料并确认申请"
+        "分步申请"
       ],
       [
         "CrewForm",
-        "动态成员",
-        "增删、排序摄影小组成员，检查重复姓名"
+        "动态成员"
       ],
       [
         "DeliveryForm",
-        "字段联动",
-        "切换配送方式，按需填写取件或寄送信息"
+        "字段联动"
       ],
       [
         "HandleForm",
-        "异步校验",
-        "模拟检查短地址可用性，修改后取消过期校验"
+        "异步校验"
       ],
       [
         "BudgetForm",
-        "嵌套数据",
-        "试算印刷费用，按项目和印刷参数分组提交"
+        "嵌套数据"
       ],
       [
         "FormDraftReview",
-        "草稿与修改对比",
-        "修改申请后自动保存，刷新页面再恢复。支持手动保存、清除与逐项对比。"
+        "草稿与修改对比"
       ],
       [
         "FormReadSections",
-        "分区与只读审阅",
-        "切换填写和审阅状态，分区核对信息，保留编辑结果。"
+        "分区与只读审阅"
       ]
     ]
   },
@@ -6100,38 +5784,31 @@ const records: Record<string, Documentation> = {
     "cases": [
       [
         "OrderConditions",
-        "多字段订单筛选",
-        "组合状态多选和金额门槛，排序查看匹配订单与金额合计。"
+        "多字段订单筛选"
       ],
       [
         "NestedAudience",
-        "且或嵌套分群",
-        "在会员中筛选高频或高消费顾客，折叠子组并切换逻辑查看名单。"
+        "且或嵌套分群"
       ],
       [
         "BookingWindow",
-        "日期与数值区间",
-        "在日历上选择起止日期，再按余位区间查找可预约场次。"
+        "日期与数值区间"
       ],
       [
         "MissingDetails",
-        "空值与文本匹配",
-        "查找缺少负责人的资料或指定前缀的文件，现场补全并重新匹配。"
+        "空值与文本匹配"
       ],
       [
         "SavedFilters",
-        "保存与恢复方案",
-        "编辑库存预警，校验并保存方案，随时恢复已保存的条件。"
+        "保存与恢复方案"
       ],
       [
         "FilterOperands",
-        "交付风险监测",
-        "比较实际与计划用时，搭配相对日期和可变的负责人，实时筛出需要跟进的项目。"
+        "交付风险监测"
       ],
       [
         "FilterWorkspaces",
-        "切换团队筛选视图",
-        "切换两组预置条件，修改并另存、覆盖或删除命名视图。"
+        "切换团队筛选视图"
       ]
     ]
   },
@@ -6182,18 +5859,15 @@ const records: Record<string, Documentation> = {
     "cases": [
       [
         "ReportCron",
-        "工作日简报",
-        "选择发送星期与时间，校验后保存表达式，继续编辑或恢复上次设置。"
+        "工作日简报"
       ],
       [
         "BackupCron",
-        "备份窗口",
-        "切换等间隔和限定时段的备份规则，对照未来五次执行时间。"
+        "备份窗口"
       ],
       [
         "BillingCron",
-        "对账周期",
-        "比较每月月底和闰日规则，调整预览起点，验证不可能的日期。"
+        "对账周期"
       ]
     ]
   },
@@ -6249,23 +5923,19 @@ const records: Record<string, Documentation> = {
     "cases": [
       [
         "RenameProject",
-        "就地重命名",
-        "修改项目标题，查看受控值和上一次命名，支持撤销。"
+        "就地重命名"
       ],
       [
         "DeliveryMemo",
-        "多行送货备注",
-        "输入多行交付要求，查看字数，试用快捷键保存与取消。"
+        "多行送货备注"
       ],
       [
         "SaveAlias",
-        "异步保存与重试",
-        "模拟别名查重、网络失败和重试，保存期间可取消。"
+        "异步保存与重试"
       ],
       [
         "QuickPrices",
-        "单价校验与联动",
-        "直接修改报价单中的单价，通过校验后重新计算总额。"
+        "单价校验与联动"
       ]
     ]
   },
@@ -6316,18 +5986,15 @@ const records: Record<string, Documentation> = {
     "cases": [
       [
         "InventoryKeyboard",
-        "库存盘点",
-        "输入实盘数量，计算并确认库存差额。"
+        "库存盘点"
       ],
       [
         "WeightKeyboard",
-        "净重称量",
-        "按三位小数调整重量，实时预览校准结果。"
+        "净重称量"
       ],
       [
         "CheckoutKeyboard",
-        "收款找零",
-        "快捷填入常用金额，核对实收和找零。"
+        "收款找零"
       ]
     ]
   },
@@ -6528,143 +6195,115 @@ const records: Record<string, Documentation> = {
     "cases": [
       [
         "MemberSearch",
-        "成员搜索",
-        "按姓名或职位查找并选择"
+        "成员搜索"
       ],
       [
         "WorkspaceName",
-        "表单校验",
-        "清空名称，失焦后尝试修正"
+        "表单校验"
       ],
       [
         "PasswordField",
-        "密码强度",
-        "查看规则，切换密码显隐"
+        "密码强度"
       ],
       [
         "VaultPassword",
-        "手记解锁",
-        "短暂查看练习口令，再解锁手记"
+        "手记解锁"
       ],
       [
         "CreatePassword",
-        "口令检查",
-        "边输入边核对规则，完成练习"
+        "口令检查"
       ],
       [
         "ConfirmPassword",
-        "二次确认",
-        "检查两次输入是否相同"
+        "二次确认"
       ],
       [
         "LibrarySearch",
-        "书架检索",
-        "查找书名并收藏喜欢的书"
+        "书架检索"
       ],
       [
         "PlaceSearch",
-        "地点查询",
-        "搜索附近地点并选定目的地"
+        "地点查询"
       ],
       [
         "HistorySearch",
-        "搜索历史",
-        "复用上次的关键词或删除记录"
+        "搜索历史"
       ],
       [
         "DraftTextarea",
-        "随笔草稿",
-        "续写一段文字，保存并恢复快照"
+        "随笔草稿"
       ],
       [
         "AgendaTextarea",
-        "议程整理",
-        "逐行录入议题，生成会议清单"
+        "议程整理"
       ],
       [
         "FeedbackTextarea",
-        "意见反馈",
-        "检查反馈长度，模拟提交并返回编辑"
+        "意见反馈"
       ],
       [
         "TicketPin",
-        "取票凭证",
-        "填写六位取票码，领取纪念票根"
+        "取票凭证"
       ],
       [
         "PairPin",
-        "设备配对",
-        "切换设备，输满四位自动配对"
+        "设备配对"
       ],
       [
         "LockerPin",
-        "储物柜",
-        "遮罩输入，错误时重新填写"
+        "储物柜"
       ],
       [
         "MaskedPhone",
-        "掩码输入",
-        "输入或粘贴手机号，自动按 3、4、4 位分组。提交时仅保留数字。"
+        "掩码输入"
       ],
       [
         "DistanceGroup",
-        "里程换算",
-        "更换距离单位，输入里程查看换算结果。"
+        "里程换算"
       ],
       [
         "HandleGroup",
-        "个人主页",
-        "编辑公开短名，检查可用格式并预览主页地址。"
+        "个人主页"
       ],
       [
         "PackingGroup",
-        "打包清单",
-        "用回车或添加按钮记下物品，勾选已装好的行李。"
+        "打包清单"
       ],
       [
         "TravelTags",
-        "旅途手帐",
-        "为旅行记录添加、删除和还原标签。"
+        "旅途手帐"
       ],
       [
         "ThemeTags",
-        "灵感词库",
-        "从推荐词挑选或批量粘贴，试试重复词和清空。"
+        "灵感词库"
       ],
       [
         "InviteTags",
-        "邀请名单",
-        "录入来宾姓名，生成座签后返回编辑。"
+        "邀请名单"
       ],
       [
         "ReviewMentions",
-        "协作评论",
-        "提及评审人，发布本地留言"
+        "协作评论"
       ],
       [
         "TopicMentions",
-        "话题标签",
-        "补全话题并预览手记"
+        "话题标签"
       ],
       [
         "NoteMentions",
-        "会议纪要",
-        "从会议记录中提取跟进名单"
+        "会议纪要"
       ],
       [
         "CityComplete",
-        "城市速查",
-        "输入拼音或城市名，将目的地加入行程"
+        "城市速查"
       ],
       [
         "MailComplete",
-        "邮箱补全",
-        "选择邮箱后缀，添加收件人"
+        "邮箱补全"
       ],
       [
         "CommandComplete",
-        "快捷指令",
-        "输入指令，为笔记重点添加高亮"
+        "快捷指令"
       ]
     ]
   },
@@ -6715,18 +6354,15 @@ const records: Record<string, Documentation> = {
     "cases": [
       [
         "RecipeNotes",
-        "烘焙手札",
-        "调整人数换算用量，插入配方，切换成阅读卡。"
+        "烘焙手札"
       ],
       [
         "ReleaseNotes",
-        "版本日志",
-        "编写更新说明，插入代码或表格，下载 Markdown 文件。"
+        "版本日志"
       ],
       [
         "FieldNotes",
-        "林间清单",
-        "勾选背包里的装备，清单进度随 Markdown 同步变化。"
+        "林间清单"
       ]
     ]
   },
@@ -6807,18 +6443,15 @@ const records: Record<string, Documentation> = {
     "cases": [
       [
         "TravelJournal",
-        "山间日记",
-        "全屏排版长文，插入图片、引用与列表，切换 HTML 源码与预览。"
+        "山间日记"
       ],
       [
         "LetterPress",
-        "慢邮信笺",
-        "使用紧凑工具栏，切换信纸颜色，撤销修改或重置正文。"
+        "慢邮信笺"
       ],
       [
         "BriefEditor",
-        "排练通知",
-        "编辑排练表格和联系链接，校验字数，保存后切换只读或回填上次内容。"
+        "排练通知"
       ]
     ]
   },
@@ -6879,18 +6512,15 @@ const records: Record<string, Documentation> = {
     "cases": [
       [
         "PaletteCode",
-        "配色实验室",
-        "修改 JSON 预览配色，检查配置错误。"
+        "配色实验室"
       ],
       [
         "StudioCode",
-        "代码稿纸",
-        "试试多行缩进、取消缩进和行号切换。"
+        "代码稿纸"
       ],
       [
         "SnippetCode",
-        "片段收藏夹",
-        "分栏预览 HTML，切换语言时分别保留不同片段的草稿。"
+        "片段收藏夹"
       ]
     ]
   },
@@ -6971,43 +6601,35 @@ const records: Record<string, Documentation> = {
     "cases": [
       [
         "SeatCount",
-        "活动席位",
-        "调整预约人数，查看剩余席位"
+        "活动席位"
       ],
       [
         "WorkHours",
-        "工时分配",
-        "按半小时调整设计工时，预留机动时间"
+        "工时分配"
       ],
       [
         "CanvasSize",
-        "画布尺寸",
-        "锁定比例调整宽高，交换方向"
+        "画布尺寸"
       ],
       [
         "CurrencyAmount",
-        "货币金额",
-        "编辑单价、切换币种，失焦后显示千分位与小数位。"
+        "货币金额"
       ],
       [
         "PercentRate",
-        "百分比",
-        "调整折扣比例，查看原价、优惠金额与实付金额。"
+        "百分比"
       ],
       [
         "IntervalBudget",
-        "预算区间",
-        "上下限联动，支持单边不限和快捷预算范围。"
+        "预算区间"
       ],
       [
         "MeasureUnits",
-        "单位切换",
-        "在克与千克之间换算，始终按克提交。"
+        "单位切换"
       ],
       [
         "LabScientific",
-        "科学计数法",
-        "输入正负指数，失焦格式化，保留原始精度。"
+        "科学计数法"
       ]
     ]
   },
@@ -7123,88 +6745,71 @@ const records: Record<string, Documentation> = {
     "cases": [
       [
         "IssuePriority",
-        "任务优先级",
-        "调整优先级，查看响应时限"
+        "任务优先级"
       ],
       [
         "RegionPair",
-        "城市联动",
-        "切换城市，更新可选场地"
+        "城市联动"
       ],
       [
         "GroupedOwner",
-        "分组选择",
-        "选择负责人，查看本周排期"
+        "分组选择"
       ],
       [
         "GuestMulti",
-        "嘉宾邀请",
-        "搜索嘉宾，确认邀请名单"
+        "嘉宾邀请"
       ],
       [
         "RouteMulti",
-        "漫游偏好",
-        "选择三个兴趣，定制周末路线"
+        "漫游偏好"
       ],
       [
         "FilterMulti",
-        "内容筛选",
-        "按类型过滤素材并清空条件"
+        "内容筛选"
       ],
       [
         "RemoteDirectory",
-        "远程搜索",
-        "模拟异步查询成员，输入新关键词时取消上次请求。"
+        "远程搜索"
       ],
       [
         "VirtualLocations",
-        "虚拟长列表",
-        "在一万个库位中搜索或滚动，按 Home、End 快速定位。"
+        "虚拟长列表"
       ],
       [
         "RecordLookup",
-        "表格选择客户",
-        "搜索客户名称、编号或所属地区，对照多列信息后选择。"
+        "表格选择客户"
       ],
       [
         "CreateChoice",
-        "随输入创建选项",
-        "输入新标签后创建并选中，重复名称会自动匹配已有选项。"
+        "随输入创建选项"
       ],
       [
         "CrossPagePicker",
-        "跨页分配成员",
-        "在弹窗内翻页、搜索、全选本页，确认前可以取消更改。"
+        "跨页分配成员"
       ],
       [
         "TeamSelect",
-        "团队成员",
-        "搜索团队成员，指派评审人"
+        "团队成员"
       ],
       [
         "ArchiveSelect",
-        "文稿归档",
-        "展开多级目录，确认文稿位置"
+        "文稿归档"
       ],
       [
         "TopicSelect",
-        "课程分类",
-        "按主题浏览课程并收藏"
+        "课程分类"
       ],
       [
         "VenueCascader",
-        "会议场地",
-        "选择城市与会议空间"
+        "会议场地"
       ],
       [
         "TopicCascader",
-        "工单分派",
-        "按问题分类查找负责团队"
+        "工单分派"
       ],
       [
         "ArchiveCascader",
-        "资料归档",
-        "选择归档路径，确认或撤销"
+        "资料归档"
       ]
     ]
   },
@@ -7245,18 +6850,15 @@ const records: Record<string, Documentation> = {
     "cases": [
       [
         "TeamTransfer",
-        "成员分配",
-        "搜索成员，批量调整项目组名单"
+        "成员分配"
       ],
       [
         "ColumnTransfer",
-        "报表列",
-        "切换报表字段并预览结果"
+        "报表列"
       ],
       [
         "TrackTransfer",
-        "演出曲目",
-        "编排演出单，核对总时长"
+        "演出曲目"
       ]
     ]
   },
@@ -7327,103 +6929,83 @@ const records: Record<string, Documentation> = {
     "cases": [
       [
         "StudioBooking",
-        "预约场次",
-        "选择工作坊日期和可用时段"
+        "预约场次"
       ],
       [
         "DeliveryWindow",
-        "交付期限",
-        "查看 14 天内可选的交付日"
+        "交付期限"
       ],
       [
         "PlanDates",
-        "行程日期",
-        "联动出发与返程，计算天数"
+        "行程日期"
       ],
       [
         "FlightDateTime",
-        "航班提醒",
-        "修改起飞时间，选择提前提醒的时长。"
+        "航班提醒"
       ],
       [
         "VisitDateTime",
-        "预约观星",
-        "在跨夜时段按 15 分钟间隔选时间，确认或重新预约。"
+        "预约观星"
       ],
       [
         "LetterDateTime",
-        "寄往未来",
-        "为信件设置拆封日期和时间，也可以重置表单。"
+        "寄往未来"
       ],
       [
         "SprintWeek",
-        "按周选择",
-        "选择 ISO 周，查看周一至周日的迭代安排"
+        "按周选择"
       ],
       [
         "BillingMonth",
-        "按月选择",
-        "切换账单月，核对按日计费的当月费用"
+        "按月选择"
       ],
       [
         "PeriodReports",
-        "切换统计周期",
-        "切换月、季度与年，保留当前月份并同步汇总交付量"
+        "切换统计周期"
       ],
       [
         "LaunchQuarter",
-        "按季度选择",
-        "选定发布季度，倒推出准备与试运行月份"
+        "按季度选择"
       ],
       [
         "VintageYear",
-        "按年选择",
-        "按采收年份查看茶叶的陈放年数"
+        "按年选择"
       ],
       [
         "PracticeDates",
-        "多选日期",
-        "跨月选择或移除排练日，确认后汇总场次"
+        "多选日期"
       ],
       [
         "TripRange",
-        "行程规划",
-        "切换周末或跨月行程，估算费用"
+        "行程规划"
       ],
       [
         "StatsRange",
-        "访问分析",
-        "按统计日期查看每日访问量"
+        "访问分析"
       ],
       [
         "LeaveRange",
-        "请假申请",
-        "扣除周末后校验剩余额度"
+        "请假申请"
       ],
       [
         "ExhibitHours",
-        "日期时间范围",
-        "安排展览开放和闭展时刻，按半小时计算时长"
+        "日期时间范围"
       ],
       [
         "CourseWeeks",
-        "周范围",
-        "跨年安排课程，按周统计课次"
+        "周范围"
       ],
       [
         "LeaseMonths",
-        "月份范围",
-        "试选租期，按起止月份合计租金"
+        "月份范围"
       ],
       [
         "GrowthQuarters",
-        "季度范围",
-        "切换统计区间，对比各季度的新增会员"
+        "季度范围"
       ],
       [
         "MuseumYears",
-        "年份范围",
-        "按创作年份筛选展品，查看入选作品"
+        "年份范围"
       ]
     ]
   },
@@ -7524,63 +7106,51 @@ const records: Record<string, Documentation> = {
     "cases": [
       [
         "ReminderTime",
-        "阅读提醒",
-        "选择常用时间，暂停或恢复提醒"
+        "阅读提醒"
       ],
       [
         "OfficeHours",
-        "会议时段",
-        "联动起止时间，计算会议时长"
+        "会议时段"
       ],
       [
         "FocusClock",
-        "专注计时",
-        "调整开始时间，查看跨日结果"
+        "专注计时"
       ],
       [
         "StudyRange",
-        "自习时段",
-        "按一刻钟调整起止时间，查看自习时长。"
+        "自习时段"
       ],
       [
         "NightRange",
-        "夜间静音",
-        "切换工作日与周末的跨夜静音计划。"
+        "夜间静音"
       ],
       [
         "StudioRange",
-        "录音棚预约",
-        "在营业时间内预约，体验清空和表单重置。"
+        "录音棚预约"
       ],
       [
         "StudioTimeSlots",
-        "影棚预约",
-        "选择拍摄时段，模拟预订最后一个名额，再取消或重新预约。"
+        "影棚预约"
       ],
       [
         "DeliveryTimeSlots",
-        "配送时间窗",
-        "切换配送日期，比较不同时间窗的运费与可用状态。"
+        "配送时间窗"
       ],
       [
         "GuidedTimeSlots",
-        "展馆导览",
-        "调整同行人数，按剩余名额查找合适的导览场次。"
+        "展馆导览"
       ],
       [
         "SessionDuration",
-        "练习计划",
-        "按五分钟步长安排练习，查看距离每日目标还有多久。"
+        "练习计划"
       ],
       [
         "RentalDuration",
-        "器材租用",
-        "按半小时计费，选择租期，调整数量并生成报价。"
+        "器材租用"
       ],
       [
         "ShiftDuration",
-        "跨夜排班",
-        "选择开班时间和工作时长，计算次日下班时间与休息安排。"
+        "跨夜排班"
       ]
     ]
   },
@@ -7666,48 +7236,39 @@ const records: Record<string, Documentation> = {
     "cases": [
       [
         "BatchSelect",
-        "批量选择",
-        "切换全选、半选与单项选择"
+        "批量选择"
       ],
       [
         "NotificationPrefs",
-        "通知偏好",
-        "修改订阅，保存或恢复设置"
+        "通知偏好"
       ],
       [
         "LaunchChecklist",
-        "任务清单",
-        "完成前置任务，解锁最后一步"
+        "任务清单"
       ],
       [
         "KitChecks",
-        "出行装备",
-        "勾选单件或全选装备，查看准备进度。"
+        "出行装备"
       ],
       [
         "StageChecks",
-        "演出选曲",
-        "挑选最多三首曲子，生成曲单后继续编辑。"
+        "演出选曲"
       ],
       [
         "DigestChecks",
-        "订阅偏好",
-        "选择感兴趣的消息，保存偏好或恢复默认。"
+        "订阅偏好"
       ],
       [
         "FeedbackTopicCards",
-        "反馈主题",
-        "最多选两项，需要补充的内容随主题改变，清空后可重新填写。"
+        "反馈主题"
       ],
       [
         "TrailKitCards",
-        "徒步行囊",
-        "固定必备装备，选配其他用品，观察总重量和负重提示。"
+        "徒步行囊"
       ],
       [
         "DigestCards",
-        "周报订阅",
-        "查看全选和部分选择，读取表单中的订阅栏目，重置为默认组合。"
+        "周报订阅"
       ]
     ]
   },
@@ -7793,48 +7354,39 @@ const records: Record<string, Documentation> = {
     "cases": [
       [
         "ShippingSpeed",
-        "配送方式",
-        "选择配送时效，联动费用明细"
+        "配送方式"
       ],
       [
         "ThemeRadio",
-        "外观模式",
-        "比较浅色、深色和系统外观"
+        "外观模式"
       ],
       [
         "QuizRadio",
-        "单选答题",
-        "选择答案，查看解析后重试"
+        "单选答题"
       ],
       [
         "TrailRadio",
-        "路线难度",
-        "对比路线介绍，选定行程后再重新选择。"
+        "路线难度"
       ],
       [
         "SeatRadio",
-        "剧院选座",
-        "切换座区，查看对应的座位和票价。"
+        "剧院选座"
       ],
       [
         "PrintRadio",
-        "装帧方式",
-        "比较两种装帧，体验禁用选项与表单重置。"
+        "装帧方式"
       ],
       [
         "FeedbackChannelCards",
-        "回访偏好",
-        "选择电话回访后补充方便接听的时段，核对并记录回访方式。"
+        "回访偏好"
       ],
       [
         "WorkshopCards",
-        "工作坊选场",
-        "切换场次时跳过已满场次，预约后核对余位，也能取消和改约。"
+        "工作坊选场"
       ],
       [
         "PlaybackCards",
-        "离线清晰度",
-        "以单列比较三档画质，调整下载时长并查看空间估算。"
+        "离线清晰度"
       ]
     ]
   },
@@ -7875,18 +7427,15 @@ const records: Record<string, Documentation> = {
     "cases": [
       [
         "LandscapeSegment",
-        "窗外光景",
-        "切换不同时段的景色并收藏"
+        "窗外光景"
       ],
       [
         "WeekSegment",
-        "阅读统计",
-        "切换统计周期，比较阅读趋势"
+        "阅读统计"
       ],
       [
         "ShelfSegment",
-        "灵感收藏",
-        "切换网格与列表，筛选收藏"
+        "灵感收藏"
       ]
     ]
   },
@@ -7917,18 +7466,15 @@ const records: Record<string, Documentation> = {
     "cases": [
       [
         "QuietHours",
-        "免打扰",
-        "暂停通知，关闭后恢复原偏好"
+        "免打扰"
       ],
       [
         "AutoBackup",
-        "自动备份",
-        "切换备份频率，立即模拟备份"
+        "自动备份"
       ],
       [
         "FeatureSwitch",
-        "阅读偏好",
-        "即时预览字号和重点标注"
+        "阅读偏好"
       ]
     ]
   },
@@ -7984,38 +7530,31 @@ const records: Record<string, Documentation> = {
     "cases": [
       [
         "SoundSlider",
-        "音量调节",
-        "拖动滑块，静音后恢复原音量"
+        "音量调节"
       ],
       [
         "TypographySlider",
-        "阅读排版",
-        "联动字号和行高预览正文"
+        "阅读排版"
       ],
       [
         "BudgetSlider",
-        "工时预算",
-        "在固定预算内平衡设计和开发"
+        "工时预算"
       ],
       [
         "MixVerticalSlider",
-        "分轨混音",
-        "纵向调整四条音轨的音量，切换混音预设。"
+        "分轨混音"
       ],
       [
         "FareRangeSlider",
-        "票价区间",
-        "拖动两端或选择预算，按票价筛选车次。"
+        "票价区间"
       ],
       [
         "DaylightRangeSlider",
-        "拍摄时段",
-        "以半小时为单位调整起止时间，查看光照变化。"
+        "拍摄时段"
       ],
       [
         "ClimateVerticalSlider",
-        "温室控温",
-        "设定温度上下限，切换测温点查看调温建议。"
+        "温室控温"
       ]
     ]
   },
@@ -8076,48 +7615,39 @@ const records: Record<string, Documentation> = {
     "cases": [
       [
         "CourseRating",
-        "课程评价",
-        "半星打分，提交后可再次修改"
+        "课程评价"
       ],
       [
         "MovieRating",
-        "电影打分",
-        "查看个人打分对均分的影响"
+        "电影打分"
       ],
       [
         "ServiceRating",
-        "服务反馈",
-        "根据分数切换反馈标签"
+        "服务反馈"
       ],
       [
         "SurveyFaces",
-        "调研反馈",
-        "选择满意度，按分数追问体验细节，确认后可修改。"
+        "调研反馈"
       ],
       [
         "MoodDiary",
-        "心情日记",
-        "自定义表情含义，按日期独立记录，试试清除与回看。"
+        "心情日记"
       ],
       [
         "WorkshopFaces",
-        "工作坊复盘",
-        "为多个环节打分，实时计算平均值并用表单重置。"
+        "工作坊复盘"
       ],
       [
         "RecommendScale",
-        "推荐意愿",
-        "提交一次推荐度调查，查看受访者分组和净推荐值如何变化。"
+        "推荐意愿"
       ],
       [
         "ConfidenceScale",
-        "信心刻度",
-        "用自定义刻度记录练习前后两次自评，比较分数变化。"
+        "信心刻度"
       ],
       [
         "SurveyResults",
-        "答卷回访",
-        "切换不同受访者的历史答案，查看只读、锁定与补录状态。"
+        "答卷回访"
       ]
     ]
   },
@@ -8153,18 +7683,15 @@ const records: Record<string, Documentation> = {
     "cases": [
       [
         "CoverColor",
-        "封面配色",
-        "为渐变海报选择封面主色"
+        "封面配色"
       ],
       [
         "TextColor",
-        "文字对比",
-        "检查阅读对比度并优化文字颜色"
+        "文字对比"
       ],
       [
         "LabelColor",
-        "日历标记",
-        "为不同日程设置独立标记色"
+        "日历标记"
       ]
     ]
   },
@@ -8205,18 +7732,15 @@ const records: Record<string, Documentation> = {
     "cases": [
       [
         "AvatarCrop",
-        "头像工坊",
-        "选择本地图片或使用插画，调整后下载头像。"
+        "头像工坊"
       ],
       [
         "CoverCrop",
-        "专辑封面",
-        "在方形、横版和竖版之间改变封面构图。"
+        "专辑封面"
       ],
       [
         "PrintCrop",
-        "版画取景",
-        "挑选画作，连续保存不同取景到画廊。"
+        "版画取景"
       ]
     ]
   },
@@ -8262,18 +7786,15 @@ const records: Record<string, Documentation> = {
     "cases": [
       [
         "InkPad",
-        "手写落款",
-        "试用不同笔色和粗细，下载透明底 PNG。"
+        "手写落款"
       ],
       [
         "TracePad",
-        "星座描摹",
-        "沿星图连线，隐藏参考图查看自己的笔迹。"
+        "星座描摹"
       ],
       [
         "CardPad",
-        "问候卡片",
-        "在彩色信纸上落款，预览并重新书写。"
+        "问候卡片"
       ]
     ]
   },
@@ -8339,28 +7860,23 @@ const records: Record<string, Documentation> = {
     "cases": [
       [
         "UploadQueue",
-        "附件队列",
-        "添加附件，模拟传输和取消"
+        "附件队列"
       ],
       [
         "AvatarUpload",
-        "头像预览",
-        "选择图片，调整裁剪和尺寸"
+        "头像预览"
       ],
       [
         "TextUpload",
-        "文稿导入",
-        "读取文本，统计和预览内容"
+        "文稿导入"
       ],
       [
         "UploadChunks",
-        "分片传输与断点续传",
-        "使用本地回调逐片确认，尝试暂停、继续、模拟中断和重试。"
+        "分片传输与断点续传"
       ],
       [
         "UploadClipboard",
-        "粘贴与校验",
-        "聚焦选择区后粘贴截图或文件，也可拖放和批量选择。"
+        "粘贴与校验"
       ]
     ]
   },
@@ -8406,18 +7922,15 @@ const records: Record<string, Documentation> = {
     "cases": [
       [
         "ProjectPageHeader",
-        "项目详情",
-        "返回项目列表，切换收藏、置顶和项目状态。"
+        "项目详情"
       ],
       [
         "InboxPageHeader",
-        "消息中心",
-        "切换消息范围，批量标记已读或清除已读消息。"
+        "消息中心"
       ],
       [
         "InvoicePageHeader",
-        "报价详情",
-        "查看报价、复制单号并切换编辑或确认状态。"
+        "报价详情"
       ]
     ]
   },
@@ -8463,18 +7976,15 @@ const records: Record<string, Documentation> = {
     "cases": [
       [
         "CommandWorkspace",
-        "工作区操作",
-        "查找项目、切换视图或把当前任务标为完成。"
+        "工作区操作"
       ],
       [
         "CommandCatalog",
-        "物料检索",
-        "搜索货号或分类，将可用物料加入领用单。"
+        "物料检索"
       ],
       [
         "CommandRecent",
-        "最近访问",
-        "在文档间跳转，最近打开的条目自动置顶。"
+        "最近访问"
       ]
     ]
   },
@@ -8505,18 +8015,15 @@ const records: Record<string, Documentation> = {
     "cases": [
       [
         "RecipeAffix",
-        "烘焙手册",
-        "滚动看步骤，让当前进度保持在顶部"
+        "烘焙手册"
       ],
       [
         "PlaylistAffix",
-        "随身听",
-        "翻看曲库，用吸底控制栏切歌与收藏"
+        "随身听"
       ],
       [
         "PackingAffix",
-        "行囊清单",
-        "勾选物品，查看固定的打包进度"
+        "行囊清单"
       ]
     ]
   },
@@ -8557,18 +8064,15 @@ const records: Record<string, Documentation> = {
     "cases": [
       [
         "NotesFloat",
-        "灵感便签",
-        "从悬浮入口快速添加便签"
+        "灵感便签"
       ],
       [
         "MapFloat",
-        "地图定位",
-        "定位到展馆，回到地图起点"
+        "地图定位"
       ],
       [
         "SketchFloat",
-        "画板工具",
-        "展开快捷操作，添加图形并撤销"
+        "画板工具"
       ]
     ]
   },
@@ -8609,18 +8113,15 @@ const records: Record<string, Documentation> = {
     "cases": [
       [
         "RadioNavigation",
-        "音乐频道",
-        "按场景切换频道，收藏喜欢的曲目"
+        "音乐频道"
       ],
       [
         "LibraryNavigation",
-        "知识空间",
-        "展开文档目录，切换阅读内容"
+        "知识空间"
       ],
       [
         "DeskNavigation",
-        "任务中心",
-        "按状态查看任务并完成待办"
+        "任务中心"
       ]
     ]
   },
@@ -8651,18 +8152,15 @@ const records: Record<string, Documentation> = {
     "cases": [
       [
         "FolderBreadcrumb",
-        "资料目录",
-        "逐层进入文件夹，返回上级"
+        "资料目录"
       ],
       [
         "MuseumBreadcrumb",
-        "数字展馆",
-        "展开折叠路径，跳到指定年代"
+        "数字展馆"
       ],
       [
         "GuideBreadcrumb",
-        "学习地图",
-        "返回课程选择章节，保留完成进度"
+        "学习地图"
       ]
     ]
   },
@@ -8698,18 +8196,15 @@ const records: Record<string, Documentation> = {
     "cases": [
       [
         "JourneyAnchor",
-        "旅行手帐",
-        "按站点翻阅山海手帐"
+        "旅行手帐"
       ],
       [
         "GuideAnchor",
-        "接入指南",
-        "定位文档章节并标记已读"
+        "接入指南"
       ],
       [
         "MenuAnchor",
-        "手冲咖啡",
-        "浏览豆单分类，收藏喜欢的豆款"
+        "手冲咖啡"
       ]
     ]
   },
@@ -8745,18 +8240,15 @@ const records: Record<string, Documentation> = {
     "cases": [
       [
         "StoryBackTop",
-        "长文阅读",
-        "阅读长文，观察进度环变化"
+        "长文阅读"
       ],
       [
         "FeedBackTop",
-        "消息记录",
-        "跳到未读提醒再返回顶部"
+        "消息记录"
       ],
       [
         "PaletteBackTop",
-        "色彩样本",
-        "选择色卡后回到顶部查看"
+        "色彩样本"
       ]
     ]
   },
@@ -8847,43 +8339,35 @@ const records: Record<string, Documentation> = {
     "cases": [
       [
         "TaskDropdown",
-        "任务操作",
-        "完成、复制或归档任务，支持撤销"
+        "任务操作"
       ],
       [
         "SortDropdown",
-        "资源排序",
-        "按更新时间、名称或大小重排列表"
+        "资源排序"
       ],
       [
         "StatusDropdown",
-        "在线状态",
-        "切换忙碌状态，测试提醒规则"
+        "在线状态"
       ],
       [
         "NestedActions",
-        "多级操作菜单",
-        "逐级选择导出格式，或直接搜索路径中的关键词。"
+        "多级操作菜单"
       ],
       [
         "FilterActions",
-        "多选状态筛选",
-        "连续勾选多个状态，列表即时同步筛选结果。"
+        "多选状态筛选"
       ],
       [
         "ArtMenu",
-        "海报操作",
-        "右键或长按海报，为山谷换色和装裱。"
+        "海报操作"
       ],
       [
         "FileMenu",
-        "文件整理",
-        "为插画加星、制作副本或移到回收站。"
+        "文件整理"
       ],
       [
         "DeskMenu",
-        "专注桌面",
-        "切换桌面壁纸，控制时钟显示。"
+        "专注桌面"
       ]
     ]
   },
@@ -8914,18 +8398,15 @@ const records: Record<string, Documentation> = {
     "cases": [
       [
         "ArticlePages",
-        "文章列表",
-        "快速跳页，浏览不同文章"
+        "文章列表"
       ],
       [
         "AuditPages",
-        "事件记录",
-        "调整每页条数并浏览记录"
+        "事件记录"
       ],
       [
         "PhotoPages",
-        "图集浏览",
-        "切换图片并收藏喜欢的作品"
+        "图集浏览"
       ]
     ]
   },
@@ -8981,28 +8462,23 @@ const records: Record<string, Documentation> = {
     "cases": [
       [
         "TrafficTabs",
-        "访问趋势",
-        "按统计周期切换访问量图表"
+        "访问趋势"
       ],
       [
         "DraftTabs",
-        "多份草稿",
-        "切换通知渠道，保留各自文案"
+        "多份草稿"
       ],
       [
         "CourseTabs",
-        "课程进度",
-        "完成学习清单，解锁成果页"
+        "课程进度"
       ],
       [
         "WorkspaceTabs",
-        "多文档工作区",
-        "新增、关闭或拖动标签，空间不足时通过更多菜单快速切换。"
+        "多文档工作区"
       ],
       [
         "VerticalSettings",
-        "垂直设置导航",
-        "在侧边标签和内容之间切换，上下键跳过禁用项。"
+        "垂直设置导航"
       ]
     ]
   },
@@ -9038,23 +8514,19 @@ const records: Record<string, Documentation> = {
     "cases": [
       [
         "EpisodeStudio",
-        "播客工作室",
-        "调节混音，模拟导出并评分"
+        "播客工作室"
       ],
       [
         "WorkshopSteps",
-        "活动报名",
-        "选择场次，填写并确认信息"
+        "活动报名"
       ],
       [
         "ReleaseSteps",
-        "版本发布",
-        "修复失败的步骤并重试"
+        "版本发布"
       ],
       [
         "TourSteps",
-        "展馆导览",
-        "跳转展馆，收藏喜欢的展品"
+        "展馆导览"
       ]
     ]
   },
@@ -9080,18 +8552,15 @@ const records: Record<string, Documentation> = {
     "cases": [
       [
         "ProjectLedger",
-        "项目台账",
-        "导入 CSV、TSV 或 JSON，联动查看项目明细"
+        "项目台账"
       ],
       [
         "TeamHours",
-        "团队工时",
-        "对比团队投入，按项目或成员汇总工时"
+        "团队工时"
       ],
       [
         "MuseumVisits",
-        "场馆客流",
-        "按月查看参观人数和场馆趋势"
+        "场馆客流"
       ]
     ]
   },
@@ -9152,23 +8621,19 @@ const records: Record<string, Documentation> = {
     "cases": [
       [
         "DeepVoyage",
-        "深海巡航",
-        "漫游三处海域，跟踪探测器电量、鱼群迁移和采样分布，按日期复盘并导出观测日志。"
+        "深海巡航"
       ],
       [
         "TideTank",
-        "潮汐水箱",
-        "切换潮汐模式，用进排水控制台改变水位，观察液面缓动。"
+        "潮汐水箱"
       ],
       [
         "TeaDrops",
-        "冷萃茶室",
-        "切换杯型，调整三种茶饮的注入量，查看剩余容量。"
+        "冷萃茶室"
       ],
       [
         "MoonCharge",
-        "月面补给",
-        "选择月球车，分配充电站的储备电量，对比补给前后的续航。"
+        "月面补给"
       ]
     ]
   },
@@ -9229,18 +8694,15 @@ const records: Record<string, Documentation> = {
     "cases": [
       [
         "ReadingTargets",
-        "阅读计划",
-        "切换周次，选择书目调整今天的阅读量，比较实际进度与目标。"
+        "阅读计划"
       ],
       [
         "PrintTargets",
-        "版画工坊",
-        "追踪三个工序的成品率，调节目标线并查看达标数量。"
+        "版画工坊"
       ],
       [
         "RelayTargets",
-        "接力里程",
-        "切换赛程，按时间回放各队完成里程，定位领先队伍。"
+        "接力里程"
       ]
     ]
   },
@@ -9306,18 +8768,15 @@ const records: Record<string, Documentation> = {
     "cases": [
       [
         "MetroChord",
-        "地铁换乘",
-        "切换早晚高峰，点选换乘站，追踪最大客流去向。"
+        "地铁换乘"
       ],
       [
         "SeedChord",
-        "种子交换",
-        "切换种子品种，查看各社区借出与收到的种子包。"
+        "种子交换"
       ],
       [
         "StageChord",
-        "舞台串场",
-        "切换演出日，跟踪观众在四个舞台间的流动。"
+        "舞台串场"
       ]
     ]
   },
@@ -9378,18 +8837,15 @@ const records: Record<string, Documentation> = {
     "cases": [
       [
         "SoundStream",
-        "海岸声景",
-        "切换沿岸录音点，回放浪声、风声与鸟鸣的强度变化。"
+        "海岸声景"
       ],
       [
         "GardenStream",
-        "四季花期",
-        "切换园区和统计方式，查看每月的盛花品种。"
+        "四季花期"
       ],
       [
         "StudioStream",
-        "创作节奏",
-        "调整时间粒度，比较创作各阶段的工时与占比。"
+        "创作节奏"
       ]
     ]
   },
@@ -9450,18 +8906,15 @@ const records: Record<string, Documentation> = {
     "cases": [
       [
         "BrewViolin",
-        "手冲实验室",
-        "切换研磨度，对比三种滤杯的萃取时长和中位数。"
+        "手冲实验室"
       ],
       [
         "SprintViolin",
-        "接力训练",
-        "按训练周查看各棒次的成绩分布，点选选手回放分段。"
+        "接力训练"
       ],
       [
         "HallViolin",
-        "音乐厅调音",
-        "改变座区与频段，探索混响时间的分布和原始测量点。"
+        "音乐厅调音"
       ]
     ]
   },
@@ -9527,18 +8980,15 @@ const records: Record<string, Documentation> = {
     "cases": [
       [
         "BirdPolar",
-        "晨昏鸟鸣",
-        "切换季节，比较两种鸟的鸣唱节律，定位最活跃的时刻。"
+        "晨昏鸟鸣"
       ],
       [
         "LightPolar",
-        "灯光配光",
-        "选择灯罩和光束角，查看各方向的光强。"
+        "灯光配光"
       ],
       [
         "PulsePolar",
-        "训练配速",
-        "按圈切换骑行记录，叠加目标功率，逐段回放。"
+        "训练配速"
       ]
     ]
   },
@@ -9599,18 +9049,15 @@ const records: Record<string, Documentation> = {
     "cases": [
       [
         "PianoCalendar",
-        "琴房日历",
-        "切换月份，选择日期记录练琴分钟数和当天曲目。"
+        "琴房日历"
       ],
       [
         "BirdCalendar",
-        "候鸟观察簿",
-        "切换物种，定位观测高峰并查看当天鸟群记录。"
+        "候鸟观察簿"
       ],
       [
         "SolarCalendar",
-        "屋顶发电",
-        "比较不同月份的日发电量，调整达标阈值并查看日照时长。"
+        "屋顶发电"
       ]
     ]
   },
@@ -9701,18 +9148,15 @@ const records: Record<string, Documentation> = {
     "cases": [
       [
         "StudioBlocks",
-        "录音棚排期",
-        "切换周次，旋转查看各录音棚的使用时长，调整预约。"
+        "录音棚排期"
       ],
       [
         "ForestBlocks",
-        "林地样方",
-        "旋转观察样方高度，点选树木查看年轮与生长指标。"
+        "林地样方"
       ],
       [
         "MetroBlocks",
-        "客流沙盘",
-        "选择日期，回放各站分时客流，切换柱顶数值。"
+        "客流沙盘"
       ]
     ]
   },
@@ -9778,23 +9222,19 @@ const records: Record<string, Documentation> = {
     "cases": [
       [
         "SkyHarbor",
-        "漫游群岛",
-        "切换观光日和岛站，追踪热气球航线、飞行分布、风向与游客留言，下载当天记录。"
+        "漫游群岛"
       ],
       [
         "PlanetBubbles",
-        "行星图鉴",
-        "切换星系，以气泡面积对照星球体积，选择一颗查看轨道。"
+        "行星图鉴"
       ],
       [
         "ClimbBubbles",
-        "攀岩路线",
-        "按岩馆筛选，对照路线难度、完攀率和挑战人数。"
+        "攀岩路线"
       ],
       [
         "WhaleBubbles",
-        "鲸群追踪",
-        "切换航次，在潜水深度和时长中寻找规模最大的鲸群。"
+        "鲸群追踪"
       ]
     ]
   },
@@ -9860,18 +9300,15 @@ const records: Record<string, Documentation> = {
     "cases": [
       [
         "BakeryBins",
-        "烘焙称重",
-        "调节分箱与质检范围，查看面团重量分布和合格率。"
+        "烘焙称重"
       ],
       [
         "ShutterBins",
-        "曝光实验",
-        "调节曝光，观察模拟图像亮度分布和暗部细节。"
+        "曝光实验"
       ],
       [
         "MetroBins",
-        "通勤时间",
-        "切换通勤路线和统计口径，比较乘车时间与高频区间。"
+        "通勤时间"
       ]
     ]
   },
@@ -9937,18 +9374,15 @@ const records: Record<string, Documentation> = {
     "cases": [
       [
         "WindRose",
-        "风向观测",
-        "切换观测季，查看八个方向的风频和主导风向。"
+        "风向观测"
       ],
       [
         "PetalRose",
-        "花笺配色",
-        "切换花色方案，调整单色用量并观察花瓣比例。"
+        "花笺配色"
       ],
       [
         "BeatRose",
-        "节拍环",
-        "点选节拍调整重音，改变速度并回放整圈节奏。"
+        "节拍环"
       ]
     ]
   },
@@ -10009,18 +9443,15 @@ const records: Record<string, Documentation> = {
     "cases": [
       [
         "HarborDual",
-        "港湾潮汐",
-        "切换海湾和日期，对照每小时风速与潮位。"
+        "港湾潮汐"
       ],
       [
         "OvenDual",
-        "烘焙曲线",
-        "调节烘焙火力，回看炉温与升温速率。"
+        "烘焙曲线"
       ],
       [
         "ConservatoryDual",
-        "植物园夜游",
-        "比较两个展区的入园人数与平均停留时长。"
+        "植物园夜游"
       ]
     ]
   },
@@ -10081,18 +9512,15 @@ const records: Record<string, Documentation> = {
     "cases": [
       [
         "TentParallel",
-        "帐篷选型",
-        "按承重预算筛选帐篷，调整维度顺序并比较装备。"
+        "帐篷选型"
       ],
       [
         "SwimParallel",
-        "泳池测试",
-        "选择泳姿和泳道，对比各分段成绩与划水次数。"
+        "泳池测试"
       ],
       [
         "OrchardParallel",
-        "果园巡检",
-        "按糖度区间筛选样本，查看地块、含水率和成熟度。"
+        "果园巡检"
       ]
     ]
   },
@@ -10153,18 +9581,15 @@ const records: Record<string, Documentation> = {
     "cases": [
       [
         "RadioCloud",
-        "电台来信",
-        "切换节目，点选听众来信中的关键词，阅读相关摘录。"
+        "电台来信"
       ],
       [
         "TrailCloud",
-        "游记索引",
-        "按地貌筛选目的地，从高频关键词找到对应的步道。"
+        "游记索引"
       ],
       [
         "VerseCloud",
-        "诗笺工坊",
-        "添加词条、调节字号权重或重新排版，制作自己的诗笺。"
+        "诗笺工坊"
       ]
     ]
   },
@@ -10220,18 +9645,15 @@ const records: Record<string, Documentation> = {
     "cases": [
       [
         "TideMapView",
-        "潮汐测站",
-        "切换潮位时刻，点选海湾分区查看监测读数。"
+        "潮汐测站"
       ],
       [
         "ParkMapView",
-        "湿地巡护",
-        "筛选巡护标记，放大水域查看观测站记录。"
+        "湿地巡护"
       ],
       [
         "IslandMapView",
-        "岛屿光伏",
-        "调节不同片区的太阳能装机量，比较各岛出力。"
+        "岛屿光伏"
       ]
     ]
   },
@@ -10287,18 +9709,15 @@ const records: Record<string, Documentation> = {
     "cases": [
       [
         "MailFlights",
-        "群岛空邮",
-        "切换分拨站，按线路追踪邮包流向。"
+        "群岛空邮"
       ],
       [
         "BirdFlights",
-        "候鸟迁飞",
-        "回放春秋季迁徙，比较双向路线与停歇数量。"
+        "候鸟迁飞"
       ],
       [
         "RescueFlights",
-        "海湾救援",
-        "调整调度中心和补给量，选择航线查看物资分配。"
+        "海湾救援"
       ]
     ]
   },
@@ -10359,23 +9778,19 @@ const records: Record<string, Documentation> = {
     "cases": [
       [
         "AuroraBase",
-        "极光观测站",
-        "切换观测站和日期，联动八种图表，追踪拍摄、筛选和归档并导出周报。"
+        "极光观测站"
       ],
       [
         "PoolHeat",
-        "泳道预约",
-        "点选泳道与时段，查看剩余名额、预约或撤销。"
+        "泳道预约"
       ],
       [
         "FocusHeat",
-        "自习时段",
-        "按周对照专注分钟数，编辑任一时段并查看累计变化。"
+        "自习时段"
       ],
       [
         "GreenHeat",
-        "温棚采光",
-        "改变遮阳比例，查看不同区域的光照和传感器缺测情况。"
+        "温棚采光"
       ]
     ]
   },
@@ -10436,18 +9851,15 @@ const records: Record<string, Documentation> = {
     "cases": [
       [
         "CabinTreemap",
-        "小屋改造",
-        "在两套改造方案间切换，展开房间查看各项用地。"
+        "小屋改造"
       ],
       [
         "VaultTreemap",
-        "照片归档",
-        "按年份查看相册空间，模拟压缩并核对节省容量。"
+        "照片归档"
       ],
       [
         "GardenTreemap",
-        "屋顶菜园",
-        "调节菜畦面积，在作物与品种间逐级查看分配。"
+        "屋顶菜园"
       ]
     ]
   },
@@ -10513,18 +9925,15 @@ const records: Record<string, Documentation> = {
     "cases": [
       [
         "GalaxySunburst",
-        "星系巡礼",
-        "选择星区并逐级探索恒星与行星的观测记录。"
+        "星系巡礼"
       ],
       [
         "LibrarySunburst",
-        "阅读年轮",
-        "切换季度和统计口径，查看不同门类的阅读构成。"
+        "阅读年轮"
       ],
       [
         "BlendSunburst",
-        "拼配茶室",
-        "调节茶底占比，查看每种茶叶与花材的用量。"
+        "拼配茶室"
       ]
     ]
   },
@@ -10590,18 +9999,15 @@ const records: Record<string, Documentation> = {
     "cases": [
       [
         "RiverSankey",
-        "溪谷分水",
-        "调节引水比例，沿水渠查看各片灌区的分水量。"
+        "溪谷分水"
       ],
       [
         "NightSankey",
-        "夜班换乘",
-        "切换末班车与加班车，追踪不同站点的换乘客流。"
+        "夜班换乘"
       ],
       [
         "PaperSankey",
-        "再生纸厂",
-        "调整回收率，比较再生纸、包装和损耗的去向。"
+        "再生纸厂"
       ]
     ]
   },
@@ -10667,18 +10073,15 @@ const records: Record<string, Documentation> = {
     "cases": [
       [
         "OrbitGraph",
-        "深空中继",
-        "切换通信拓扑，拖动中继星整理观测网络。"
+        "深空中继"
       ],
       [
         "CastGraph",
-        "剧团群像",
-        "筛选剧目和工种，查看成员的合作场次。"
+        "剧团群像"
       ],
       [
         "MeadowGraph",
-        "草甸食物网",
-        "切换季节，沿箭头查看食物来源和捕食者。"
+        "草甸食物网"
       ]
     ]
   },
@@ -10734,18 +10137,15 @@ const records: Record<string, Documentation> = {
     "cases": [
       [
         "PulseBoxes",
-        "跑道计时",
-        "对照三组跑者的单圈用时，检查离群点和训练前后的稳定性。"
+        "跑道计时"
       ],
       [
         "StudioBoxes",
-        "陶瓷质检",
-        "选择烧制批次，查看杯口直径分布和公差内的比例。"
+        "陶瓷质检"
       ],
       [
         "CloudBoxes",
-        "云端延迟",
-        "切换高峰与低峰，比较各节点的延迟分布和异常请求。"
+        "云端延迟"
       ]
     ]
   },
@@ -10801,18 +10201,15 @@ const records: Record<string, Documentation> = {
     "cases": [
       [
         "WeatherCandles",
-        "海岛温差",
-        "平移观测窗口，核对每日早晚气温与最高、最低温。"
+        "海岛温差"
       ],
       [
         "AuctionCandles",
-        "花市行情",
-        "按周回看鲜花模拟报价，切换均线并对照成交量。"
+        "花市行情"
       ],
       [
         "PowerCandles",
-        "电网回放",
-        "逐时播放用电负荷，跟踪时段峰谷和移动平均线。"
+        "电网回放"
       ]
     ]
   },
@@ -10868,18 +10265,15 @@ const records: Record<string, Documentation> = {
     "cases": [
       [
         "TankFalls",
-        "雨水花园",
-        "调节灌溉用水，检查从清晨到傍晚的蓄水量。"
+        "雨水花园"
       ],
       [
         "TripFalls",
-        "远行手账",
-        "选择出行方案并调整住宿天数，查看预算结余。"
+        "远行手账"
       ],
       [
         "CutFalls",
-        "纪录片剪辑",
-        "试剪片段或撤销剪辑，检查成片时长和目标差距。"
+        "纪录片剪辑"
       ]
     ]
   },
@@ -10940,23 +10334,19 @@ const records: Record<string, Documentation> = {
     "cases": [
       [
         "TideFest",
-        "潮音音乐节",
-        "切换演出日、回放人流，查看舞台、体验和入场数据并下载当日报表。"
+        "潮音音乐节"
       ],
       [
         "CableLine",
-        "缆车气象台",
-        "切换山谷与山顶气温，选中时刻查看缆车窗外的天气。"
+        "缆车气象台"
       ],
       [
         "TrackLine",
-        "接力训练",
-        "逐圈对比两队用时，找出领先变化。"
+        "接力训练"
       ],
       [
         "SensorLine",
-        "温室探头",
-        "模拟信号丢失，补齐缺失记录并查看恢复后的曲线。"
+        "温室探头"
       ]
     ]
   },
@@ -11047,18 +10437,15 @@ const records: Record<string, Documentation> = {
     "cases": [
       [
         "RailBars",
-        "车站客流",
-        "切换工作日与周末，横竖对照早晚客流高峰。"
+        "车站客流"
       ],
       [
         "BalanceBars",
-        "水库收支",
-        "调节每日放水量，对照正负柱和水库余量，定位亏损最大的一天。"
+        "水库收支"
       ],
       [
         "BooksBars",
-        "书架月报",
-        "按借阅总量排序，横向对比图书占比，切换分组、堆叠和百分比。"
+        "书架月报"
       ]
     ]
   },
@@ -11114,18 +10501,15 @@ const records: Record<string, Documentation> = {
     "cases": [
       [
         "ScentPie",
-        "调香工作室",
-        "选择一种香调并调节用量，观察香调比例和配方总量。"
+        "调香工作室"
       ],
       [
         "DayPie",
-        "时间切片",
-        "切换工作日与休息日，比较各项活动的时长和占比。"
+        "时间切片"
       ],
       [
         "ReefPie",
-        "珊瑚普查",
-        "按海域查看珊瑚类型，切换实心与环形布局。"
+        "珊瑚普查"
       ]
     ]
   },
@@ -11181,18 +10565,15 @@ const records: Record<string, Documentation> = {
     "cases": [
       [
         "PeakArea",
-        "山径海拔",
-        "选择徒步路线，移动定位点核对高度与已行里程。"
+        "山径海拔"
       ],
       [
         "GridArea",
-        "绿电调度",
-        "叠加太阳能与风力发电，调节云量观察总出力。"
+        "绿电调度"
       ],
       [
         "SoundArea",
-        "排练混音",
-        "调节两轨音量，在叠加与独奏间查看音量包络。"
+        "排练混音"
       ]
     ]
   },
@@ -11253,18 +10634,15 @@ const records: Record<string, Documentation> = {
     "cases": [
       [
         "RoastScatter",
-        "手冲实验",
-        "切换咖啡豆，对照萃取时长与盲测评分，挑选一杯查看冲煮参数。"
+        "手冲实验"
       ],
       [
         "SprintScatter",
-        "跑步训练",
-        "对照配速与心率，按训练类型筛选，查看每次跑步记录。"
+        "跑步训练"
       ],
       [
         "KiteScatter",
-        "风筝试飞",
-        "调节风速并记录新一次试飞，用气泡大小比较留空时间。"
+        "风筝试飞"
       ]
     ]
   },
@@ -11320,18 +10698,15 @@ const records: Record<string, Documentation> = {
     "cases": [
       [
         "LensRadar",
-        "镜头档案",
-        "在三支镜头中切换比较对象，查看各项表现。"
+        "镜头档案"
       ],
       [
         "PaddleRadar",
-        "划艇训练",
-        "切换训练周，选择一个维度核对与目标的差距。"
+        "划艇训练"
       ],
       [
         "MusicRadar",
-        "音色实验室",
-        "切换音色预设，点选维度调节参数，制作个人音色图。"
+        "音色实验室"
       ]
     ]
   },
@@ -11382,18 +10757,15 @@ const records: Record<string, Documentation> = {
     "cases": [
       [
         "AuditionFunnel",
-        "乐团招募",
-        "切换声部，选择选拔阶段查看留存人数。"
+        "乐团招募"
       ],
       [
         "FilmFunnel",
-        "胶片暗房",
-        "调整底片筛选标准，推算最终入选的照片数。"
+        "胶片暗房"
       ],
       [
         "TrailFunnel",
-        "山径接力",
-        "比较两条路线，找出完赛人数降幅最大的一站。"
+        "山径接力"
       ]
     ]
   },
@@ -11439,18 +10811,15 @@ const records: Record<string, Documentation> = {
     "cases": [
       [
         "RailGauge",
-        "驾驶模拟",
-        "选择运行档位，观察车速变化，在限速前制动。"
+        "驾驶模拟"
       ],
       [
         "TunerGauge",
-        "琴弦校音",
-        "切换琴弦并微调音分，观察指针回到中央。"
+        "琴弦校音"
       ],
       [
         "RoverGauge",
-        "月面巡游",
-        "规划探测车行程，调整负载并预留返航电量。"
+        "月面巡游"
       ]
     ]
   },
@@ -11491,18 +10860,15 @@ const records: Record<string, Documentation> = {
     "cases": [
       [
         "PotteryBoard",
-        "陶艺工坊",
-        "把器物从拉坯送到上釉和入窑，看看这批作品还差几件。"
+        "陶艺工坊"
       ],
       [
         "ClimbBoard",
-        "抱石路线",
-        "按挑战进度整理岩点线路，置顶下一条想攀登的路线。"
+        "抱石路线"
       ],
       [
         "PitchBoard",
-        "选题晨会",
-        "新增选题，按采写进度跨列移动，撤销最近一次调整。"
+        "选题晨会"
       ]
     ]
   },
@@ -11543,18 +10909,15 @@ const records: Record<string, Documentation> = {
     "cases": [
       [
         "BloomGantt",
-        "花期日历",
-        "拖动花期，拉长或缩短色带，寻找百花同开的日子。"
+        "花期日历"
       ],
       [
         "SoundGantt",
-        "录音棚排期",
-        "调整预约日期和时长，找出同一录音棚的档期冲突。"
+        "录音棚排期"
       ],
       [
         "TrailGantt",
-        "步道修复",
-        "更新各段施工进度，切换日期密度，核对开放日。"
+        "步道修复"
       ]
     ]
   },
@@ -11595,18 +10958,15 @@ const records: Record<string, Documentation> = {
     "cases": [
       [
         "KilnFlow",
-        "陶窑开炉",
-        "逐步模拟烧制，按窑温分流到保温或冷却。"
+        "陶窑开炉"
       ],
       [
         "PatchFlow",
-        "声音接线台",
-        "从音源接入效果器，再连到音箱，试试断开线路。"
+        "声音接线台"
       ],
       [
         "RescueFlow",
-        "海龟救护站",
-        "拖动节点规划救护路径，修改站名并切换吸附间距。"
+        "海龟救护站"
       ]
     ]
   },
@@ -11652,18 +11012,15 @@ const records: Record<string, Documentation> = {
     "cases": [
       [
         "TideMap",
-        "潮间带笔记",
-        "展开岩礁和潮池，在选中的分支记录新物种。"
+        "潮间带笔记"
       ],
       [
         "PlotMap",
-        "灯塔谜案",
-        "切换构图方向，从线索节点解锁完整故事。"
+        "灯塔谜案"
       ],
       [
         "BrewMap",
-        "咖啡风味轮",
-        "折叠风味家族，挑选香气，生成一张品鉴卡。"
+        "咖啡风味轮"
       ]
     ]
   },
@@ -11704,18 +11061,15 @@ const records: Record<string, Documentation> = {
     "cases": [
       [
         "PolicyDiff",
-        "制度审校",
-        "切换待审条款，分别接受或保留原文，查看已处理数量与当前结果。"
+        "制度审校"
       ],
       [
         "ReplyDiff",
-        "回复草稿",
-        "实时编辑客服回复，对照称谓、时间和联络方式变化，确认后装入待发送草稿。"
+        "回复草稿"
       ],
       [
         "PublishDiff",
-        "发布核对",
-        "对照两版更新说明，勾选核对清单解锁操作，复查后可变更决定。"
+        "发布核对"
       ]
     ]
   },
@@ -11851,83 +11205,67 @@ const records: Record<string, Documentation> = {
     "cases": [
       [
         "JournalList",
-        "阅读清单",
-        "收藏文章，筛选收藏并标记阅读状态。"
+        "阅读清单"
       ],
       [
         "TrackList",
-        "排练曲目",
-        "置顶一首曲子，移除曲目后还原曲序。"
+        "排练曲目"
       ],
       [
         "ParcelList",
-        "寄件清单",
-        "添加待寄物品，全部移除后查看空状态。"
+        "寄件清单"
       ],
       [
         "SetlistSort",
-        "演出曲序",
-        "拖动曲目安排开场，切换舞台配色。"
+        "演出曲序"
       ],
       [
         "HikeSort",
-        "徒步路书",
-        "重排途经站，观察路线和里程变化。"
+        "徒步路书"
       ],
       [
         "PosterSort",
-        "海报图层",
-        "调整插画的遮挡关系，锁定满意的顺序。"
+        "海报图层"
       ],
       [
         "ValleyTrain",
-        "山野列车",
-        "组合八个组件，挑选目的地，安排并下载旅行计划。"
+        "山野列车"
       ],
       [
         "AtlasVirtual",
-        "星图索引",
-        "浏览一万条模拟记录，快速跳到中段或末尾。"
+        "星图索引"
       ],
       [
         "RosterVirtual",
-        "志愿者名册",
-        "按姓名查找志愿者，逐个签到。"
+        "志愿者名册"
       ],
       [
         "SwatchVirtual",
-        "色卡档案",
-        "切换色系，滚动取色并查看搭配效果。"
+        "色卡档案"
       ],
       [
         "FeedbackGroups",
-        "调研反馈",
-        "按主题整理建议，选择反馈标记已跟进，切换到待办视图查看余量。"
+        "调研反馈"
       ],
       [
         "PackingGroups",
-        "行前核对",
-        "按行李类型分组，折叠后保留勾选结果，联动打包进度。"
+        "行前核对"
       ],
       [
         "ReleaseGroups",
-        "版本归档",
-        "一次展开一个月份，选中版本查看说明。已下线版本只供查阅。"
+        "版本归档"
       ],
       [
         "ContactIndex",
-        "团队通讯录",
-        "用首字母快速定位联系人，输入姓名或部门缩小范围，查看分机。"
+        "团队通讯录"
       ],
       [
         "CityIndex",
-        "城市速查",
-        "为出发和到达城市分别选址，按地区跳转，自动禁用相同城市。"
+        "城市速查"
       ],
       [
         "ChapterIndex",
-        "章节定位",
-        "按章节跳转，切换阅读条目同步更新阅读位置和进度。"
+        "章节定位"
       ]
     ]
   },
@@ -11973,18 +11311,15 @@ const records: Record<string, Documentation> = {
     "cases": [
       [
         "GardenInfinite",
-        "植物图鉴",
-        "滚动加载更多植物并收藏喜欢的品种。"
+        "植物图鉴"
       ],
       [
         "PostInfinite",
-        "旅行来信",
-        "模拟取信失败，手动重试后继续收取。"
+        "旅行来信"
       ],
       [
         "RadioInfinite",
-        "深夜电台",
-        "切换自动与手动加载，把节目加入待听。"
+        "深夜电台"
       ]
     ]
   },
@@ -12090,48 +11425,39 @@ const records: Record<string, Documentation> = {
     "cases": [
       [
         "EnergyStatistic",
-        "家庭用电",
-        "切换统计周期，查看高峰用电量。"
+        "家庭用电"
       ],
       [
         "SeatsStatistic",
-        "剧场余座",
-        "分层查看余座，临时留位再释放。"
+        "剧场余座"
       ],
       [
         "HarvestStatistic",
-        "果园采收",
-        "采摘不同水果，在克与千克之间换算。"
+        "果园采收"
       ],
       [
         "BookingTrend",
-        "预约趋势",
-        "切换上午与下午场次，选中某天查看还可预约的座位。"
+        "预约趋势"
       ],
       [
         "EnergyTrend",
-        "能耗追踪",
-        "比较节能改造前后的读数，用键盘查看各时段耗电量。"
+        "能耗追踪"
       ],
       [
         "WaitTrend",
-        "候诊时间",
-        "为实时队列补入新读数，观察从零开始、持平和回落。"
+        "候诊时间"
       ],
       [
         "CourseDistribution",
-        "课程反馈",
-        "切换课程，点选分数查看对应的反馈原文。"
+        "课程反馈"
       ],
       [
         "ReferralDistribution",
-        "推荐意愿",
-        "在 0–10 分范围内投票，查看分布并撤回最新一票。"
+        "推荐意愿"
       ],
       [
         "ReviewDistribution",
-        "数据校对",
-        "切换量表，观察空数据、超范围值及小数对统计的影响。"
+        "数据校对"
       ]
     ]
   },
@@ -12172,23 +11498,19 @@ const records: Record<string, Documentation> = {
     "cases": [
       [
         "PaperMuseum",
-        "纸上美术馆",
-        "组合八个组件，拖动调整画幅、选画收藏，下载专属导览卡。"
+        "纸上美术馆"
       ],
       [
         "NoteQR",
-        "便笺传递",
-        "写一张多行便笺，选取墨色并下载二维码。"
+        "便笺传递"
       ],
       [
         "EntryQR",
-        "访客通行",
-        "模拟参观码过期、加载和刷新。"
+        "访客通行"
       ],
       [
         "MeetQR",
-        "活动分享",
-        "选择活动，决定扫码时是否包含准备事项。"
+        "活动分享"
       ]
     ]
   },
@@ -12229,18 +11551,15 @@ const records: Record<string, Documentation> = {
     "cases": [
       [
         "PosterWatermark",
-        "海报打样",
-        "切换样张标识，调整深浅并对照原稿。"
+        "海报打样"
       ],
       [
         "DraftWatermark",
-        "校样批注",
-        "隔着水印勾选校对项，查看稿件状态变化。"
+        "校样批注"
       ],
       [
         "TeamWatermark",
-        "分发样张",
-        "切换收件人和版次，检查双行署名与间距。"
+        "分发样张"
       ]
     ]
   },
@@ -12476,103 +11795,83 @@ const records: Record<string, Documentation> = {
     "cases": [
       [
         "FileLibrary",
-        "团队文件",
-        "切换目录、添加文件和撤销移除"
+        "团队文件"
       ],
       [
         "ProjectTable",
-        "项目进度",
-        "排序并更新项目状态"
+        "项目进度"
       ],
       [
         "MemberTable",
-        "成员权限",
-        "批量调整成员权限"
+        "成员权限"
       ],
       [
         "SearchTable",
-        "资源搜索",
-        "按关键字筛选，体验空状态"
+        "资源搜索"
       ],
       [
         "DispatchTable",
-        "配送调度",
-        "勾选待派订单，按站点筛选并批量派送，已签收的订单自动锁定。"
+        "配送调度"
       ],
       [
         "StockTable",
-        "仓库盘点",
-        "横向对照多个仓库时固定货品与总计，向下滚动时保留表头。"
+        "仓库盘点"
       ],
       [
         "LayoutTable",
-        "航班看板",
-        "拖动列把手和分隔线，或用方向键调整顺序和宽度，一键恢复布局。"
+        "航班看板"
       ],
       [
         "LedgerTable",
-        "门店账簿",
-        "按城市和渠道组合筛选，查看分组表头下随结果变化的汇总。"
+        "门店账簿"
       ],
       [
         "SettlementTable",
-        "工时结算",
-        "按项目纵向合并相同项，横向合并小计标签，切换项目核对工时。"
+        "工时结算"
       ],
       [
         "TableWorkspaces",
-        "我的工作视图",
-        "组合多列排序，隐藏低频字段，展开项目详情。保存不同列宽、行高与筛选条件并来回切换。"
+        "我的工作视图"
       ],
       [
         "ForestTable",
-        "森林样地",
-        "展开林带和样方，按株数比较同层记录。"
+        "森林样地"
       ],
       [
         "StudioTable",
-        "工作室文件",
-        "收藏作品并筛选，保留上层文件夹。"
+        "工作室文件"
       ],
       [
         "OrchestraTable",
-        "乐团编制",
-        "展开声部，查看仍需补齐的乐手。"
+        "乐团编制"
       ],
       [
         "RecipeTable",
-        "烘焙配方",
-        "调整材料重量，验证数值并查看配方变化。"
+        "烘焙配方"
       ],
       [
         "RelayTable",
-        "接力名单",
-        "编辑队员姓名，锁定名单后停止编辑。"
+        "接力名单"
       ],
       [
         "ReadingTable",
-        "阅读计划",
-        "编辑每日分钟数，试试取消和保存。"
+        "阅读计划"
       ],
       [
         "TablePasteGrid",
-        "批量更新排班",
-        "选择矩形区域，粘贴多行工时，逐格检查数值与每天总工时。整批通过后一次写入。"
+        "批量更新排班"
       ],
       [
         "StarTable",
-        "巡天星表",
-        "浏览三万条模拟星表数据，定位末行并按星等排序。"
+        "巡天星表"
       ],
       [
         "DiveTable",
-        "深海采样",
-        "按深度定位采样点，筛选低温记录。"
+        "深海采样"
       ],
       [
         "FrameTable",
-        "胶片索引",
-        "从一万帧胶片中收藏想要的画面。"
+        "胶片索引"
       ]
     ]
   },
@@ -12613,23 +11912,19 @@ const records: Record<string, Documentation> = {
     "cases": [
       [
         "PrintWorkshop",
-        "版画工坊",
-        "挑一幅版画，制作带活动时段和手写落款的邀请函。"
+        "版画工坊"
       ],
       [
         "PoemWall",
-        "诗句墙",
-        "展开诗笺读全文，切换栏数观察卡片移动。"
+        "诗句墙"
       ],
       [
         "IdeaWall",
-        "灵感便笺",
-        "新建或移除彩色便笺，观察空位自动补齐。"
+        "灵感便笺"
       ],
       [
         "PostcardWall",
-        "旅行相册",
-        "按风景分类筛选画片，收藏喜欢的目的地。"
+        "旅行相册"
       ]
     ]
   },
@@ -12725,48 +12020,39 @@ const records: Record<string, Documentation> = {
     "cases": [
       [
         "SeaPost",
-        "海风邮局",
-        "写寄语、选邮戳和纪念日期，生成明信片"
+        "海风邮局"
       ],
       [
         "AgendaCalendar",
-        "日程安排",
-        "查看当天任务，标记进度"
+        "日程安排"
       ],
       [
         "PracticeCalendar",
-        "练习打卡",
-        "记录练习并回顾打卡日期"
+        "练习打卡"
       ],
       [
         "ShowCalendar",
-        "展览日历",
-        "选择有余位的展览场次并预约"
+        "展览日历"
       ],
       [
         "StudioSchedule",
-        "工作室排期",
-        "按周查看并行会议，点选空白小时添加预约，也可撤销临时预约。"
+        "工作室排期"
       ],
       [
         "CampusSchedule",
-        "校园活动月历",
-        "按类别筛选全天活动，切换日期，查看跨日展览与活动地点。"
+        "校园活动月历"
       ],
       [
         "ShiftSchedule",
-        "交接班时间轴",
-        "按天检查跨夜班次和交接时段，选择日程后记录交接状态。"
+        "交接班时间轴"
       ],
       [
         "YearPlanner",
-        "年度制作计划",
-        "查看全年忙闲分布和每月日程数，点击进入月视图。"
+        "年度制作计划"
       ],
       [
         "ResourcePlanner",
-        "场地排期与冲突检查",
-        "按场地分栏，跨列拖动或键盘调整预约，支持撤销。"
+        "场地排期与冲突检查"
       ]
     ]
   },
@@ -12807,18 +12093,15 @@ const records: Record<string, Documentation> = {
     "cases": [
       [
         "MemberDescriptions",
-        "成员档案",
-        "切换成员，按需显示联系方式"
+        "成员档案"
       ],
       [
         "LensDescriptions",
-        "拍摄参数",
-        "切换风景照片，展开镜头信息"
+        "拍摄参数"
       ],
       [
         "TrainDescriptions",
-        "列车行程",
-        "预览备选车次并确认更换"
+        "列车行程"
       ]
     ]
   },
@@ -12854,18 +12137,15 @@ const records: Record<string, Documentation> = {
     "cases": [
       [
         "TeaCountdown",
-        "泡茶计时",
-        "按茶叶设置冲泡时长，随时暂停"
+        "泡茶计时"
       ],
       [
         "StageCountdown",
-        "上台预备",
-        "倒数后打开演讲提示卡"
+        "上台预备"
       ],
       [
         "QuizCountdown",
-        "限时答题",
-        "倒数内选择答案并查看解析"
+        "限时答题"
       ]
     ]
   },
@@ -12966,78 +12246,63 @@ const records: Record<string, Documentation> = {
     "cases": [
       [
         "FileTree",
-        "项目文件",
-        "切换目录，预览文件内容"
+        "项目文件"
       ],
       [
         "TeamTree",
-        "团队名录",
-        "按部门查看团队成员"
+        "团队名录"
       ],
       [
         "GuideTree",
-        "课程目录",
-        "查看章节并更新学习进度"
+        "课程目录"
       ],
       [
         "LazyLibrary",
-        "按需展开资料库",
-        "首次打开目录加载子节点，收起再展开时复用已加载内容。"
+        "按需展开资料库"
       ],
       [
         "VirtualArchive",
-        "大型归档目录",
-        "在上万条记录中滚动，使用 Home 和 End 跳转首尾。"
+        "大型归档目录"
       ],
       [
         "EditDirectory",
-        "维护目录结构",
-        "重命名节点或复制整个分支，原始节点保持独立。"
+        "维护目录结构"
       ],
       [
         "ChaptersTree",
-        "绘本目录",
-        "整理卷与章节，把故事移动到另一卷。"
+        "绘本目录"
       ],
       [
         "ArchiveTree",
-        "灵感归档",
-        "把散落的素材放进文件夹，核对条目数量。"
+        "灵感归档"
       ],
       [
         "CastTree",
-        "剧组分工",
-        "调整小组成员，保留已锁定的分工。"
+        "剧组分工"
       ],
       [
         "PermissionTree",
-        "角色权限",
-        "切换角色，按模块批量授权，保留系统锁定的权限并保存调整。"
+        "角色权限"
       ],
       [
         "ShipmentTree",
-        "分仓备货",
-        "从不同仓库选取物料，搜索货品并汇总待发件数和重量。"
+        "分仓备货"
       ],
       [
         "SubscriptionTree",
-        "消息订阅",
-        "按独立节点订阅汇总与明细，提交或重置表单。"
+        "消息订阅"
       ],
       [
         "StudioOrg",
-        "工作室名录",
-        "浏览各组成员和岗位，集中展开或收起部门，查看联系方式。"
+        "工作室名录"
       ],
       [
         "ShiftOrg",
-        "值班调度",
-        "切换早晚班，在当班人员中指定联络人。"
+        "值班调度"
       ],
       [
         "CouncilOrg",
-        "审批路径",
-        "选择申请部门，查看逐级复核路径，沿层级返回上级。"
+        "审批路径"
       ]
     ]
   },
@@ -13068,18 +12333,15 @@ const records: Record<string, Documentation> = {
     "cases": [
       [
         "HelpCollapse",
-        "常见问题",
-        "搜索问题，展开查看答案"
+        "常见问题"
       ],
       [
         "ProfileCollapse",
-        "个人资料",
-        "切换分组，保留编辑草稿"
+        "个人资料"
       ],
       [
         "ReviewCollapse",
-        "验收清单",
-        "逐组核对，展开或收起全部"
+        "验收清单"
       ]
     ]
   },
@@ -13115,18 +12377,15 @@ const records: Record<string, Documentation> = {
     "cases": [
       [
         "VersionTimeline",
-        "版本记录",
-        "切换时间顺序，只看重要修订"
+        "版本记录"
       ],
       [
         "AgendaTimeline",
-        "日程打卡",
-        "完成练习，跟随当前节点或撤销"
+        "日程打卡"
       ],
       [
         "IncidentTimeline",
-        "故障恢复",
-        "逐步排查、模拟回滚与验证恢复"
+        "故障恢复"
       ]
     ]
   },
@@ -13167,23 +12426,19 @@ const records: Record<string, Documentation> = {
     "cases": [
       [
         "CloudGallery",
-        "云上画廊",
-        "切换展品、收藏作品和回看足迹"
+        "云上画廊"
       ],
       [
         "TravelCarousel",
-        "旅行画册",
-        "翻阅山海插画，收藏旅行目的地"
+        "旅行画册"
       ],
       [
         "GuideCarousel",
-        "入门指引",
-        "逐页了解操作，再次查看引导"
+        "入门指引"
       ],
       [
         "PaletteCarousel",
-        "配色轮播",
-        "暂停自动播放，应用或还原配色"
+        "配色轮播"
       ]
     ]
   },
@@ -13193,7 +12448,7 @@ const records: Record<string, Documentation> = {
       [
         "src / title",
         "string",
-        "媒体地址和播放标题。示例媒体可从 yuani/media 导入。"
+        "媒体地址和播放标题。由应用提供媒体资源。"
       ],
       [
         "subtitle",
@@ -13254,18 +12509,15 @@ const records: Record<string, Documentation> = {
     "cases": [
       [
         "RecordShelf",
-        "唱片架",
-        "挑选一张唱片，播放时观察唱片转动和唱针落下。"
+        "唱片架"
       ],
       [
         "SoundMarks",
-        "声音书签",
-        "在喜欢的片段添加书签，点按书签回听。"
+        "声音书签"
       ],
       [
         "LoopPractice",
-        "听音练习",
-        "设置起止点，循环练习指定小节。"
+        "听音练习"
       ]
     ]
   },
@@ -13275,7 +12527,7 @@ const records: Record<string, Documentation> = {
       [
         "src / title",
         "string",
-        "媒体地址和播放标题。示例媒体可从 yuani/media 导入。"
+        "媒体地址和播放标题。由应用提供媒体资源。"
       ],
       [
         "subtitle",
@@ -13341,23 +12593,19 @@ const records: Record<string, Documentation> = {
     "cases": [
       [
         "FireflyCinema",
-        "萤火放映室",
-        "重排片单、试听配乐、编辑字幕和片尾，保存专属放映单。"
+        "萤火放映室"
       ],
       [
         "LakeFilm",
-        "月下行舟",
-        "切换双语字幕，按章节回看湖上夜航。"
+        "月下行舟"
       ],
       [
         "TrainFrames",
-        "晴空列车",
-        "暂停并逐帧观察列车，标记喜欢的画面。"
+        "晴空列车"
       ],
       [
         "FilmShelf",
-        "随身影院",
-        "切换内置影片或导入本地视频，记录播放位置。"
+        "随身影院"
       ]
     ]
   },
@@ -13393,18 +12641,15 @@ const records: Record<string, Documentation> = {
     "cases": [
       [
         "ParcelJson",
-        "物流追踪",
-        "切换包裹，沿轨迹展开数组，复制某个站点的状态。"
+        "物流追踪"
       ],
       [
         "ThemeJson",
-        "主题变量",
-        "切换亮色与夜间配置，点选颜色字段查看对应色样。"
+        "主题变量"
       ],
       [
         "InspectJson",
-        "响应检查",
-        "粘贴并解析 JSON，修复错误后再检查嵌套的响应字段。"
+        "响应检查"
       ]
     ]
   },
@@ -13445,18 +12690,15 @@ const records: Record<string, Documentation> = {
     "cases": [
       [
         "RevisionDiff",
-        "编辑校样",
-        "检查活动通知的费用和日期变更，逐处核对后接受修订。"
+        "编辑校样"
       ],
       [
         "ReleaseDiff",
-        "配置变更",
-        "切换候选版本，跳转至下一处修改并展开相同行。"
+        "配置变更"
       ],
       [
         "LocaleDiff",
-        "文案比对",
-        "编辑按钮文案与提示语，实时查看新增、删除和替换。"
+        "文案比对"
       ]
     ]
   },
@@ -13497,18 +12739,15 @@ const records: Record<string, Documentation> = {
     "cases": [
       [
         "CoastCompare",
-        "海岸调色",
-        "拖动滑块比较同一海岸的冷暖色调，换个方向查看天空与海面。"
+        "海岸调色"
       ],
       [
         "PlanCompare",
-        "空间改造",
-        "切换平面布局方案，同步放大两张图核对家具与通道。"
+        "空间改造"
       ],
       [
         "LightCompare",
-        "灯光设计",
-        "用预设比例查看开灯前后，切换色温比较照明效果。"
+        "灯光设计"
       ]
     ]
   },
@@ -13549,18 +12788,15 @@ const records: Record<string, Documentation> = {
     "cases": [
       [
         "FolioFiles",
-        "印刷样册",
-        "翻阅双页 PDF，放大检查海报图案，下载选中的样册。"
+        "印刷样册"
       ],
       [
         "SurveyFiles",
-        "观测档案",
-        "切换表格、配置和说明文档，核对格式化结果与原文。"
+        "观测档案"
       ],
       [
         "LocalFiles",
-        "本地阅览室",
-        "拖入文件，在当前页面查看图片、文档或播放音视频。"
+        "本地阅览室"
       ]
     ]
   },
@@ -13611,28 +12847,23 @@ const records: Record<string, Documentation> = {
     "cases": [
       [
         "TeamAlbum",
-        "团队相册",
-        "翻看花卉插画，编辑相册和协作成员"
+        "团队相册"
       ],
       [
         "PhotoPreview",
-        "光影画册",
-        "在多幅风景之间切换、缩放和旋转"
+        "光影画册"
       ],
       [
         "PosterPreview",
-        "海报校对",
-        "检查海报细节并标记通过"
+        "海报校对"
       ],
       [
         "LocalPreview",
-        "本地图片",
-        "从本地选图，直接在浏览器预览"
+        "本地图片"
       ],
       [
         "ProofPreview",
-        "渐进预览和失败恢复",
-        "按需加载插画原图，试用备用源重试。"
+        "渐进预览和失败恢复"
       ]
     ]
   },
@@ -13673,23 +12904,19 @@ const records: Record<string, Documentation> = {
     "cases": [
       [
         "JazzNight",
-        "爵士之夜",
-        "跟随引导选场次，生成专属纪念票"
+        "爵士之夜"
       ],
       [
         "MapTour",
-        "徒步地图",
-        "跟随地标认识路线和收藏操作"
+        "徒步地图"
       ],
       [
         "MixerTour",
-        "声音工作台",
-        "了解音色、音量和试听控件"
+        "声音工作台"
       ],
       [
         "DeskTour",
-        "专注清单",
-        "学习添加、完成和归档任务"
+        "专注清单"
       ]
     ]
   },
@@ -13760,48 +12987,39 @@ const records: Record<string, Documentation> = {
     "cases": [
       [
         "InviteDialog",
-        "邀请成员",
-        "校验邮箱并分配角色"
+        "邀请成员"
       ],
       [
         "ConfirmDialog",
-        "移除确认",
-        "确认移除连接，再撤销操作"
+        "移除确认"
       ],
       [
         "HistoryDialog",
-        "版本历史",
-        "对比历史记录，恢复指定版本"
+        "版本历史"
       ],
       [
         "ScheduleMeeting",
-        "会议安排",
-        "在抽屉中编辑，弹窗中确认"
+        "会议安排"
       ],
       [
         "ReviewWindow",
-        "可调窗口与关闭校验",
-        "拖动、调整尺寸或全屏编辑。变更未保存时拦截关闭。"
+        "可调窗口与关闭校验"
       ],
       [
         "ProfileDrawer",
-        "成员资料",
-        "从右侧编辑并保存个人资料"
+        "成员资料"
       ],
       [
         "FilterDrawer",
-        "资料筛选",
-        "从左侧组合条件，更新列表"
+        "资料筛选"
       ],
       [
         "SettingsDrawer",
-        "阅读设置",
-        "从底部调整字号、行距与纸色"
+        "阅读设置"
       ],
       [
         "ShareSheet",
-        "底部动作面板",
-        "切换共享范围，禁用已选项，点遮罩取消。"
+        "底部动作面板"
       ]
     ]
   },
@@ -13852,18 +13070,15 @@ const records: Record<string, Documentation> = {
     "cases": [
       [
         "RemoveConfirm",
-        "移除成员",
-        "确认移除协作者，支持撤销"
+        "移除成员"
       ],
       [
         "ResetConfirm",
-        "重置排版",
-        "调整字号和行高，确认恢复默认值"
+        "重置排版"
       ],
       [
         "PublishConfirm",
-        "发布预告",
-        "编辑预告，确认发布或撤回"
+        "发布预告"
       ]
     ]
   },
@@ -13899,18 +13114,15 @@ const records: Record<string, Documentation> = {
     "cases": [
       [
         "MetricTips",
-        "图表读数",
-        "悬停比较，点击锁定日期"
+        "图表读数"
       ],
       [
         "ToolbarTips",
-        "排版工具",
-        "查看图标说明，调整排版"
+        "排版工具"
       ],
       [
         "ReviewerTips",
-        "评审人",
-        "查看成员状态并邀请评审"
+        "评审人"
       ]
     ]
   },
@@ -13951,18 +13163,15 @@ const records: Record<string, Documentation> = {
     "cases": [
       [
         "AuthorPopover",
-        "作者名片",
-        "悬停或点击查看作者，切换关注状态"
+        "作者名片"
       ],
       [
         "TagPopover",
-        "编辑标签",
-        "在浮层中多选并保存标签"
+        "编辑标签"
       ],
       [
         "SeatPopover",
-        "选座详情",
-        "查看座位信息，确认选座"
+        "选座详情"
       ]
     ]
   },
@@ -14003,18 +13212,15 @@ const records: Record<string, Documentation> = {
     "cases": [
       [
         "StorageAlert",
-        "空间预警",
-        "模拟清理空间，观察提示等级变化"
+        "空间预警"
       ],
       [
         "TransitAlert",
-        "出行提醒",
-        "关闭或恢复提醒，切换通行路线"
+        "出行提醒"
       ],
       [
         "ConflictAlert",
-        "版本冲突",
-        "比较两个版本，选择保留的内容"
+        "版本冲突"
       ]
     ]
   },
@@ -14050,18 +13256,15 @@ const records: Record<string, Documentation> = {
     "cases": [
       [
         "UndoToast",
-        "移除撤销",
-        "移出阅读清单，再撤销操作"
+        "移除撤销"
       ],
       [
         "ConnectionToast",
-        "离线重试",
-        "断开连接，点击消息重试"
+        "离线重试"
       ],
       [
         "BatchToast",
-        "批量检查",
-        "同时显示多条检查结果"
+        "批量检查"
       ]
     ]
   },
@@ -14107,18 +13310,15 @@ const records: Record<string, Documentation> = {
     "cases": [
       [
         "InviteNotice",
-        "协作邀请",
-        "在常驻通知中接受邀请"
+        "协作邀请"
       ],
       [
         "SyncNotice",
-        "同步重试",
-        "模拟同步失败，从错误通知中重试"
+        "同步重试"
       ],
       [
         "QueueNotice",
-        "提醒中心",
-        "堆叠多条消息，逐条标为已读"
+        "提醒中心"
       ]
     ]
   },
@@ -14169,53 +13369,43 @@ const records: Record<string, Documentation> = {
     "cases": [
       [
         "PhotoProgress",
-        "批量压缩",
-        "暂停、继续或重置模拟任务"
+        "批量压缩"
       ],
       [
         "CapacityProgress",
-        "席位用量",
-        "分配席位，查看接近上限的提醒"
+        "席位用量"
       ],
       [
         "ReadingGoal",
-        "阅读目标",
-        "记录阅读时长，达标后可撤销"
+        "阅读目标"
       ],
       [
         "PackingCircleProgress",
-        "行李清单",
-        "勾选物品，用圆环核对打包进度。"
+        "行李清单"
       ],
       [
         "PracticeCircleProgress",
-        "练琴打卡",
-        "标记练习日，比较练习天数与本周目标。"
+        "练琴打卡"
       ],
       [
         "TrailDashboardProgress",
-        "山径里程",
-        "按途经站点更新仪表盘，查看剩余路程。"
+        "山径里程"
       ],
       [
         "BatteryDashboardProgress",
-        "电量监测",
-        "模拟充放电，断开连接查看未知进度。"
+        "电量监测"
       ],
       [
         "SeatAllocation",
-        "会议室配额",
-        "切换楼层，选择部门查看预约明细并调整配额。"
+        "会议室配额"
       ],
       [
         "StorageBreakdown",
-        "空间占用",
-        "查看文件类型，清理缓存或撤销，观察剩余空间。"
+        "空间占用"
       ],
       [
         "SprintSplit",
-        "迭代分工",
-        "选择一组任务，推进到下一阶段，核对任务数。"
+        "迭代分工"
       ]
     ]
   },
@@ -14256,18 +13446,15 @@ const records: Record<string, Documentation> = {
     "cases": [
       [
         "ProfileSkeleton",
-        "成员资料",
-        "切换资料与占位，比较扫光效果"
+        "成员资料"
       ],
       [
         "FeedSkeleton",
-        "推荐阅读",
-        "逐条加载，暂停后继续"
+        "推荐阅读"
       ],
       [
         "ChartSkeleton",
-        "创作统计",
-        "模拟请求失败，重试后显示图表"
+        "创作统计"
       ]
     ]
   },
@@ -14308,18 +13495,15 @@ const records: Record<string, Documentation> = {
     "cases": [
       [
         "CoverSpinner",
-        "封面工坊",
-        "切换加载样式，绘制或取消封面"
+        "封面工坊"
       ],
       [
         "AudioSpinner",
-        "录音转写",
-        "暂停和继续模拟转写，逐句查看内容"
+        "录音转写"
       ],
       [
         "SyncSpinner",
-        "云笔记同步",
-        "切换响应速度，观察延迟出现的指示器"
+        "云笔记同步"
       ]
     ]
   },
@@ -14350,18 +13534,15 @@ const records: Record<string, Documentation> = {
     "cases": [
       [
         "ProjectEmpty",
-        "创建项目",
-        "新建第一个项目，支持撤销创建"
+        "创建项目"
       ],
       [
         "SearchEmpty",
-        "无匹配项",
-        "清空搜索，重新查找并收藏资源"
+        "无匹配项"
       ],
       [
         "InboxEmpty",
-        "消息清空",
-        "模拟收信，标为已读或撤销"
+        "消息清空"
       ]
     ]
   },
@@ -14397,32 +13578,28 @@ const records: Record<string, Documentation> = {
     "cases": [
       [
         "StarCamp",
-        "星野观测营",
-        "选择观测场次和装备，生成观星卡"
+        "星野观测营"
       ],
       [
         "PublishResult",
-        "投稿回执",
-        "核对回执，修改作品并重新提交"
+        "投稿回执"
       ],
       [
         "RetryResult",
-        "备份重试",
-        "查看中断详情并恢复备份"
+        "备份重试"
       ],
       [
         "AccessResult",
-        "权限申请",
-        "选择需要的权限，模拟申请和撤回"
+        "权限申请"
       ]
     ]
   }
 }
 export const controlDocs = records as Record<ControlId, Documentation>
-const variants: Record<string, Record<string, Documentation>> = {
+type Variant = { props: Documentation['props']; keys: string[] }
+const variants: Record<string, Record<string, Variant>> = {
   "Button": {
     "button": {
-      "intro": "按钮触发明确的动作。试试处理异步发布、确认归档，或在同一组工具中切换多种格式。",
       "props": [
         [
           "mode",
@@ -14455,26 +13632,13 @@ const variants: Record<string, Record<string, Documentation>> = {
           "切换型按钮用它表示已启用的格式，保留稳定的按钮名称。"
         ]
       ],
-      "cases": [
-        [
-          "PublishReport",
-          "异步发布",
-          "发布周报，等待完成后撤回"
-        ],
-        [
-          "ArchiveFile",
-          "二次确认",
-          "归档文件，取消或撤销操作"
-        ],
-        [
-          "EditorActions",
-          "格式工具",
-          "组合文字样式，再清除格式"
-        ]
+      "keys": [
+        "PublishReport",
+        "ArchiveFile",
+        "EditorActions"
       ]
     },
     "group": {
-      "intro": "把一组相关按钮连在一起。保留每个按钮的点击和按下状态，按方向键移动焦点，Home 与 End 跳到首尾。",
       "props": [
         [
           "mode",
@@ -14512,26 +13676,13 @@ const variants: Record<string, Record<string, Documentation>> = {
           "指向外层 fieldset。"
         ]
       ],
-      "cases": [
-        [
-          "MapGroup",
-          "港湾地图",
-          "切换地点，使用竖排按钮放大、缩小和还原地图。"
-        ],
-        [
-          "TypeGroup",
-          "题签排印",
-          "编辑题签文字，叠加粗体、斜体与下划线。"
-        ],
-        [
-          "MixerGroup",
-          "声景控制台",
-          "切换曲目并控制波形动画，模拟播放与暂停。"
-        ]
+      "keys": [
+        "MapGroup",
+        "TypeGroup",
+        "MixerGroup"
       ]
     },
     "split": {
-      "intro": "主按钮执行常用操作，右侧菜单提供其他选项。加载时两侧操作同时禁用。",
       "props": [
         [
           "mode",
@@ -14579,18 +13730,13 @@ const variants: Record<string, Record<string, Documentation>> = {
           "切换型按钮用它表示已启用的格式，保留稳定的按钮名称。"
         ]
       ],
-      "cases": [
-        [
-          "SplitAction",
-          "分裂按钮",
-          "直接发送校样，或从箭头菜单切换收件范围。发送时禁用两侧操作。"
-        ]
+      "keys": [
+        "SplitAction"
       ]
     }
   },
   "Badge": {
     "status": {
-      "intro": "用简短文字和颜色传达进度、数量或异常。试试从失败恢复、处理未读消息，或按状态筛选任务。",
       "props": [
         [
           "mode",
@@ -14613,26 +13759,13 @@ const variants: Record<string, Record<string, Documentation>> = {
           "需要播报动态结果时，给持续挂载的状态容器加上 status。"
         ]
       ],
-      "cases": [
-        [
-          "DeploymentStatus",
-          "构建状态",
-          "重试失败的构建，跟踪进度"
-        ],
-        [
-          "InboxCounts",
-          "未读计数",
-          "逐条或全部标为已读"
-        ],
-        [
-          "TaskFilters",
-          "任务筛选",
-          "切换状态，查看数量与空态"
-        ]
+      "keys": [
+        "DeploymentStatus",
+        "InboxCounts",
+        "TaskFilters"
       ]
     },
     "count": {
-      "intro": "在图标、头像旁显示数量或小圆点。超过上限时缩写数字，读屏仍能读到实际数量。不传子元素时可单独摆放。",
       "props": [
         [
           "mode",
@@ -14670,28 +13803,15 @@ const variants: Record<string, Record<string, Documentation>> = {
           "为徽标提供描述，例如未读消息数。"
         ]
       ],
-      "cases": [
-        [
-          "MessageBadge",
-          "未读会话",
-          "逐条或批量标记会话已读"
-        ],
-        [
-          "LimitBadge",
-          "待审队列",
-          "模拟任务增减，切换显示上限"
-        ],
-        [
-          "DotBadge",
-          "更新速览",
-          "查看新内容，逐项消除提示点"
-        ]
+      "keys": [
+        "MessageBadge",
+        "LimitBadge",
+        "DotBadge"
       ]
     }
   },
   "Tag": {
     "single": {
-      "intro": "用标签标记内容、切换选中状态或移除已选项。标签组支持单选、多选和折叠，收起后仍会提示隐藏的已选数量。",
       "props": [
         [
           "mode",
@@ -14739,21 +13859,12 @@ const variants: Record<string, Record<string, Documentation>> = {
           "禁用操作。标签组可用 name 和 form 提交已选项，每个启用的选项提交一次。"
         ]
       ],
-      "cases": [
-        [
-          "PackingTags",
-          "可关闭的行李标签",
-          "逐件核对出行物品，移除已装箱的物品，支持撤销。"
-        ],
-        [
-          "PriorityTags",
-          "可选的优先标记",
-          "用带图标和不同色调的单标签标记稿件，查看优先处理队列。"
-        ]
+      "keys": [
+        "PackingTags",
+        "PriorityTags"
       ]
     },
     "group": {
-      "intro": "按选项数组显示标签组。支持单选、多选、关闭和展开更多，可将当前选择用于业务筛选。",
       "props": [
         [
           "mode",
@@ -14801,23 +13912,14 @@ const variants: Record<string, Record<string, Documentation>> = {
           "禁用操作。标签组可用 name 和 form 提交已选项，每个启用的选项提交一次。"
         ]
       ],
-      "cases": [
-        [
-          "TopicTags",
-          "多选专题筛选",
-          "点选多个主题筛选阅读清单，用方向键切换标签焦点。"
-        ],
-        [
-          "SkillTags",
-          "折叠标签组",
-          "在技能库中选择培训方向，展开更多技能，切换单选和多选。"
-        ]
+      "keys": [
+        "TopicTags",
+        "SkillTags"
       ]
     }
   },
   "Avatar": {
     "single": {
-      "intro": "用照片、插画或姓名缩写标识成员。图片加载失败时保留备用内容，成员较多时可用头像组折叠和展开。",
       "props": [
         [
           "mode",
@@ -14850,21 +13952,12 @@ const variants: Record<string, Record<string, Documentation>> = {
           "右下角显示状态点，无障碍名称同步说明状态。"
         ]
       ],
-      "cases": [
-        [
-          "ProfileAvatar",
-          "个人名片",
-          "更换插画、形状或姓名缩写"
-        ],
-        [
-          "StatusAvatar",
-          "语音状态",
-          "切换在线状态，测试邀请反馈"
-        ]
+      "keys": [
+        "ProfileAvatar",
+        "StatusAvatar"
       ]
     },
     "group": {
-      "intro": "并排展示多位成员。设置最大显示数量，展开查看其余成员。",
       "props": [
         [
           "mode",
@@ -14882,23 +13975,14 @@ const variants: Record<string, Record<string, Documentation>> = {
           "默认显示 3 位成员，组内尺寸默认 36 像素。"
         ]
       ],
-      "cases": [
-        [
-          "GroupAvatar",
-          "项目成员",
-          "展开头像组并添加协作者"
-        ],
-        [
-          "ReviewGroupAvatar",
-          "设计评审",
-          "切换评审名单，展开头像组查看其余成员。"
-        ]
+      "keys": [
+        "GroupAvatar",
+        "ReviewGroupAvatar"
       ]
     }
   },
   "Typography": {
     "text": {
-      "intro": "统一标题、段落和辅助文字的字号与行高。可按行数截断长文、展开全文，或一键复制未截断的文本。",
       "props": [
         [
           "mode",
@@ -14936,26 +14020,13 @@ const variants: Record<string, Record<string, Documentation>> = {
           "复制文字。剪贴板不可用时选中内容供手动复制。"
         ]
       ],
-      "cases": [
-        [
-          "ReaderType",
-          "山间随笔",
-          "切换字号，展开文章并添加书签"
-        ],
-        [
-          "QuoteType",
-          "摘句卡片",
-          "标记金句，复制出处或换一句"
-        ],
-        [
-          "ProofType",
-          "文稿校对",
-          "逐条采纳修改建议，撤销上一次操作"
-        ]
+      "keys": [
+        "ReaderType",
+        "QuoteType",
+        "ProofType"
       ]
     },
     "highlight": {
-      "intro": "在纯文本里逐字查找关键词。按 Enter 跳到下一处，Shift + Enter 回到上一处，Esc 清空。可由外部搜索框控制。",
       "props": [
         [
           "mode",
@@ -14993,28 +14064,15 @@ const variants: Record<string, Record<string, Documentation>> = {
           "输入提示与无障碍名称。"
         ]
       ],
-      "cases": [
-        [
-          "FeedbackHighlights",
-          "回访原文",
-          "输入关键词或选择常用词，在反馈中循环查看命中位置。"
-        ],
-        [
-          "ManualHighlights",
-          "操作手册",
-          "区分大小写，按原样查找含括号、加号的代码片段。"
-        ],
-        [
-          "InterviewHighlights",
-          "访谈摘录",
-          "用统一的搜索框过滤多条访谈，并在每一条中高亮关键词。"
-        ]
+      "keys": [
+        "FeedbackHighlights",
+        "ManualHighlights",
+        "InterviewHighlights"
       ]
     }
   },
   "NumberKeyboard": {
     "integer": {
-      "intro": "用触屏按键或实体键盘录入整数。长按退格连续删除，确认时检查有效范围。",
       "props": [
         [
           "mode",
@@ -15057,16 +14115,11 @@ const variants: Record<string, Record<string, Documentation>> = {
           "关联标签、原生表单及字段名称，设置键盘容器样式。"
         ]
       ],
-      "cases": [
-        [
-          "InventoryKeyboard",
-          "库存盘点",
-          "输入实盘数量，计算并确认库存差额。"
-        ]
+      "keys": [
+        "InventoryKeyboard"
       ]
     },
     "decimal": {
-      "intro": "输入带小数点的数值，设置精度并限制可用范围。",
       "props": [
         [
           "mode",
@@ -15109,16 +14162,11 @@ const variants: Record<string, Record<string, Documentation>> = {
           "关联标签、原生表单及字段名称，设置键盘容器样式。"
         ]
       ],
-      "cases": [
-        [
-          "WeightKeyboard",
-          "净重称量",
-          "按三位小数调整重量，实时预览校准结果。"
-        ]
+      "keys": [
+        "WeightKeyboard"
       ]
     },
     "amount": {
-      "intro": "按金额录入，小数位和数值范围可配置，确认后再提交。",
       "props": [
         [
           "mode",
@@ -15161,18 +14209,13 @@ const variants: Record<string, Record<string, Documentation>> = {
           "关联标签、原生表单及字段名称，设置键盘容器样式。"
         ]
       ],
-      "cases": [
-        [
-          "CheckoutKeyboard",
-          "收款找零",
-          "快捷填入常用金额，核对实收和找零。"
-        ]
+      "keys": [
+        "CheckoutKeyboard"
       ]
     }
   },
   "Input": {
     "text": {
-      "intro": "输入框可以驱动搜索、校验和即时反馈。体验输入、清空、纠错和提交时的不同状态。",
       "props": [
         [
           "mode",
@@ -15200,26 +14243,13 @@ const variants: Record<string, Record<string, Documentation>> = {
           "校验失败时标记输入框，并关联提示文字的 id。"
         ]
       ],
-      "cases": [
-        [
-          "MemberSearch",
-          "成员搜索",
-          "按姓名或职位查找并选择"
-        ],
-        [
-          "WorkspaceName",
-          "表单校验",
-          "清空名称，失焦后尝试修正"
-        ],
-        [
-          "PasswordField",
-          "密码强度",
-          "查看规则，切换密码显隐"
-        ]
+      "keys": [
+        "MemberSearch",
+        "WorkspaceName",
+        "PasswordField"
       ]
     },
     "password": {
-      "intro": "默认隐藏输入内容。通过眼睛图标切换可见性，开启大写锁定时显示提示。示例仅在本地运行，请使用练习口令。",
       "props": [
         [
           "mode",
@@ -15257,26 +14287,13 @@ const variants: Record<string, Record<string, Documentation>> = {
           "按用途指定 current-password 或 new-password。"
         ]
       ],
-      "cases": [
-        [
-          "VaultPassword",
-          "手记解锁",
-          "短暂查看练习口令，再解锁手记"
-        ],
-        [
-          "CreatePassword",
-          "口令检查",
-          "边输入边核对规则，完成练习"
-        ],
-        [
-          "ConfirmPassword",
-          "二次确认",
-          "检查两次输入是否相同"
-        ]
+      "keys": [
+        "VaultPassword",
+        "CreatePassword",
+        "ConfirmPassword"
       ]
     },
     "search": {
-      "intro": "输入关键词，按回车或点击搜索按钮提交。按 Esc 或点击清空按钮重新输入。",
       "props": [
         [
           "mode",
@@ -15314,26 +14331,13 @@ const variants: Record<string, Record<string, Documentation>> = {
           "禁用或设为只读。"
         ]
       ],
-      "cases": [
-        [
-          "LibrarySearch",
-          "书架检索",
-          "查找书名并收藏喜欢的书"
-        ],
-        [
-          "PlaceSearch",
-          "地点查询",
-          "搜索附近地点并选定目的地"
-        ],
-        [
-          "HistorySearch",
-          "搜索历史",
-          "复用上次的关键词或删除记录"
-        ]
+      "keys": [
+        "LibrarySearch",
+        "PlaceSearch",
+        "HistorySearch"
       ]
     },
     "textarea": {
-      "intro": "输入多行文字，可按内容增长到指定行数。字数统计与浏览器的 maxLength 使用同一计数规则。",
       "props": [
         [
           "mode",
@@ -15371,26 +14375,13 @@ const variants: Record<string, Record<string, Documentation>> = {
           "禁用或保留只读文本。"
         ]
       ],
-      "cases": [
-        [
-          "DraftTextarea",
-          "随笔草稿",
-          "续写一段文字，保存并恢复快照"
-        ],
-        [
-          "AgendaTextarea",
-          "议程整理",
-          "逐行录入议题，生成会议清单"
-        ],
-        [
-          "FeedbackTextarea",
-          "意见反馈",
-          "检查反馈长度，模拟提交并返回编辑"
-        ]
+      "keys": [
+        "DraftTextarea",
+        "AgendaTextarea",
+        "FeedbackTextarea"
       ]
     },
     "pin": {
-      "intro": "分格显示一串数字，用一个输入框完成键盘移动、选择和粘贴。支持全角数字，保留开头的零。",
       "props": [
         [
           "mode",
@@ -15428,26 +14419,13 @@ const variants: Record<string, Record<string, Documentation>> = {
           "默认 one-time-code，支持系统填充。"
         ]
       ],
-      "cases": [
-        [
-          "TicketPin",
-          "取票凭证",
-          "填写六位取票码，领取纪念票根"
-        ],
-        [
-          "PairPin",
-          "设备配对",
-          "切换设备，输满四位自动配对"
-        ],
-        [
-          "LockerPin",
-          "储物柜",
-          "遮罩输入，错误时重新填写"
-        ]
+      "keys": [
+        "TicketPin",
+        "PairPin",
+        "LockerPin"
       ]
     },
     "mask": {
-      "intro": "按指定格式分组显示输入内容。输入或粘贴数字，提交时自动去除分隔符。",
       "props": [
         [
           "mode",
@@ -15470,16 +14448,11 @@ const variants: Record<string, Record<string, Documentation>> = {
           "回调只包含数字，不含分隔符。"
         ]
       ],
-      "cases": [
-        [
-          "MaskedPhone",
-          "掩码输入",
-          "输入或粘贴手机号，自动按 3、4、4 位分组。提交时仅保留数字。"
-        ]
+      "keys": [
+        "MaskedPhone"
       ]
     },
     "group": {
-      "intro": "将输入框、选择器、按钮及前后缀组合为一个字段。用 aria-label 分别说明组和每个控件的用途。",
       "props": [
         [
           "mode",
@@ -15512,26 +14485,13 @@ const variants: Record<string, Record<string, Documentation>> = {
           "指向原生字段集，支持其余 fieldset 属性。"
         ]
       ],
-      "cases": [
-        [
-          "DistanceGroup",
-          "里程换算",
-          "更换距离单位，输入里程查看换算结果。"
-        ],
-        [
-          "HandleGroup",
-          "个人主页",
-          "编辑公开短名，检查可用格式并预览主页地址。"
-        ],
-        [
-          "PackingGroup",
-          "打包清单",
-          "用回车或添加按钮记下物品，勾选已装好的行李。"
-        ]
+      "keys": [
+        "DistanceGroup",
+        "HandleGroup",
+        "PackingGroup"
       ]
     },
     "tags": {
-      "intro": "输入后按回车或逗号添加，支持粘贴多项并去重。空输入时按退格键删除最后一项，按左键可进入已有标签。",
       "props": [
         [
           "mode",
@@ -15574,26 +14534,13 @@ const variants: Record<string, Record<string, Documentation>> = {
           "指向输入框。"
         ]
       ],
-      "cases": [
-        [
-          "TravelTags",
-          "旅途手帐",
-          "为旅行记录添加、删除和还原标签。"
-        ],
-        [
-          "ThemeTags",
-          "灵感词库",
-          "从推荐词挑选或批量粘贴，试试重复词和清空。"
-        ],
-        [
-          "InviteTags",
-          "邀请名单",
-          "录入来宾姓名，生成座签后返回编辑。"
-        ]
+      "keys": [
+        "TravelTags",
+        "ThemeTags",
+        "InviteTags"
       ]
     },
     "mentions": {
-      "intro": "在多行文本中输入 @ 调出建议。用方向键选择并按 Enter 插入，保留光标后方的文字。也可用 # 标记话题。",
       "props": [
         [
           "mode",
@@ -15636,26 +14583,13 @@ const variants: Record<string, Record<string, Documentation>> = {
           "只读与禁用状态下不打开建议。"
         ]
       ],
-      "cases": [
-        [
-          "ReviewMentions",
-          "协作评论",
-          "提及评审人，发布本地留言"
-        ],
-        [
-          "TopicMentions",
-          "话题标签",
-          "补全话题并预览手记"
-        ],
-        [
-          "NoteMentions",
-          "会议纪要",
-          "从会议记录中提取跟进名单"
-        ]
+      "keys": [
+        "ReviewMentions",
+        "TopicMentions",
+        "NoteMentions"
       ]
     },
     "autocomplete": {
-      "intro": "输入内容筛选建议，方向键高亮，Enter 选中。也可以保留自由输入的内容，按 Esc 收起建议。",
       "props": [
         [
           "mode",
@@ -15693,28 +14627,15 @@ const variants: Record<string, Record<string, Documentation>> = {
           "没有匹配项时的提示文字。"
         ]
       ],
-      "cases": [
-        [
-          "CityComplete",
-          "城市速查",
-          "输入拼音或城市名，将目的地加入行程"
-        ],
-        [
-          "MailComplete",
-          "邮箱补全",
-          "选择邮箱后缀，添加收件人"
-        ],
-        [
-          "CommandComplete",
-          "快捷指令",
-          "输入指令，为笔记重点添加高亮"
-        ]
+      "keys": [
+        "CityComplete",
+        "MailComplete",
+        "CommandComplete"
       ]
     }
   },
   "NumberInput": {
     "number": {
-      "intro": "直接输入数字，或用加减按钮和上下方向键微调。按 Enter 或离开输入框时，数值会按步长和上下限校正。",
       "props": [
         [
           "mode",
@@ -15762,26 +14683,13 @@ const variants: Record<string, Record<string, Documentation>> = {
           "传回数值，清空时返回 null。"
         ]
       ],
-      "cases": [
-        [
-          "SeatCount",
-          "活动席位",
-          "调整预约人数，查看剩余席位"
-        ],
-        [
-          "WorkHours",
-          "工时分配",
-          "按半小时调整设计工时，预留机动时间"
-        ],
-        [
-          "CanvasSize",
-          "画布尺寸",
-          "锁定比例调整宽高，交换方向"
-        ]
+      "keys": [
+        "SeatCount",
+        "WorkHours",
+        "CanvasSize"
       ]
     },
     "currency": {
-      "intro": "输入金额并按币种格式化。切换币种可检查不同货币的小数位与分组方式。",
       "props": [
         [
           "mode",
@@ -15829,16 +14737,11 @@ const variants: Record<string, Record<string, Documentation>> = {
           "传回数值，清空时返回 null。"
         ]
       ],
-      "cases": [
-        [
-          "CurrencyAmount",
-          "货币金额",
-          "编辑单价、切换币种，失焦后显示千分位与小数位。"
-        ]
+      "keys": [
+        "CurrencyAmount"
       ]
     },
     "percent": {
-      "intro": "输入百分数并联动计算。数值 12.5 表示 12.5%，精度控制显示的小数位。",
       "props": [
         [
           "mode",
@@ -15886,16 +14789,11 @@ const variants: Record<string, Record<string, Documentation>> = {
           "传回数值，清空时返回 null。"
         ]
       ],
-      "cases": [
-        [
-          "PercentRate",
-          "百分比",
-          "调整折扣比例，查看原价、优惠金额与实付金额。"
-        ]
+      "keys": [
+        "PercentRate"
       ]
     },
     "range": {
-      "intro": "设置数值上下限，支持单边不限与区间约束。",
       "props": [
         [
           "mode",
@@ -15953,16 +14851,11 @@ const variants: Record<string, Record<string, Documentation>> = {
           "传入 [下限, 上限]，支持 null 表示不限。上下界互相约束，name 以 [0]、[1] 提交。format 可设 number、currency、percent。"
         ]
       ],
-      "cases": [
-        [
-          "IntervalBudget",
-          "预算区间",
-          "上下限联动，支持单边不限和快捷预算范围。"
-        ]
+      "keys": [
+        "IntervalBudget"
       ]
     },
     "unit": {
-      "intro": "切换显示单位，通过换算系数保留基准数值。",
       "props": [
         [
           "mode",
@@ -16020,16 +14913,11 @@ const variants: Record<string, Record<string, Documentation>> = {
           "受控或非受控切换单位，换算显示时保留原始数值。"
         ]
       ],
-      "cases": [
-        [
-          "MeasureUnits",
-          "单位切换",
-          "在克与千克之间换算，始终按克提交。"
-        ]
+      "keys": [
+        "MeasureUnits"
       ]
     },
     "scientific": {
-      "intro": "输入指数形式的数值，失焦后按精度展示尾数。",
       "props": [
         [
           "mode",
@@ -16082,18 +14970,13 @@ const variants: Record<string, Record<string, Documentation>> = {
           "输入 1.2e-6 形式的数值，失焦用科学计数法显示。precision 控制尾数展示位数，step 仅用于增减操作。"
         ]
       ],
-      "cases": [
-        [
-          "LabScientific",
-          "科学计数法",
-          "输入正负指数，失焦格式化，保留原始精度。"
-        ]
+      "keys": [
+        "LabScientific"
       ]
     }
   },
   "Select": {
     "single": {
-      "intro": "用单选菜单从一组选项中选择一项。方向键浏览，Enter 确认，Esc 收起。试试图标、分组和联动选择。",
       "props": [
         [
           "mode",
@@ -16121,26 +15004,13 @@ const variants: Record<string, Record<string, Documentation>> = {
           "多选或 size 大于 1 时显示原生列表。单选时 className 作用于外层容器。"
         ]
       ],
-      "cases": [
-        [
-          "IssuePriority",
-          "任务优先级",
-          "调整优先级，查看响应时限"
-        ],
-        [
-          "RegionPair",
-          "城市联动",
-          "切换城市，更新可选场地"
-        ],
-        [
-          "GroupedOwner",
-          "分组选择",
-          "选择负责人，查看本周排期"
-        ]
+      "keys": [
+        "IssuePriority",
+        "RegionPair",
+        "GroupedOwner"
       ]
     },
     "multiple": {
-      "intro": "搜索并连续选中多个选项，Esc 收起列表。点击标签上的移除按钮或在搜索框为空时按退格键可撤销选择。",
       "props": [
         [
           "mode",
@@ -16183,26 +15053,13 @@ const variants: Record<string, Record<string, Documentation>> = {
           "表单使用同一字段名分别提交已选值。"
         ]
       ],
-      "cases": [
-        [
-          "GuestMulti",
-          "嘉宾邀请",
-          "搜索嘉宾，确认邀请名单"
-        ],
-        [
-          "RouteMulti",
-          "漫游偏好",
-          "选择三个兴趣，定制周末路线"
-        ],
-        [
-          "FilterMulti",
-          "内容筛选",
-          "按类型过滤素材并清空条件"
-        ]
+      "keys": [
+        "GuestMulti",
+        "RouteMulti",
+        "FilterMulti"
       ]
     },
     "search": {
-      "intro": "输入关键词检索本地或远程选项。可启用虚拟滚动，并在查询更新时取消过期请求。",
       "props": [
         [
           "mode",
@@ -16235,21 +15092,12 @@ const variants: Record<string, Record<string, Documentation>> = {
           "长列表仅渲染可见行，允许清空选中值。"
         ]
       ],
-      "cases": [
-        [
-          "RemoteDirectory",
-          "远程搜索",
-          "模拟异步查询成员，输入新关键词时取消上次请求。"
-        ],
-        [
-          "VirtualLocations",
-          "虚拟长列表",
-          "在一万个库位中搜索或滚动，按 Home、End 快速定位。"
-        ]
+      "keys": [
+        "RemoteDirectory",
+        "VirtualLocations"
       ]
     },
     "table": {
-      "intro": "对照多列信息检索、选择记录，或按输入创建选项。",
       "props": [
         [
           "mode",
@@ -16277,21 +15125,12 @@ const variants: Record<string, Record<string, Documentation>> = {
           "无同名或同编号时允许创建，确认后回调以便持久化。"
         ]
       ],
-      "cases": [
-        [
-          "RecordLookup",
-          "表格选择客户",
-          "搜索客户名称、编号或所属地区，对照多列信息后选择。"
-        ],
-        [
-          "CreateChoice",
-          "随输入创建选项",
-          "输入新标签后创建并选中，重复名称会自动匹配已有选项。"
-        ]
+      "keys": [
+        "RecordLookup",
+        "CreateChoice"
       ]
     },
     "dialog": {
-      "intro": "在弹窗中跨页选择记录，确认后提交，取消时保留原值。",
       "props": [
         [
           "mode",
@@ -16319,16 +15158,11 @@ const variants: Record<string, Record<string, Documentation>> = {
           "无同名或同编号时允许创建，确认后回调以便持久化。"
         ]
       ],
-      "cases": [
-        [
-          "CrossPagePicker",
-          "跨页分配成员",
-          "在弹窗内翻页、搜索、全选本页，确认前可以取消更改。"
-        ]
+      "keys": [
+        "CrossPagePicker"
       ]
     },
     "tree": {
-      "intro": "在浮层中搜索层级数据，按左右键展开或收起分支。可限定只能选择末级节点，并把完整路径显示在输入区域。",
       "props": [
         [
           "mode",
@@ -16366,26 +15200,13 @@ const variants: Record<string, Record<string, Documentation>> = {
           "初始展开的节点标识。"
         ]
       ],
-      "cases": [
-        [
-          "TeamSelect",
-          "团队成员",
-          "搜索团队成员，指派评审人"
-        ],
-        [
-          "ArchiveSelect",
-          "文稿归档",
-          "展开多级目录，确认文稿位置"
-        ],
-        [
-          "TopicSelect",
-          "课程分类",
-          "按主题浏览课程并收藏"
-        ]
+      "keys": [
+        "TeamSelect",
+        "ArchiveSelect",
+        "TopicSelect"
       ]
     },
     "cascader": {
-      "intro": "按层级选择一个完整路径。切换上级可以重新选取下级，选到末级后才会更新结果。按 Esc 放弃本次浏览。",
       "props": [
         [
           "mode",
@@ -16418,28 +15239,15 @@ const variants: Record<string, Record<string, Documentation>> = {
           "设置 name 后按路径顺序提交同名字段，可用 FormData.getAll(name) 读取。"
         ]
       ],
-      "cases": [
-        [
-          "VenueCascader",
-          "会议场地",
-          "选择城市与会议空间"
-        ],
-        [
-          "TopicCascader",
-          "工单分派",
-          "按问题分类查找负责团队"
-        ],
-        [
-          "ArchiveCascader",
-          "资料归档",
-          "选择归档路径，确认或撤销"
-        ]
+      "keys": [
+        "VenueCascader",
+        "TopicCascader",
+        "ArchiveCascader"
       ]
     }
   },
   "DatePicker": {
     "date": {
-      "intro": "在日历上选择日期。方向键按天或周移动，Page Up 和 Page Down 切换月份，按 Enter 确认，按 Esc 取消。",
       "props": [
         [
           "type",
@@ -16477,26 +15285,13 @@ const variants: Record<string, Record<string, Documentation>> = {
           "name 指定表单字段名，placeholder 指定空值文案。请同时关联可见标签。"
         ]
       ],
-      "cases": [
-        [
-          "StudioBooking",
-          "预约场次",
-          "选择工作坊日期和可用时段"
-        ],
-        [
-          "DeliveryWindow",
-          "交付期限",
-          "查看 14 天内可选的交付日"
-        ],
-        [
-          "PlanDates",
-          "行程日期",
-          "联动出发与返程，计算天数"
-        ]
+      "keys": [
+        "StudioBooking",
+        "DeliveryWindow",
+        "PlanDates"
       ]
     },
     "datetime": {
-      "intro": "在同一面板选择本地日期、小时和分钟，点击确定后再提交。设置时间上下限和分钟步长可以约束预约范围。",
       "props": [
         [
           "type",
@@ -16539,26 +15334,13 @@ const variants: Record<string, Record<string, Documentation>> = {
           "指向打开浮层的按钮。"
         ]
       ],
-      "cases": [
-        [
-          "FlightDateTime",
-          "航班提醒",
-          "修改起飞时间，选择提前提醒的时长。"
-        ],
-        [
-          "VisitDateTime",
-          "预约观星",
-          "在跨夜时段按 15 分钟间隔选时间，确认或重新预约。"
-        ],
-        [
-          "LetterDateTime",
-          "寄往未来",
-          "为信件设置拆封日期和时间，也可以重置表单。"
-        ]
+      "keys": [
+        "FlightDateTime",
+        "VisitDateTime",
+        "LetterDateTime"
       ]
     },
     "week": {
-      "intro": "按周选择完整周期。方向键移动，按 Enter 确认，按 Esc 取消。",
       "props": [
         [
           "type",
@@ -16601,16 +15383,11 @@ const variants: Record<string, Record<string, Documentation>> = {
           "空值时的提示文案。"
         ]
       ],
-      "cases": [
-        [
-          "SprintWeek",
-          "按周选择",
-          "选择 ISO 周，查看周一至周日的迭代安排"
-        ]
+      "keys": [
+        "SprintWeek"
       ]
     },
     "month": {
-      "intro": "按月份选择完整周期。方向键移动，按 Enter 确认，按 Esc 取消。",
       "props": [
         [
           "type",
@@ -16653,21 +15430,12 @@ const variants: Record<string, Record<string, Documentation>> = {
           "空值时的提示文案。"
         ]
       ],
-      "cases": [
-        [
-          "BillingMonth",
-          "按月选择",
-          "切换账单月，核对按日计费的当月费用"
-        ],
-        [
-          "PeriodReports",
-          "切换统计周期",
-          "切换月、季度与年，保留当前月份并同步汇总交付量"
-        ]
+      "keys": [
+        "BillingMonth",
+        "PeriodReports"
       ]
     },
     "quarter": {
-      "intro": "按季度选择完整周期。方向键移动，按 Enter 确认，按 Esc 取消。",
       "props": [
         [
           "type",
@@ -16710,16 +15478,11 @@ const variants: Record<string, Record<string, Documentation>> = {
           "空值时的提示文案。"
         ]
       ],
-      "cases": [
-        [
-          "LaunchQuarter",
-          "按季度选择",
-          "选定发布季度，倒推出准备与试运行月份"
-        ]
+      "keys": [
+        "LaunchQuarter"
       ]
     },
     "year": {
-      "intro": "按年份选择完整周期。方向键移动，按 Enter 确认，按 Esc 取消。",
       "props": [
         [
           "type",
@@ -16762,16 +15525,11 @@ const variants: Record<string, Record<string, Documentation>> = {
           "空值时的提示文案。"
         ]
       ],
-      "cases": [
-        [
-          "VintageYear",
-          "按年选择",
-          "按采收年份查看茶叶的陈放年数"
-        ]
+      "keys": [
+        "VintageYear"
       ]
     },
     "dates": {
-      "intro": "在日历中连续选择多个日期，再次点击可移除。确认后返回日期数组。",
       "props": [
         [
           "type",
@@ -16814,16 +15572,11 @@ const variants: Record<string, Record<string, Documentation>> = {
           "空值时的提示文案。"
         ]
       ],
-      "cases": [
-        [
-          "PracticeDates",
-          "多选日期",
-          "跨月选择或移除排练日，确认后汇总场次"
-        ]
+      "keys": [
+        "PracticeDates"
       ]
     },
     "daterange": {
-      "intro": "选择起始日后，悬停或用方向键预览范围，再选一天完成。支持跨月、同日和反向选择，按 Esc 可放弃本次修改。",
       "props": [
         [
           "type",
@@ -16856,26 +15609,13 @@ const variants: Record<string, Record<string, Documentation>> = {
           "分别提交开始与结束日期的字段名。"
         ]
       ],
-      "cases": [
-        [
-          "TripRange",
-          "行程规划",
-          "切换周末或跨月行程，估算费用"
-        ],
-        [
-          "StatsRange",
-          "访问分析",
-          "按统计日期查看每日访问量"
-        ],
-        [
-          "LeaveRange",
-          "请假申请",
-          "扣除周末后校验剩余额度"
-        ]
+      "keys": [
+        "TripRange",
+        "StatsRange",
+        "LeaveRange"
       ]
     },
     "datetimerange": {
-      "intro": "选择本地起止日期和时刻。可以跨天安排，点击确定后一次提交两个时间。",
       "props": [
         [
           "type",
@@ -16923,16 +15663,11 @@ const variants: Record<string, Record<string, Documentation>> = {
           "空值时的提示文案。"
         ]
       ],
-      "cases": [
-        [
-          "ExhibitHours",
-          "日期时间范围",
-          "安排展览开放和闭展时刻，按半小时计算时长"
-        ]
+      "keys": [
+        "ExhibitHours"
       ]
     },
     "weekrange": {
-      "intro": "按周选择起止区间。范围包含首尾两个周期，支持跨年选择。",
       "props": [
         [
           "type",
@@ -16975,16 +15710,11 @@ const variants: Record<string, Record<string, Documentation>> = {
           "空值时的提示文案。"
         ]
       ],
-      "cases": [
-        [
-          "CourseWeeks",
-          "周范围",
-          "跨年安排课程，按周统计课次"
-        ]
+      "keys": [
+        "CourseWeeks"
       ]
     },
     "monthrange": {
-      "intro": "按月份选择起止区间。范围包含首尾两个周期，支持跨年选择。",
       "props": [
         [
           "type",
@@ -17027,16 +15757,11 @@ const variants: Record<string, Record<string, Documentation>> = {
           "空值时的提示文案。"
         ]
       ],
-      "cases": [
-        [
-          "LeaseMonths",
-          "月份范围",
-          "试选租期，按起止月份合计租金"
-        ]
+      "keys": [
+        "LeaseMonths"
       ]
     },
     "quarterrange": {
-      "intro": "按季度选择起止区间。范围包含首尾两个周期，支持跨年选择。",
       "props": [
         [
           "type",
@@ -17079,16 +15804,11 @@ const variants: Record<string, Record<string, Documentation>> = {
           "空值时的提示文案。"
         ]
       ],
-      "cases": [
-        [
-          "GrowthQuarters",
-          "季度范围",
-          "切换统计区间，对比各季度的新增会员"
-        ]
+      "keys": [
+        "GrowthQuarters"
       ]
     },
     "yearrange": {
-      "intro": "按年份选择起止区间。范围包含首尾两个周期，支持跨年选择。",
       "props": [
         [
           "type",
@@ -17131,18 +15851,13 @@ const variants: Record<string, Record<string, Documentation>> = {
           "空值时的提示文案。"
         ]
       ],
-      "cases": [
-        [
-          "MuseumYears",
-          "年份范围",
-          "按创作年份筛选展品，查看入选作品"
-        ]
+      "keys": [
+        "MuseumYears"
       ]
     }
   },
   "TimePicker": {
     "single": {
-      "intro": "分别选择小时和分钟，点击确定写入时间。可以用方向键调整，按 Enter 确认或按 Esc 放弃本次修改。",
       "props": [
         [
           "mode",
@@ -17180,26 +15895,13 @@ const variants: Record<string, Record<string, Documentation>> = {
           "确认时返回时间，清空时返回空字符串。"
         ]
       ],
-      "cases": [
-        [
-          "ReminderTime",
-          "阅读提醒",
-          "选择常用时间，暂停或恢复提醒"
-        ],
-        [
-          "OfficeHours",
-          "会议时段",
-          "联动起止时间，计算会议时长"
-        ],
-        [
-          "FocusClock",
-          "专注计时",
-          "调整开始时间，查看跨日结果"
-        ]
+      "keys": [
+        "ReminderTime",
+        "OfficeHours",
+        "FocusClock"
       ]
     },
     "range": {
-      "intro": "在一个面板内调整起止时分。确认后一次性提交两个时间，夜间时段可开启跨午夜。",
       "props": [
         [
           "mode",
@@ -17252,26 +15954,13 @@ const variants: Record<string, Record<string, Documentation>> = {
           "指向触发按钮。"
         ]
       ],
-      "cases": [
-        [
-          "StudyRange",
-          "自习时段",
-          "按一刻钟调整起止时间，查看自习时长。"
-        ],
-        [
-          "NightRange",
-          "夜间静音",
-          "切换工作日与周末的跨夜静音计划。"
-        ],
-        [
-          "StudioRange",
-          "录音棚预约",
-          "在营业时间内预约，体验清空和表单重置。"
-        ]
+      "keys": [
+        "StudyRange",
+        "NightRange",
+        "StudioRange"
       ]
     },
     "slots": {
-      "intro": "按组展示可预约的时段、剩余名额和不可选原因，返回时刻字符串。",
       "props": [
         [
           "mode",
@@ -17309,26 +15998,13 @@ const variants: Record<string, Record<string, Documentation>> = {
           "提交选项的 value，不提交已失效的值。引用指向触发按钮。"
         ]
       ],
-      "cases": [
-        [
-          "StudioTimeSlots",
-          "影棚预约",
-          "选择拍摄时段，模拟预订最后一个名额，再取消或重新预约。"
-        ],
-        [
-          "DeliveryTimeSlots",
-          "配送时间窗",
-          "切换配送日期，比较不同时间窗的运费与可用状态。"
-        ],
-        [
-          "GuidedTimeSlots",
-          "展馆导览",
-          "调整同行人数，按剩余名额查找合适的导览场次。"
-        ]
+      "keys": [
+        "StudioTimeSlots",
+        "DeliveryTimeSlots",
+        "GuidedTimeSlots"
       ]
     },
     "duration": {
-      "intro": "使用小时、分钟或快捷选项录入一段时长，按分钟返回，支持步长和上下限。",
       "props": [
         [
           "mode",
@@ -17366,28 +16042,15 @@ const variants: Record<string, Record<string, Documentation>> = {
           "按总分钟数提交有效值。重置时恢复非受控初值，引用指向触发按钮。"
         ]
       ],
-      "cases": [
-        [
-          "SessionDuration",
-          "练习计划",
-          "按五分钟步长安排练习，查看距离每日目标还有多久。"
-        ],
-        [
-          "RentalDuration",
-          "器材租用",
-          "按半小时计费，选择租期，调整数量并生成报价。"
-        ],
-        [
-          "ShiftDuration",
-          "跨夜排班",
-          "选择开班时间和工作时长，计算次日下班时间与休息安排。"
-        ]
+      "keys": [
+        "SessionDuration",
+        "RentalDuration",
+        "ShiftDuration"
       ]
     }
   },
   "Checkbox": {
     "single": {
-      "intro": "用复选框管理多项独立选择。试试批量操作、必须保留的通知和逐步解锁的任务。",
       "props": [
         [
           "mode",
@@ -17415,26 +16078,13 @@ const variants: Record<string, Record<string, Documentation>> = {
           "禁用项不能切换，批量操作时应单独处理。"
         ]
       ],
-      "cases": [
-        [
-          "BatchSelect",
-          "批量选择",
-          "切换全选、半选与单项选择"
-        ],
-        [
-          "NotificationPrefs",
-          "通知偏好",
-          "修改订阅，保存或恢复设置"
-        ],
-        [
-          "LaunchChecklist",
-          "任务清单",
-          "完成前置任务，解锁最后一步"
-        ]
+      "keys": [
+        "BatchSelect",
+        "NotificationPrefs",
+        "LaunchChecklist"
       ]
     },
     "group": {
-      "intro": "用一组复选框收集多个值。全选只影响可用项，选项达到上限后仍可取消已有选择。",
       "props": [
         [
           "mode",
@@ -17477,26 +16127,13 @@ const variants: Record<string, Record<string, Documentation>> = {
           "指向 role 为 group 的容器。"
         ]
       ],
-      "cases": [
-        [
-          "KitChecks",
-          "出行装备",
-          "勾选单件或全选装备，查看准备进度。"
-        ],
-        [
-          "StageChecks",
-          "演出选曲",
-          "挑选最多三首曲子，生成曲单后继续编辑。"
-        ],
-        [
-          "DigestChecks",
-          "订阅偏好",
-          "选择感兴趣的消息，保存偏好或恢复默认。"
-        ]
+      "keys": [
+        "KitChecks",
+        "StageChecks",
+        "DigestChecks"
       ]
     },
     "card": {
-      "intro": "同时选择多张卡片，可限制数量或全选。方向键和 Home、End 移动焦点，空格键切换选中状态。",
       "props": [
         [
           "mode",
@@ -17549,28 +16186,15 @@ const variants: Record<string, Record<string, Documentation>> = {
           "用问题或外部标题标识整组卡片。"
         ]
       ],
-      "cases": [
-        [
-          "FeedbackTopicCards",
-          "反馈主题",
-          "最多选两项，需要补充的内容随主题改变，清空后可重新填写。"
-        ],
-        [
-          "TrailKitCards",
-          "徒步行囊",
-          "固定必备装备，选配其他用品，观察总重量和负重提示。"
-        ],
-        [
-          "DigestCards",
-          "周报订阅",
-          "查看全选和部分选择，读取表单中的订阅栏目，重置为默认组合。"
-        ]
+      "keys": [
+        "FeedbackTopicCards",
+        "TrailKitCards",
+        "DigestCards"
       ]
     }
   },
   "Radio": {
     "single": {
-      "intro": "单选框适合同时展示少量互斥选项。相同 name 的选项组成一组，方向键可以在可用选项中切换。",
       "props": [
         [
           "mode",
@@ -17598,26 +16222,13 @@ const variants: Record<string, Record<string, Documentation>> = {
           "禁用项无法选中。必答问题可以使用 required 触发表单校验。"
         ]
       ],
-      "cases": [
-        [
-          "ShippingSpeed",
-          "配送方式",
-          "选择配送时效，联动费用明细"
-        ],
-        [
-          "ThemeRadio",
-          "外观模式",
-          "比较浅色、深色和系统外观"
-        ],
-        [
-          "QuizRadio",
-          "单选答题",
-          "选择答案，查看解析后重试"
-        ]
+      "keys": [
+        "ShippingSpeed",
+        "ThemeRadio",
+        "QuizRadio"
       ]
     },
     "group": {
-      "intro": "用一组选项表达互斥选择。可在卡片中补充图标和说明，方向键切换时会跳过禁用项。",
       "props": [
         [
           "mode",
@@ -17660,26 +16271,13 @@ const variants: Record<string, Record<string, Documentation>> = {
           "指向单选组容器。"
         ]
       ],
-      "cases": [
-        [
-          "TrailRadio",
-          "路线难度",
-          "对比路线介绍，选定行程后再重新选择。"
-        ],
-        [
-          "SeatRadio",
-          "剧院选座",
-          "切换座区，查看对应的座位和票价。"
-        ],
-        [
-          "PrintRadio",
-          "装帧方式",
-          "比较两种装帧，体验禁用选项与表单重置。"
-        ]
+      "keys": [
+        "TrailRadio",
+        "SeatRadio",
+        "PrintRadio"
       ]
     },
     "card": {
-      "intro": "用标题、图标与说明比较互斥选项。方向键可跨行选择，跳过禁用卡片，Home 和 End 移至首尾。",
       "props": [
         [
           "mode",
@@ -17727,28 +16325,15 @@ const variants: Record<string, Record<string, Documentation>> = {
           "用问题或外部标题标识整组卡片。"
         ]
       ],
-      "cases": [
-        [
-          "FeedbackChannelCards",
-          "回访偏好",
-          "选择电话回访后补充方便接听的时段，核对并记录回访方式。"
-        ],
-        [
-          "WorkshopCards",
-          "工作坊选场",
-          "切换场次时跳过已满场次，预约后核对余位，也能取消和改约。"
-        ],
-        [
-          "PlaybackCards",
-          "离线清晰度",
-          "以单列比较三档画质，调整下载时长并查看空间估算。"
-        ]
+      "keys": [
+        "FeedbackChannelCards",
+        "WorkshopCards",
+        "PlaybackCards"
       ]
     }
   },
   "Slider": {
     "single": {
-      "intro": "拖动滑块或点击轨道调整数值。键盘聚焦后，方向键按步长微调，Home 和 End 跳到两端。",
       "props": [
         [
           "mode",
@@ -17791,31 +16376,14 @@ const variants: Record<string, Record<string, Documentation>> = {
           "拖动或按键调整时返回数值。"
         ]
       ],
-      "cases": [
-        [
-          "SoundSlider",
-          "音量调节",
-          "拖动滑块，静音后恢复原音量"
-        ],
-        [
-          "TypographySlider",
-          "阅读排版",
-          "联动字号和行高预览正文"
-        ],
-        [
-          "BudgetSlider",
-          "工时预算",
-          "在固定预算内平衡设计和开发"
-        ],
-        [
-          "MixVerticalSlider",
-          "分轨混音",
-          "纵向调整四条音轨的音量，切换混音预设。"
-        ]
+      "keys": [
+        "SoundSlider",
+        "TypographySlider",
+        "BudgetSlider",
+        "MixVerticalSlider"
       ]
     },
     "range": {
-      "intro": "拖动两个滑块设定区间，或使用方向键微调。支持垂直排列和键盘操作。",
       "props": [
         [
           "mode",
@@ -17863,28 +16431,15 @@ const variants: Record<string, Record<string, Documentation>> = {
           "表单字段名和禁用状态。"
         ]
       ],
-      "cases": [
-        [
-          "FareRangeSlider",
-          "票价区间",
-          "拖动两端或选择预算，按票价筛选车次。"
-        ],
-        [
-          "DaylightRangeSlider",
-          "拍摄时段",
-          "以半小时为单位调整起止时间，查看光照变化。"
-        ],
-        [
-          "ClimateVerticalSlider",
-          "温室控温",
-          "设定温度上下限，切换测温点查看调温建议。"
-        ]
+      "keys": [
+        "FareRangeSlider",
+        "DaylightRangeSlider",
+        "ClimateVerticalSlider"
       ]
     }
   },
   "Rating": {
     "stars": {
-      "intro": "移入星标预览分值，移出恢复已选分数。点击或用方向键打分，可启用半星，支持将已提交的分数切换为只读。",
       "props": [
         [
           "mode",
@@ -17922,26 +16477,13 @@ const variants: Record<string, Record<string, Documentation>> = {
           "提交新分数时触发，悬停预览不改变结果。"
         ]
       ],
-      "cases": [
-        [
-          "CourseRating",
-          "课程评价",
-          "半星打分，提交后可再次修改"
-        ],
-        [
-          "MovieRating",
-          "电影打分",
-          "查看个人打分对均分的影响"
-        ],
-        [
-          "ServiceRating",
-          "服务反馈",
-          "根据分数切换反馈标签"
-        ]
+      "keys": [
+        "CourseRating",
+        "MovieRating",
+        "ServiceRating"
       ]
     },
     "faces": {
-      "intro": "用五种表情记录满意度。每个选项带文字说明，支持替换成当前问题的具体感受。",
       "props": [
         [
           "mode",
@@ -17984,26 +16526,13 @@ const variants: Record<string, Record<string, Documentation>> = {
           "为单选组提供问题名称。Tab 进入，方向键改选，Home 和 End 跳至首尾。"
         ]
       ],
-      "cases": [
-        [
-          "SurveyFaces",
-          "调研反馈",
-          "选择满意度，按分数追问体验细节，确认后可修改。"
-        ],
-        [
-          "MoodDiary",
-          "心情日记",
-          "自定义表情含义，按日期独立记录，试试清除与回看。"
-        ],
-        [
-          "WorkshopFaces",
-          "工作坊复盘",
-          "为多个环节打分，实时计算平均值并用表单重置。"
-        ]
+      "keys": [
+        "SurveyFaces",
+        "MoodDiary",
+        "WorkshopFaces"
       ]
     },
     "scale": {
-      "intro": "用 0 至 10 分记录推荐意愿、信心等连续等级。0 是有效分数，空值单独表示尚未回答。",
       "props": [
         [
           "mode",
@@ -18046,28 +16575,15 @@ const variants: Record<string, Record<string, Documentation>> = {
           "为单选组提供问题名称。Tab 进入，方向键改选，Home 和 End 跳至首尾。"
         ]
       ],
-      "cases": [
-        [
-          "RecommendScale",
-          "推荐意愿",
-          "提交一次推荐度调查，查看受访者分组和净推荐值如何变化。"
-        ],
-        [
-          "ConfidenceScale",
-          "信心刻度",
-          "用自定义刻度记录练习前后两次自评，比较分数变化。"
-        ],
-        [
-          "SurveyResults",
-          "答卷回访",
-          "切换不同受访者的历史答案，查看只读、锁定与补录状态。"
-        ]
+      "keys": [
+        "RecommendScale",
+        "ConfidenceScale",
+        "SurveyResults"
       ]
     }
   },
   "Dropdown": {
     "click": {
-      "intro": "将相关操作收进一个按钮。点击或用方向键打开菜单，键盘移动时跳过禁用项，按 Esc 关闭。",
       "props": [
         [
           "mode",
@@ -18130,36 +16646,15 @@ const variants: Record<string, Record<string, Documentation>> = {
           "设置已选项或初始选项，并接收新的值数组。"
         ]
       ],
-      "cases": [
-        [
-          "TaskDropdown",
-          "任务操作",
-          "完成、复制或归档任务，支持撤销"
-        ],
-        [
-          "SortDropdown",
-          "资源排序",
-          "按更新时间、名称或大小重排列表"
-        ],
-        [
-          "StatusDropdown",
-          "在线状态",
-          "切换忙碌状态，测试提醒规则"
-        ],
-        [
-          "NestedActions",
-          "多级操作菜单",
-          "逐级选择导出格式，或直接搜索路径中的关键词。"
-        ],
-        [
-          "FilterActions",
-          "多选状态筛选",
-          "连续勾选多个状态，列表即时同步筛选结果。"
-        ]
+      "keys": [
+        "TaskDropdown",
+        "SortDropdown",
+        "StatusDropdown",
+        "NestedActions",
+        "FilterActions"
       ]
     },
     "context": {
-      "intro": "右键、触屏长按或 Shift + F10 唤出操作菜单。菜单会避开视口边缘，可用方向键选择，Esc 关闭。",
       "props": [
         [
           "mode",
@@ -18197,28 +16692,15 @@ const variants: Record<string, Record<string, Documentation>> = {
           "指向触发区域。"
         ]
       ],
-      "cases": [
-        [
-          "ArtMenu",
-          "海报操作",
-          "右键或长按海报，为山谷换色和装裱。"
-        ],
-        [
-          "FileMenu",
-          "文件整理",
-          "为插画加星、制作副本或移到回收站。"
-        ],
-        [
-          "DeskMenu",
-          "专注桌面",
-          "切换桌面壁纸，控制时钟显示。"
-        ]
+      "keys": [
+        "ArtMenu",
+        "FileMenu",
+        "DeskMenu"
       ]
     }
   },
   "List": {
     "regular": {
-      "intro": "为重复内容提供语义化列表和统一的留白。对会插入、删除或换位的数据，建议传入稳定的 rowKey。",
       "props": [
         [
           "mode",
@@ -18256,26 +16738,13 @@ const variants: Record<string, Record<string, Documentation>> = {
           "外框默认关闭，分隔线与换位动画默认开启。"
         ]
       ],
-      "cases": [
-        [
-          "JournalList",
-          "阅读清单",
-          "收藏文章，筛选收藏并标记阅读状态。"
-        ],
-        [
-          "TrackList",
-          "排练曲目",
-          "置顶一首曲子，移除曲目后还原曲序。"
-        ],
-        [
-          "ParcelList",
-          "寄件清单",
-          "添加待寄物品，全部移除后查看空状态。"
-        ]
+      "keys": [
+        "JournalList",
+        "TrackList",
+        "ParcelList"
       ]
     },
     "sortable": {
-      "intro": "拖动手柄重排列表，松手提交。也可点按手柄逐步移动，或用空格键拾起、方向键移动、Esc 放弃。",
       "props": [
         [
           "mode",
@@ -18308,26 +16777,13 @@ const variants: Record<string, Record<string, Documentation>> = {
           "空状态与容器引用。"
         ]
       ],
-      "cases": [
-        [
-          "SetlistSort",
-          "演出曲序",
-          "拖动曲目安排开场，切换舞台配色。"
-        ],
-        [
-          "HikeSort",
-          "徒步路书",
-          "重排途经站，观察路线和里程变化。"
-        ],
-        [
-          "PosterSort",
-          "海报图层",
-          "调整插画的遮挡关系，锁定满意的顺序。"
-        ]
+      "keys": [
+        "SetlistSort",
+        "HikeSort",
+        "PosterSort"
       ]
     },
     "virtual": {
-      "intro": "为大量等高数据保留完整滚动距离，按需渲染当前可见行和少量相邻行。请将 itemHeight 设为包含内边距的实际行高。",
       "props": [
         [
           "mode",
@@ -18365,31 +16821,14 @@ const variants: Record<string, Record<string, Documentation>> = {
           "作用于滚动视口，可通过 scrollTo 定位指定行。"
         ]
       ],
-      "cases": [
-        [
-          "ValleyTrain",
-          "山野列车",
-          "组合八个组件，挑选目的地，安排并下载旅行计划。"
-        ],
-        [
-          "AtlasVirtual",
-          "星图索引",
-          "浏览一万条模拟记录，快速跳到中段或末尾。"
-        ],
-        [
-          "RosterVirtual",
-          "志愿者名册",
-          "按姓名查找志愿者，逐个签到。"
-        ],
-        [
-          "SwatchVirtual",
-          "色卡档案",
-          "切换色系，滚动取色并查看搭配效果。"
-        ]
+      "keys": [
+        "ValleyTrain",
+        "AtlasVirtual",
+        "RosterVirtual",
+        "SwatchVirtual"
       ]
     },
     "grouped": {
-      "intro": "按字段聚合记录。点击分组标题展开或收起内容，保留各行的输入状态。可用展开组名数组控制多组或单组展示。",
       "props": [
         [
           "mode",
@@ -18447,26 +16886,13 @@ const variants: Record<string, Record<string, Documentation>> = {
           "滚动区域最大高度，单位为像素。省略时随内容撑开。"
         ]
       ],
-      "cases": [
-        [
-          "FeedbackGroups",
-          "调研反馈",
-          "按主题整理建议，选择反馈标记已跟进，切换到待办视图查看余量。"
-        ],
-        [
-          "PackingGroups",
-          "行前核对",
-          "按行李类型分组，折叠后保留勾选结果，联动打包进度。"
-        ],
-        [
-          "ReleaseGroups",
-          "版本归档",
-          "一次展开一个月份，选中版本查看说明。已下线版本只供查阅。"
-        ]
+      "keys": [
+        "FeedbackGroups",
+        "PackingGroups",
+        "ReleaseGroups"
       ]
     },
     "indexed": {
-      "intro": "侧栏索引定位分组，滚动内容时同步高亮当前位置。支持字母、数字或分类标签。聚焦索引后可用上下键或 Home、End 快速跳转。",
       "props": [
         [
           "mode",
@@ -18519,28 +16945,15 @@ const variants: Record<string, Record<string, Documentation>> = {
           "列表与索引区域的最大高度，默认 300 像素。长索引可独立滚动。"
         ]
       ],
-      "cases": [
-        [
-          "ContactIndex",
-          "团队通讯录",
-          "用首字母快速定位联系人，输入姓名或部门缩小范围，查看分机。"
-        ],
-        [
-          "CityIndex",
-          "城市速查",
-          "为出发和到达城市分别选址，按地区跳转，自动禁用相同城市。"
-        ],
-        [
-          "ChapterIndex",
-          "章节定位",
-          "按章节跳转，切换阅读条目同步更新阅读位置和进度。"
-        ]
+      "keys": [
+        "ContactIndex",
+        "CityIndex",
+        "ChapterIndex"
       ]
     }
   },
   "Statistic": {
     "value": {
-      "intro": "突出展示单个指标，数值变化时平滑过渡。可以根据单位调整精度、千分位或提供自己的格式化函数。",
       "props": [
         [
           "mode",
@@ -18578,26 +16991,13 @@ const variants: Record<string, Record<string, Documentation>> = {
           "自定义格式化函数和数值样式。"
         ]
       ],
-      "cases": [
-        [
-          "EnergyStatistic",
-          "家庭用电",
-          "切换统计周期，查看高峰用电量。"
-        ],
-        [
-          "SeatsStatistic",
-          "剧场余座",
-          "分层查看余座，临时留位再释放。"
-        ],
-        [
-          "HarvestStatistic",
-          "果园采收",
-          "采摘不同水果，在克与千克之间换算。"
-        ]
+      "keys": [
+        "EnergyStatistic",
+        "SeatsStatistic",
+        "HarvestStatistic"
       ]
     },
     "trend": {
-      "intro": "用紧凑的折线和环比展示指标，移动指针预览，点击或用方向键选中时点。上期为零时显示绝对变化量。",
       "props": [
         [
           "mode",
@@ -18645,26 +17045,13 @@ const variants: Record<string, Record<string, Documentation>> = {
           "趋势时点选择控件的名称。"
         ]
       ],
-      "cases": [
-        [
-          "BookingTrend",
-          "预约趋势",
-          "切换上午与下午场次，选中某天查看还可预约的座位。"
-        ],
-        [
-          "EnergyTrend",
-          "能耗追踪",
-          "比较节能改造前后的读数，用键盘查看各时段耗电量。"
-        ],
-        [
-          "WaitTrend",
-          "候诊时间",
-          "为实时队列补入新读数，观察从零开始、持平和回落。"
-        ]
+      "keys": [
+        "BookingTrend",
+        "EnergyTrend",
+        "WaitTrend"
       ]
     },
     "distribution": {
-      "intro": "展示平均分、各分值的数量与占比。点击分数行筛选记录，再次点击可清除筛选。",
       "props": [
         [
           "mode",
@@ -18697,28 +17084,15 @@ const variants: Record<string, Record<string, Documentation>> = {
           "只显示分布，禁用筛选。"
         ]
       ],
-      "cases": [
-        [
-          "CourseDistribution",
-          "课程反馈",
-          "切换课程，点选分数查看对应的反馈原文。"
-        ],
-        [
-          "ReferralDistribution",
-          "推荐意愿",
-          "在 0–10 分范围内投票，查看分布并撤回最新一票。"
-        ],
-        [
-          "ReviewDistribution",
-          "数据校对",
-          "切换量表，观察空数据、超范围值及小数对统计的影响。"
-        ]
+      "keys": [
+        "CourseDistribution",
+        "ReferralDistribution",
+        "ReviewDistribution"
       ]
     }
   },
   "Table": {
     "regular": {
-      "intro": "用列定义控制单元格。试试筛选、勾选、批量操作、固定列、拖拽排序、调整列宽和合计。",
       "props": [
         [
           "mode",
@@ -18866,61 +17240,20 @@ const variants: Record<string, Record<string, Documentation>> = {
           "拖动、Shift 加方向键或点扩展选区选择矩形，支持复制和 Esc 清除。范围含 rowKeys、columnKeys 及从零起算的 rowStart、rowEnd、columnStart、columnEnd。"
         ]
       ],
-      "cases": [
-        [
-          "FileLibrary",
-          "团队文件",
-          "切换目录、添加文件和撤销移除"
-        ],
-        [
-          "ProjectTable",
-          "项目进度",
-          "排序并更新项目状态"
-        ],
-        [
-          "MemberTable",
-          "成员权限",
-          "批量调整成员权限"
-        ],
-        [
-          "SearchTable",
-          "资源搜索",
-          "按关键字筛选，体验空状态"
-        ],
-        [
-          "DispatchTable",
-          "配送调度",
-          "勾选待派订单，按站点筛选并批量派送，已签收的订单自动锁定。"
-        ],
-        [
-          "StockTable",
-          "仓库盘点",
-          "横向对照多个仓库时固定货品与总计，向下滚动时保留表头。"
-        ],
-        [
-          "LayoutTable",
-          "航班看板",
-          "拖动列把手和分隔线，或用方向键调整顺序和宽度，一键恢复布局。"
-        ],
-        [
-          "LedgerTable",
-          "门店账簿",
-          "按城市和渠道组合筛选，查看分组表头下随结果变化的汇总。"
-        ],
-        [
-          "SettlementTable",
-          "工时结算",
-          "按项目纵向合并相同项，横向合并小计标签，切换项目核对工时。"
-        ],
-        [
-          "TableWorkspaces",
-          "我的工作视图",
-          "组合多列排序，隐藏低频字段，展开项目详情。保存不同列宽、行高与筛选条件并来回切换。"
-        ]
+      "keys": [
+        "FileLibrary",
+        "ProjectTable",
+        "MemberTable",
+        "SearchTable",
+        "DispatchTable",
+        "StockTable",
+        "LayoutTable",
+        "LedgerTable",
+        "SettlementTable",
+        "TableWorkspaces"
       ]
     },
     "tree": {
-      "intro": "在表格中浏览多级条目。首列展示层级，排序时保留父子关系，在每一层内独立比较。",
       "props": [
         [
           "mode",
@@ -18963,26 +17296,13 @@ const variants: Record<string, Record<string, Documentation>> = {
           "指向原生表格。"
         ]
       ],
-      "cases": [
-        [
-          "ForestTable",
-          "森林样地",
-          "展开林带和样方，按株数比较同层记录。"
-        ],
-        [
-          "StudioTable",
-          "工作室文件",
-          "收藏作品并筛选，保留上层文件夹。"
-        ],
-        [
-          "OrchestraTable",
-          "乐团编制",
-          "展开声部，查看仍需补齐的乐手。"
-        ]
+      "keys": [
+        "ForestTable",
+        "StudioTable",
+        "OrchestraTable"
       ]
     },
     "editable": {
-      "intro": "直接修改文本或数字单元格。按回车保存，Esc 放弃草稿，校验失败时可以就地修正。",
       "props": [
         [
           "mode",
@@ -19035,31 +17355,14 @@ const variants: Record<string, Record<string, Documentation>> = {
           "开启选区和批量粘贴。按当前可见行列顺序映射制表符分隔的数据，单值可填满选区。选择起点后按 Ctrl / ⌘ + V，按 Enter 或点铅笔单独编辑。"
         ]
       ],
-      "cases": [
-        [
-          "RecipeTable",
-          "烘焙配方",
-          "调整材料重量，验证数值并查看配方变化。"
-        ],
-        [
-          "RelayTable",
-          "接力名单",
-          "编辑队员姓名，锁定名单后停止编辑。"
-        ],
-        [
-          "ReadingTable",
-          "阅读计划",
-          "编辑每日分钟数，试试取消和保存。"
-        ],
-        [
-          "TablePasteGrid",
-          "批量更新排班",
-          "选择矩形区域，粘贴多行工时，逐格检查数值与每天总工时。整批通过后一次写入。"
-        ]
+      "keys": [
+        "RecipeTable",
+        "RelayTable",
+        "ReadingTable",
+        "TablePasteGrid"
       ]
     },
     "virtual": {
-      "intro": "给大量等高记录设置固定视窗，仅挂载可见行和少量缓冲行。滚动时表头保持可见。",
       "props": [
         [
           "mode",
@@ -19102,28 +17405,15 @@ const variants: Record<string, Record<string, Documentation>> = {
           "scrollToIndex(i) 按排序后的序号定位，scrollToKey(key) 按行标识定位，focus() 聚焦。"
         ]
       ],
-      "cases": [
-        [
-          "StarTable",
-          "巡天星表",
-          "浏览三万条模拟星表数据，定位末行并按星等排序。"
-        ],
-        [
-          "DiveTable",
-          "深海采样",
-          "按深度定位采样点，筛选低温记录。"
-        ],
-        [
-          "FrameTable",
-          "胶片索引",
-          "从一万帧胶片中收藏想要的画面。"
-        ]
+      "keys": [
+        "StarTable",
+        "DiveTable",
+        "FrameTable"
       ]
     }
   },
   "Calendar": {
     "date": {
-      "intro": "在常驻月视图中查看日期标记，按方向键移动焦点，回车选定日期。可限制可选范围，联动当天的安排。",
       "props": [
         [
           "mode",
@@ -19161,31 +17451,14 @@ const variants: Record<string, Record<string, Documentation>> = {
           "设置表单字段名及所属表单。"
         ]
       ],
-      "cases": [
-        [
-          "SeaPost",
-          "海风邮局",
-          "写寄语、选邮戳和纪念日期，生成明信片"
-        ],
-        [
-          "AgendaCalendar",
-          "日程安排",
-          "查看当天任务，标记进度"
-        ],
-        [
-          "PracticeCalendar",
-          "练习打卡",
-          "记录练习并回顾打卡日期"
-        ],
-        [
-          "ShowCalendar",
-          "展览日历",
-          "选择有余位的展览场次并预约"
-        ]
+      "keys": [
+        "SeaPost",
+        "AgendaCalendar",
+        "PracticeCalendar",
+        "ShowCalendar"
       ]
     },
     "schedule": {
-      "intro": "在年、月、周、日和资源视图间切换，点选日期检查当天安排。重叠事件分栏，跨日事件按天显示，选择空白时段可发起新增。",
       "props": [
         [
           "mode",
@@ -19243,38 +17516,17 @@ const variants: Record<string, Record<string, Documentation>> = {
           "同资源时间重叠时提示并拦截移动，首尾相接允许。"
         ]
       ],
-      "cases": [
-        [
-          "StudioSchedule",
-          "工作室排期",
-          "按周查看并行会议，点选空白小时添加预约，也可撤销临时预约。"
-        ],
-        [
-          "CampusSchedule",
-          "校园活动月历",
-          "按类别筛选全天活动，切换日期，查看跨日展览与活动地点。"
-        ],
-        [
-          "ShiftSchedule",
-          "交接班时间轴",
-          "按天检查跨夜班次和交接时段，选择日程后记录交接状态。"
-        ],
-        [
-          "YearPlanner",
-          "年度制作计划",
-          "查看全年忙闲分布和每月日程数，点击进入月视图。"
-        ],
-        [
-          "ResourcePlanner",
-          "场地排期与冲突检查",
-          "按场地分栏，跨列拖动或键盘调整预约，支持撤销。"
-        ]
+      "keys": [
+        "StudioSchedule",
+        "CampusSchedule",
+        "ShiftSchedule",
+        "YearPlanner",
+        "ResourcePlanner"
       ]
     }
   },
   "Tree": {
     "regular": {
-      "intro": "用树形结构浏览层级。点击箭头只切换展开状态，点击名称选择节点。上下键移动焦点，左右键展开、收起或进入相邻层级。",
       "props": [
         [
           "mode",
@@ -19332,41 +17584,16 @@ const variants: Record<string, Record<string, Documentation>> = {
           "编辑或复制后返回新树，写回 items 即可保存。"
         ]
       ],
-      "cases": [
-        [
-          "FileTree",
-          "项目文件",
-          "切换目录，预览文件内容"
-        ],
-        [
-          "TeamTree",
-          "团队名录",
-          "按部门查看团队成员"
-        ],
-        [
-          "GuideTree",
-          "课程目录",
-          "查看章节并更新学习进度"
-        ],
-        [
-          "LazyLibrary",
-          "按需展开资料库",
-          "首次打开目录加载子节点，收起再展开时复用已加载内容。"
-        ],
-        [
-          "VirtualArchive",
-          "大型归档目录",
-          "在上万条记录中滚动，使用 Home 和 End 跳转首尾。"
-        ],
-        [
-          "EditDirectory",
-          "维护目录结构",
-          "重命名节点或复制整个分支，原始节点保持独立。"
-        ]
+      "keys": [
+        "FileTree",
+        "TeamTree",
+        "GuideTree",
+        "LazyLibrary",
+        "VirtualArchive",
+        "EditDirectory"
       ]
     },
     "draggable": {
-      "intro": "拖到目录中央可将条目移入目录，拖到边缘可调整同级顺序。移动时按左右键改变层级。",
       "props": [
         [
           "mode",
@@ -19399,26 +17626,13 @@ const variants: Record<string, Record<string, Documentation>> = {
           "空状态与容器引用。"
         ]
       ],
-      "cases": [
-        [
-          "ChaptersTree",
-          "绘本目录",
-          "整理卷与章节，把故事移动到另一卷。"
-        ],
-        [
-          "ArchiveTree",
-          "灵感归档",
-          "把散落的素材放进文件夹，核对条目数量。"
-        ],
-        [
-          "CastTree",
-          "剧组分工",
-          "调整小组成员，保留已锁定的分工。"
-        ]
+      "keys": [
+        "ChaptersTree",
+        "ArchiveTree",
+        "CastTree"
       ]
     },
     "checkable": {
-      "intro": "按层级勾选多个节点，父节点用半选表示部分子项已选。上下键移动焦点，左右键展开与收起，空格键勾选。搜索后只操作匹配范围，清空搜索会恢复原来的展开状态。",
       "props": [
         [
           "mode",
@@ -19471,26 +17685,13 @@ const variants: Record<string, Record<string, Documentation>> = {
           "为每个已勾选且可用的节点提交同名字段。表单重置时恢复非受控初值。"
         ]
       ],
-      "cases": [
-        [
-          "PermissionTree",
-          "角色权限",
-          "切换角色，按模块批量授权，保留系统锁定的权限并保存调整。"
-        ],
-        [
-          "ShipmentTree",
-          "分仓备货",
-          "从不同仓库选取物料，搜索货品并汇总待发件数和重量。"
-        ],
-        [
-          "SubscriptionTree",
-          "消息订阅",
-          "按独立节点订阅汇总与明细，提交或重置表单。"
-        ]
+      "keys": [
+        "PermissionTree",
+        "ShipmentTree",
+        "SubscriptionTree"
       ]
     },
     "organization": {
-      "intro": "用连线呈现层级与汇报关系，窄屏自动排成纵向结构。点击姓名或按 Enter、空格选中节点，点击箭头或按左右键展开与收起。数字代表直接下属数量。",
       "props": [
         [
           "mode",
@@ -19533,28 +17734,15 @@ const variants: Record<string, Record<string, Documentation>> = {
           "禁用整棵树，或为树设置可访问名称。"
         ]
       ],
-      "cases": [
-        [
-          "StudioOrg",
-          "工作室名录",
-          "浏览各组成员和岗位，集中展开或收起部门，查看联系方式。"
-        ],
-        [
-          "ShiftOrg",
-          "值班调度",
-          "切换早晚班，在当班人员中指定联络人。"
-        ],
-        [
-          "CouncilOrg",
-          "审批路径",
-          "选择申请部门，查看逐级复核路径，沿层级返回上级。"
-        ]
+      "keys": [
+        "StudioOrg",
+        "ShiftOrg",
+        "CouncilOrg"
       ]
     }
   },
   "Dialog": {
     "dialog": {
-      "intro": "弹窗让用户集中处理一个决定。按 Esc 退出，关闭后焦点回到触发按钮。试试表单校验、二次确认和多层操作。",
       "props": [
         [
           "mode",
@@ -19602,36 +17790,15 @@ const variants: Record<string, Record<string, Documentation>> = {
           "关闭按钮、Esc 或遮罩请求关闭时校验。返回 false 或抛错会保留弹窗。外部设置 open 直接控制状态。"
         ]
       ],
-      "cases": [
-        [
-          "InviteDialog",
-          "邀请成员",
-          "校验邮箱并分配角色"
-        ],
-        [
-          "ConfirmDialog",
-          "移除确认",
-          "确认移除连接，再撤销操作"
-        ],
-        [
-          "HistoryDialog",
-          "版本历史",
-          "对比历史记录，恢复指定版本"
-        ],
-        [
-          "ScheduleMeeting",
-          "会议安排",
-          "在抽屉中编辑，弹窗中确认"
-        ],
-        [
-          "ReviewWindow",
-          "可调窗口与关闭校验",
-          "拖动、调整尺寸或全屏编辑。变更未保存时拦截关闭。"
-        ]
+      "keys": [
+        "InviteDialog",
+        "ConfirmDialog",
+        "HistoryDialog",
+        "ScheduleMeeting",
+        "ReviewWindow"
       ]
     },
     "drawer": {
-      "intro": "抽屉从页面边缘展开，适合侧边编辑、筛选和移动端偏好设置。试试取消未保存的修改，或应用设置后查看结果。",
       "props": [
         [
           "mode",
@@ -19674,33 +17841,16 @@ const variants: Record<string, Record<string, Documentation>> = {
           "选择动作时以 action 请求关闭，校验通过后执行并关闭。"
         ]
       ],
-      "cases": [
-        [
-          "ProfileDrawer",
-          "成员资料",
-          "从右侧编辑并保存个人资料"
-        ],
-        [
-          "FilterDrawer",
-          "资料筛选",
-          "从左侧组合条件，更新列表"
-        ],
-        [
-          "SettingsDrawer",
-          "阅读设置",
-          "从底部调整字号、行距与纸色"
-        ],
-        [
-          "ShareSheet",
-          "底部动作面板",
-          "切换共享范围，禁用已选项，点遮罩取消。"
-        ]
+      "keys": [
+        "ProfileDrawer",
+        "FilterDrawer",
+        "SettingsDrawer",
+        "ShareSheet"
       ]
     }
   },
   "Progress": {
     "line": {
-      "intro": "用直线或圆环表示已完成的比例。任务总量未知时省略 value，等数据就绪后再切换到确定进度。",
       "props": [
         [
           "mode",
@@ -19733,21 +17883,12 @@ const variants: Record<string, Record<string, Documentation>> = {
           "为进度指明具体任务名称。"
         ]
       ],
-      "cases": [
-        [
-          "PhotoProgress",
-          "批量压缩",
-          "暂停、继续或重置模拟任务"
-        ],
-        [
-          "CapacityProgress",
-          "席位用量",
-          "分配席位，查看接近上限的提醒"
-        ]
+      "keys": [
+        "PhotoProgress",
+        "CapacityProgress"
       ]
     },
     "circle": {
-      "intro": "用完整圆环展示任务完成比例，调整数值时平滑更新进度。",
       "props": [
         [
           "mode",
@@ -19780,26 +17921,13 @@ const variants: Record<string, Record<string, Documentation>> = {
           "为进度指明具体任务名称。"
         ]
       ],
-      "cases": [
-        [
-          "ReadingGoal",
-          "阅读目标",
-          "记录阅读时长，达标后可撤销"
-        ],
-        [
-          "PackingCircleProgress",
-          "行李清单",
-          "勾选物品，用圆环核对打包进度。"
-        ],
-        [
-          "PracticeCircleProgress",
-          "练琴打卡",
-          "标记练习日，比较练习天数与本周目标。"
-        ]
+      "keys": [
+        "ReadingGoal",
+        "PackingCircleProgress",
+        "PracticeCircleProgress"
       ]
     },
     "dashboard": {
-      "intro": "用弧形刻度展示当前进度，适合容量、目标和配额。",
       "props": [
         [
           "mode",
@@ -19832,21 +17960,12 @@ const variants: Record<string, Record<string, Documentation>> = {
           "为进度指明具体任务名称。"
         ]
       ],
-      "cases": [
-        [
-          "TrailDashboardProgress",
-          "山径里程",
-          "按途经站点更新仪表盘，查看剩余路程。"
-        ],
-        [
-          "BatteryDashboardProgress",
-          "电量监测",
-          "模拟充放电，断开连接查看未知进度。"
-        ]
+      "keys": [
+        "TrailDashboardProgress",
+        "BatteryDashboardProgress"
       ]
     },
     "stacked": {
-      "intro": "把同一目标的多项进度排成一条。点击图例或色带筛选，再次点击清除选择。超出目标时保留真实完成率。",
       "props": [
         [
           "mode",
@@ -19879,33 +17998,21 @@ const variants: Record<string, Record<string, Documentation>> = {
           "图例组的无障碍名称。"
         ]
       ],
-      "cases": [
-        [
-          "SeatAllocation",
-          "会议室配额",
-          "切换楼层，选择部门查看预约明细并调整配额。"
-        ],
-        [
-          "StorageBreakdown",
-          "空间占用",
-          "查看文件类型，清理缓存或撤销，观察剩余空间。"
-        ],
-        [
-          "SprintSplit",
-          "迭代分工",
-          "选择一组任务，推进到下一阶段，核对任务数。"
-        ]
+      "keys": [
+        "SeatAllocation",
+        "StorageBreakdown",
+        "SprintSplit"
       ]
     }
   }
 }
 const caseModes = new Map<string, ControlMode>()
-const byMode = new Map<ControlMode, Documentation>()
+const byMode = new Map<ControlMode, Variant>()
 for (const id of Object.keys(variants)) {
   for (const mode of families[id] ?? []) {
     const entry = variants[id][mode.value]
     byMode.set(mode, entry)
-    for (const [file] of entry.cases) caseModes.set(id + '/' + file, mode)
+    for (const key of entry.keys) caseModes.set(id + '/' + key, mode)
   }
 }
 export function caseMode(id: ControlId, file: string) {
@@ -19920,10 +18027,4 @@ export function resolveControl(id: string): PublicControlId | undefined {
 }
 export function isControl(id: string): id is PublicControlId {
   return !!resolveControl(id)
-}
-export function exampleSource(raw: string) {
-  return componentSource(raw)
-    .replace(/['"]\.\.\/\.\.\/lib\/pagePlan\.ts['"]/g, "'yuani/page'")
-    .replace(/['"]\.\.\/\.\.\/lib\/tabular\.ts['"]/g, "'yuani/tabular'")
-    .replace(/['"]\.\.\/\.\.\/demo\/media\.ts['"]/, "'yuani/media'")
 }

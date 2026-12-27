@@ -52,10 +52,10 @@ export const uiCatalog: UiCatalogEntry[] = uiTopics.flatMap(({ title: chapter, e
         chapter,
         keywords,
         intro,
-        cases: cases.map(([file, title, hint]) => ({
+        cases: cases.map(([file, title]) => ({
           path: id + '/' + file,
           title,
-          hint,
+          hint: caseMode(id, file)?.label ?? label,
           mode: caseMode(id, file)?.value,
         })),
         modes: families[id]?.map((m) => ({

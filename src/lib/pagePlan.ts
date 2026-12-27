@@ -2,12 +2,12 @@ import { parseWorkspace, type WorkspacePlan } from './workspacePlan.ts'
 export * from './workspacePlan.ts'
 import { evaluation, isEvaluation, canWriteEvaluation } from './evaluation.ts'
 import { isSupervision, actionsFor, allBindings as bindingCatalog, bindingLimit,
-  fieldChoices, fieldKind, multiChoices, isPrivate, isNumericTarget, schedulingField, type BindingAction, type PageBinding } from './bindings.ts'
+  fieldChoices, fieldKind, multiChoices, isPrivate, isNumericTarget, schedulingField, type PageBinding } from './bindings.ts'
 export { bindingCatalog, allBindings, bindingLimit, bindingActions, actionsFor, triggerFor, type PageBinding } from './bindings.ts'
 import { filterFields, businessFilterVariables, tableOptions, type TableOptions } from './recordTools.ts'
 import { compileFormula } from './formulaModel.ts'
 import { parseFilterGroup } from './filterRules.ts'
-import { datasetLimits, type Dataset } from './tabular.ts'
+import { datasetLimits } from './tabular.ts'
 import { aliasMode, families, implementation, modeProp, primaryId } from './controlFamilies.ts'
 export const pageControls = [
   'Input',
@@ -567,98 +567,4 @@ export function parsePagePlan(input: unknown): PagePlan {
 
   if (own(value, 'workspace')) plan.workspace = parseWorkspace(value.workspace, bindings)
   return plan
-}
-
-// Example-only inputs used by the editor gallery. For a custom layout pass a
-// PagePlan to your editor and persist its onChange result in your own app.
-const project = '项目管理'
-const charts = '项目管理，按负责人展示柱状图汇总预算，按项目状态用标签页筛选，展示项目名称列表'
-const workspace = '项目管理，三栏工作空间，左侧按项目名称选择的列表，中间主表，右边选中记录的详情'
-const team = '团队员工管理，按部门用标签页筛选'
-const employees = '员工管理，按部门用标签页筛选，按状态展示柱状图，加入描述列表'
-const chat = '知识库聊天界面，左侧会话列表，中间消息列表，右侧引用来源，底部发送框'
-
-function field(name: string, control: Control = 'Input', options: string[] = []): PageField {
-  return {name, control, format: 'text', required: false, unique: false, options}
-}
-
-export function planPage(example: string): PagePlan {
-  if (![project, charts, workspace, team, employees, chat].includes(example)) {
-    throw Error('请选择编辑器的内置示例或传入自定义 PagePlan。')
-  }
-  const people = example === employees || example === team
-  const fields = people
-    ? [field('工号'), field('姓名'), field('部门','Select',['设计部','研发部','产品部']),
-        field('职位'), field('在职状态','Select',['在职','休假']), field('入职日期','DatePicker')]
-    : example === chat
-      ? [field('编号'), field('问题标题'), field('分类','Select',['协作','开发']),
-          field('解答内容','Textarea'), field('更新日期','DatePicker')]
-      : [field('项目编号'), field('项目名称'), field('负责人','AutoComplete'), field('开始日期','DatePicker'),
-          field('截止日期','DatePicker'), field('项目状态','RadioGroup',['筹备中','进行中','已完成']),
-          field('项目进度','Slider'), field('预算','NumberInput'), field('备注','Textarea')]
-  const bindings: PageBinding[] = []
-  function add(component: PageBinding['component'], field: string, action: BindingAction,
-      span: 6 | 12, value = '', group = '') {
-    bindings.push({id:'b' + (bindings.length + 1), component, field, action,
-      value, group, aggregate:value ? 'sum' : 'count', target:'page', span})
-  }
-  if (people) {
-    add('Tabs','部门','filter',12)
-    if (example === employees) {
-      add('BarChart','在职状态','filter',6)
-      add('Descriptions','姓名','select',6,'','在职状态')
-    }
-  } else if (example === charts) {
-    add('BarChart','负责人','filter',6,'预算')
-    add('Tabs','项目状态','filter',12)
-    add('List','项目名称','select',12,'预算','项目状态')
-  } else if (example === workspace) {
-    add('List','项目名称','select',12,'预算','项目状态')
-    add('Descriptions','项目名称','select',6,'预算','项目状态')
-  } else if (example === chat) {
-    add('Conversations','问题标题','select',6,'解答内容')
-    add('MessageList','问题标题','select',6,'解答内容','分类')
-    add('Sources','问题标题','select',6,'解答内容')
-    add('Sender','解答内容','filter',6)
-  }
-  const page: PagePlan = {
-    version:1, kind:'records', fields, bindings, rowAction:example === workspace ? 'detail':'select',
-    title: people ? (example === team ? '团队员工管理':'员工管理') : example === chat ? '知识问答管理' : project,
-    filters:people ? ['在职状态'] : example === chat ? ['分类'] : example === charts ? ['负责人'] : ['负责人','项目状态'],
-    columns:fields.slice(0,6).map(f=>f.name), actions:['create','edit','delete','detail'],
-    analytics:false, examples:[], form:'drawer',
-  }
-  if (example === workspace || example === chat) {
-    page.workspace = {
-      component: example === chat ? 'ChatLayout' : 'AiWorkspace',
-      regions: example === chat
-        ? {navigation:['b1'], main:['b2'], aside:['b3'], footer:['b4']}
-        : {navigation:['b1'], main:['table'], aside:['b2']},
-    }
-  }
-  return parsePagePlan(page)
-}
-
-export function pageData(plan: PagePlan, count = 12): Dataset {
-  const columns = plan.fields.map(f => f.name)
-  const numericColumns = plan.fields.filter(isNumericTarget).map(f => f.name)
-  const rows = Array.from({length: Math.min(100, count)}, (_, i) => plan.fields.map(f => {
-    if (isPrivate(f)) return ''
-    if (f.options.length) return f.options[i % f.options.length]
-    if (isNumericTarget(f)) return String(f.name === '预算' ? 250 * (i+1) : (i*13 + 7) % 100)
-    if (f.control === 'DatePicker') return '2026-05-' + String(i%28 + 1).padStart(2,'0')
-    if (f.name === '负责人' || f.name === '姓名') return ['林悦','周言','陈舟','唐宁'][i%4]
-    if (f.name.includes('编号') || f.name === '工号') return 'ID-' + (1001 + i)
-    return f.name + ' ' + (i + 1)
-  }))
-  return {columns, numericColumns, rows}
-}
-
-export function inferBinding(plan: PagePlan, component: 'NumberInput', fieldLabel: string): PageBinding {
-  const field = plan.fields.find(f => isNumericTarget(f) && fieldLabel.startsWith(f.name))
-  if (!field) throw Error('示例需要数值字段。')
-  let index = 1
-  while (plan.bindings.some(b => b.id === 'b' + index)) index++
-  return { id:'b' + index, component, field:field.name, value:'', group:'', aggregate:'count',
-    action:'write', target:'page', span:6 }
 }

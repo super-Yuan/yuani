@@ -2,6 +2,7 @@ import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { existsSync, readFileSync, readdirSync } from 'node:fs'
 import { join } from 'node:path'
+import { execFileSync } from 'node:child_process'
 import { getUiContext, parseUiPlan, applyUiChange } from 'yuani/ai'
 
 const read = path => readFileSync(path, 'utf8')
@@ -10,19 +11,31 @@ const vue = JSON.parse(read('dist/vue-sdk/yuani.catalog.json'))
 const paths = docs => docs.flatMap(c => c.cases.map(d => d.path))
 const leaves = dir => readdirSync(dir).filter(x => x.endsWith('.js')).sort()
 
-test('both frameworks ship the same public examples', () => {
+test('React and Vue keep the same UI catalog and host registry keys', () => {
   const ai = react.filter(c => c.chapter.startsWith('AI'))
   assert.equal(ai.length, 66)
   assert.equal(react.length - ai.length, 131)
-  assert.equal(paths(ai).length, 212)
-  assert.equal(paths(react).length, 822)
+  assert.ok(react.every(c => c.cases.length > 0))
   assert.deepEqual(paths(react), paths(vue))
-  assert.equal(new Set(paths(react)).size, 822)
+  assert.equal(new Set(paths(react)).size, paths(react).length)
+  for (const catalog of [react, vue]) {
+    assert.doesNotMatch(JSON.stringify(catalog), /yuani(?:-vue)?\/(?:media|preview)\b|\bplanPage\b/)
+  }
   assert.ok(react.every(c => !c.chapter.startsWith('业务组件')))
-  for (const path of paths(react)) {
-    const file = path.split('/')[1]
-    assert.ok(existsSync('dist/sdk/examples/' + file + '.tsx'), path)
-    assert.ok(existsSync('dist/vue-examples/' + file + '.vue'), path)
+})
+test('source tree and installable packages exclude gallery code and demo assets', () => {
+  const forbidden = /(^|\/)(?:examples|demo|vue-examples|vueBasics|importDocs|BindingPreview)(?:\.|\/|$)|\.(?:vue|tsx|mp3|mp4|wav)$/i
+  assert.deepEqual(readdirSync('src/studio').sort(), ['controlDocs.ts', 'vueDocs.ts'])
+  assert.equal(existsSync('src/demo'), false)
+  assert.equal(existsSync('dist/sdk/examples'), false)
+  for (const file of ['yuani.tgz','yuani-vue.tgz']) {
+    const entries = execFileSync('tar', ['-tf', 'dist/downloads/' + file], { encoding:'utf8' }).split(/\r?\n/)
+    assert.deepEqual(entries.filter(path => forbidden.test(path)), [])
+    assert.ok(entries.some(path => path.endsWith('/ui/Sender.js')))
+    assert.ok(entries.some(path => path.endsWith('/ui/Input.js')))
+    const notices = entries.find(path => path.endsWith('/THIRD_PARTY_NOTICES.txt'))
+    assert.ok(notices)
+    assert.match(execFileSync('tar', ['-xOf', 'dist/downloads/' + file, notices], {encoding:'utf8'}), /^fflate\r?$/m)
   }
 })
 test('public modules and their style dependencies resolve', () => {
@@ -47,10 +60,11 @@ test('public modules and their style dependencies resolve', () => {
     assert.ok(existsSync('dist/downloads/' + archive))
   }
 })
-test('UI plans accept registered paths and reject unknown or repeated examples', () => {
-  const plan = parseUiPlan({version:1,layout:'auto',items:['Input/TravelTags','BarChart/RailBars']})
-  const changed = applyUiChange(plan,{type:'move',path:'BarChart/RailBars',to:0})
-  assert.equal(changed.items[0],'BarChart/RailBars')
+test('UI plans accept registered paths and reject unknown or repeated keys', () => {
+  const items = ['Input','Sender'].map(id => react.find(c => c.id === id).cases[0].path)
+  const plan = parseUiPlan({version:1,layout:'auto',items})
+  const changed = applyUiChange(plan,{type:'move',path:items[1],to:0})
+  assert.equal(changed.items[0],items[1])
   assert.equal(getUiContext(changed).components.length,2)
   assert.throws(() => parseUiPlan({...plan,items:['Unknown/Example']}))
   assert.throws(() => parseUiPlan({...plan,items:[plan.items[0],plan.items[0]]}))

@@ -2933,7 +2933,6 @@ const messages: Readonly<Record<string, string>> = /* @__PURE__ */ Object.freeze
   "，该记录不符合当前查询条件。": ", the record does not meet the current search conditions.",
   "，进度": ", Progress",
   "，销售额": ", sales",
-  "联动预览": "Interaction preview",
   ...phrases,
 })
 

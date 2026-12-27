@@ -7,3 +7,5 @@ output/
 *.local
 *.tgz
 .DS_Store
+/src/studio/examples/
+/src/demo/

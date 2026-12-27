@@ -1,7 +1,6 @@
 import { copyFileSync, cpSync, mkdirSync, readFileSync, renameSync, writeFileSync } from 'node:fs'
 import { basename, resolve } from 'node:path'
 import { execFileSync } from 'node:child_process'
-import { controlDocs, exampleSource } from '../src/studio/controlDocs.ts'
 import { uiCatalog, uiPlanSchema } from '../src/lib/ai.ts'
 import { licenses } from './notices.mjs'
 import { baseStyles, componentSideEffects, writeComponentEntries } from './component-entries.mjs'
@@ -152,13 +151,6 @@ for (const name of [
   "data-transfer.css"
 ])
   copyFileSync('src/lib/' + name, 'dist/sdk/lib/' + name)
-mkdirSync('dist/sdk/examples', { recursive: true })
-for (const doc of Object.values(controlDocs)) {
-  for (const [file] of doc.cases) {
-    const raw = readFileSync('src/studio/examples/' + file + '.tsx', 'utf8')
-    writeFileSync('dist/sdk/examples/' + file + '.tsx', exampleSource(raw))
-  }
-}
 mkdirSync('dist/downloads', { recursive: true })
 for (const name of ['yuani.catalog.json', 'yuani.plan.schema.json']) {
   copyFileSync('dist/sdk/' + name, 'dist/downloads/' + name)

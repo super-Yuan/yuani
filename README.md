@@ -19,40 +19,29 @@
 <!-- yuani:website -->
 <!-- /yuani:website -->
 
-从一个输入框开始，也可以组合一套带上下文选择、流式回答、来源引用和人工确认的 AI 面板。两套 SDK 共享组件名、设计变量、用例目录与布局约定。Vue 包使用 Vue 3 运行时，应用端无需安装 React。
+yuani 提供 **197 个主组件**。React 和 Vue 两套 SDK 共享组件名、设计变量和布局约定。Vue 包使用 Vue 3 运行时，应用端无需安装 React。
 
-| 分类 | 主组件 | 用例 | 可以用来做什么 |
-| --- | ---: | ---: | --- |
-| 普通 UI | 131 | 610 | 表单校验、表格编辑、嵌套筛选、数据清洗、可视化、编辑器与动效 |
-| AI UI | 66 | 212 | 消息流、工具调用、协作审阅、智能体进度、评测、工作空间布局与交互调试 |
-| 合计 | **197** | **822** | 每个用例均提供 React TSX 和 Vue 单文件组件版本 |
+| 分类 | 主组件 | 可以用来做什么 |
+| --- | ---: | --- |
+| 普通 UI | 131 | 表单校验、表格编辑、嵌套筛选、数据清洗、可视化、编辑器与动效 |
+| AI UI | 66 | 消息流、工具调用、协作审阅、智能体进度、评测、工作空间布局与交互调试 |
 
-统计按主组件去重。同一个组件的不同模式放在同一文档入口，例如标签输入属于 `Input`。数据仅为本地示例。本仓库只包含 UI 组件、示例和构建工具，业务组件、行业模板、在线组装工作台、模型代理、账户与运营后台均不在发布范围内。
+同一主组件的不同模式只计一次，例如标签输入属于 `Input`。交互用例可在官网的组件文档中体验。公开仓库和安装包均不包含演示源码。业务组件、行业模板、在线组装工作台、模型代理、账户与运营后台由网站独立维护。
 
 ## 构建组件库
 
 准备 Node.js 24 和 npm。在终端中执行
 
 ```sh
-git clone https://github.com/super-Yuan/yuani.git
+git clone --depth 1 https://github.com/super-Yuan/yuani.git
 cd yuani
 npm ci
 npm run build
 ```
 
-构建后打开所需用例的源码，将它复制到已安装组件包的项目中。React 用例位于 `dist/sdk/examples/`，Vue 用例位于 `dist/vue-examples/`。
-
-| 交互 | 组件 | 用例文件名（不含扩展名） |
-| --- | --- | --- |
-| 输入标签，回车新增、退格删除 | Input | TravelTags |
-| 用柱状图查看车站客流 | BarChart | RailBars |
-| 用 @ 引用资料、添加附件 | Sender | RichComposer |
-| 观察 AI 光标选择组件 | AgentCursor | CursorSelection |
-| 执行联动测试并核对目标 | ScenarioRunner | ScenarioFilter |
-
 ## 安装
 
-把目标文件从 `dist/downloads/` 复制到你的应用根目录，再按下表操作。
+构建完成后，把所需文件从 `dist/downloads/` 复制到你的应用根目录，再按下表操作。
 
 | 使用场景 | 文件 | 在应用目录中执行 |
 | --- | --- | --- |
@@ -60,61 +49,40 @@ npm run build
 | Vue 3.5 | `yuani-vue.tgz` | `npm install ./yuani-vue.tgz` |
 | 纯 HTML 和 CSS | `yuani-base.css` | 用 `<link>` 引入 |
 
-这里使用源码构建出的本地包。仓库根目录是开发工程，安装包不附带示例站。单组件入口会引入所需样式，适合 Vite 等支持 CSS 导入的打包器。如果从 `yuani/ui` 或 `yuani-vue/ui` 集中导入，请同时导入对应的 `ui.css`。
+单组件入口会引入所需样式，适合 Vite 等支持 CSS 导入的打包器。如果从 `yuani/ui` 或 `yuani-vue/ui` 集中导入，请同时导入 `yuani/ui.css` 或 `yuani-vue/ui.css`。
 
 ### React
 
-将以下内容放入 `App.tsx`。切换分段选项会同步更新可见条目。
+在 React 中用 `value` 和 `onChange` 控制选中项。
 
 ```tsx
 import { useState } from 'react'
-import { ConfigProvider } from 'yuani/ui/ConfigProvider'
 import { Segmented } from 'yuani/ui/Segmented'
-
-const tasks = [
-  { name: '核对引用', status: '待处理' },
-  { name: '补充摘要', status: '已完成' },
-]
 
 export default function App() {
   const [status, setStatus] = useState('全部')
-  const visible = tasks.filter(t => status === '全部' || t.status === status)
   return (
-    <ConfigProvider primary="#285dea" density="standard">
-      <Segmented aria-label="任务状态" options={['全部', '待处理', '已完成']}
-        value={status} onChange={setStatus} />
-      <ul>{visible.map(t => <li key={t.name}>{t.name}</li>)}</ul>
-    </ConfigProvider>
+    <Segmented aria-label="任务状态" options={['全部', '待处理', '已完成']}
+      value={status} onChange={setStatus} />
   )
 }
 ```
 
 ### Vue
 
-在 `App.vue` 中用 `ref` 保存选中项，监听 `change` 更新筛选条件。
+在 Vue 中用 `ref` 保存选中项，监听 `change` 更新状态。
 
 ```vue
 <script setup lang="ts">
-import { computed, ref } from 'vue'
-import { ConfigProvider } from 'yuani-vue/ui/ConfigProvider'
+import { ref } from 'vue'
 import { Segmented } from 'yuani-vue/ui/Segmented'
 
 const status = ref('全部')
-const tasks = [
-  { name: '核对引用', status: '待处理' },
-  { name: '补充摘要', status: '已完成' },
-]
-const visible = computed(() =>
-  tasks.filter(t => status.value === '全部' || t.status === status.value)
-)
 </script>
 
 <template>
-  <ConfigProvider primary="#285dea" density="standard">
-    <Segmented aria-label="任务状态" :options="['全部', '待处理', '已完成']"
-      :value="status" @change="status = $event" />
-    <ul><li v-for="task in visible" :key="task.name">{{ task.name }}</li></ul>
-  </ConfigProvider>
+  <Segmented aria-label="任务状态" :options="['全部', '待处理', '已完成']"
+    :value="status" @change="status = $event" />
 </template>
 ```
 
@@ -132,26 +100,14 @@ const visible = computed(() =>
 
 ### 从发送框开始
 
-`Sender` 负责收集消息与附件，发送、停止、重试和实际的模型调用由应用接管。下面的示例可直接在 React 项目运行，提交后显示本地回执。
+`Sender` 负责收集消息。启用 `attachments` 后，发送回调同时接收消息文本和附件列表。用 `busy` 标记请求进行中，并在停止回调中取消请求。
 
-```tsx
-import { useState } from 'react'
-import { Sender } from 'yuani/ui/Sender'
+| 框架 | 导入路径 | 发送 | 停止 |
+| --- | --- | --- | --- |
+| React | `yuani/ui/Sender` | `onSend={handleSend}` | `onStop={handleStop}` |
+| Vue | `yuani-vue/ui/Sender` | `@send="handleSend"` | `@stop="handleStop"` |
 
-export function Composer() {
-  const [receipt, setReceipt] = useState('')
-  return (
-    <>
-      <Sender aria-label="输入问题" placeholder="输入问题或粘贴截图"
-        attachments clearOnSend
-        onSend={(text, files) => setReceipt(text + ' · 附件 ' + files.length + ' 个')} />
-      <output aria-live="polite">{receipt}</output>
-    </>
-  )
-}
-```
-
-Vue 使用 `import { Sender } from 'yuani-vue/ui/Sender'` 和 `@send="handleSend"`。完整示例见 `RichComposer.vue`。接入自己的服务时，浏览器仅请求业务 API，模型密钥保存在服务端。工具授权、文件上传和数据写入需要服务端再次校验。
+应用负责发送、重试和模型调用。浏览器仅请求业务 API，模型密钥保存在服务端。工具授权、文件上传和数据写入需要服务端再次校验。
 
 | 目标 | 可组合的组件 |
 | --- | --- |
@@ -163,27 +119,13 @@ Vue 使用 `import { Sender } from 'yuani-vue/ui/Sender'` 和 `@send="handleSend
 
 ### 用结构化方案组合已注册的界面
 
-`yuani/ai` 与 `yuani-vue/ai` 提供同一套目录、检索和方案校验。以下代码只使用本地数据。
+`yuani/ai` 与 `yuani-vue/ai` 提供组件检索和方案校验。为兼容已有方案，`uiCatalog` 保留轻量路径索引。路径只用于标识方案中的组件配置，具体渲染器、数据和事件处理函数由宿主应用提供。
 
-```ts
-import { parseUiPlan, getUiContext, applyUiChange } from 'yuani/ai'
+1. 从 `uiCatalog` 选择允许使用的路径，在应用的 `registry` 中为每条路径注册 `{ title, component }`。只向模型提供已注册的选项。构建后可在 `dist/downloads/` 获取 `yuani.catalog.json` 和 `yuani.plan.schema.json`。
+2. 用 `parseUiPlan` 校验返回的 JSON 对象。`version` 为 `1`，`layout` 支持 `auto` 自适应分栏和 `stack` 纵向排列，`items` 按显示顺序列出 1 到 6 条不重复的路径。可用 `applyUiChange` 修改方案，用 `getUiContext` 获取选中组件的上下文。
+3. 确认所有路径都已在应用中注册。将 `plan` 和 `registry` 传给 `UiComposition`。React 从 `yuani/compose` 导入组件并引入 `yuani/compose.css`，Vue 使用 `yuani-vue/compose` 和 `yuani-vue/compose.css`。
 
-const plan = parseUiPlan({
-  version: 1,
-  layout: 'auto',
-  items: ['Input/TravelTags', 'BarChart/RailBars'],
-})
-const next = applyUiChange(plan, { type: 'move', path: 'BarChart/RailBars', to: 0 })
-const context = getUiContext(next)
-console.log(context.components.map(item => item.id))
-```
-
-- `layout` 支持 `auto` 自适应分栏和 `stack` 纵向排列。每份方案可包含 1 到 6 个不重复的用例路径。
-- 构建后可读取 `dist/downloads/yuani.catalog.json` 与 `yuani.plan.schema.json`，把允许选择的组件和结构告诉模型。
-- 应用在本地构造 `registry`，为每条允许的路径配置 `{ title, component }`。将校验后的方案和这个映射交给 `UiComposition`，并引入对应框架的 `compose.css`。
-- 遇到无效路径要处理校验异常。不要执行由模型生成的脚本，也不要用模型返回的路径动态导入模块。
-
-编辑与调试示例使用小型内存预览区，展示筛选、选择、条件、断点和状态变化。示例里的 `planPage` 使用固定样本，接入真实应用时请提供自己的数据和事件处理函数。
+请处理校验异常，不要执行模型生成的脚本，也不要按模型返回的路径动态导入模块。
 
 ## 主题、语言与无障碍
 
@@ -206,16 +148,16 @@ console.log(context.components.map(item => item.id))
 | --- | --- |
 | `npm ci` | 按锁文件安装依赖 |
 | `npm run build` | 编译类型和组件，生成 React、Vue 安装包、样式和目录 |
-| `npm run docs:links` | 维护者按 `website.json` 更新官网与示例直达链接。地址留空时不显示链接 |
+| `npm run docs:links` | 按 `website.json` 的 `url` 更新官网与组件文档入口。地址留空时隐藏这两个入口 |
 | `npm test` | 构建后运行目录、导出、SSR 和国际化检查 |
 
 | 目录 | 内容 |
 | --- | --- |
 | `src/lib/` | 组件、样式、交互逻辑与类型 |
 | `src/vue/` | Vue 专用实现与运行时辅助函数 |
-| `src/studio/` | 公共组件说明和 TSX 用例 |
-| `scripts/` | 生成 Vue 模块与用例、整理样式、打包和测试 |
-| `dist/sdk/examples/`、`dist/vue-examples/` | 构建生成的 TSX 和 Vue 用例，可复制到已安装依赖的项目 |
+| `src/studio/` | 组件说明、属性和兼容路径索引 |
+| `scripts/` | 生成 Vue 模块、整理样式、打包和测试 |
+| `dist/downloads/` | 构建生成的组件包、基础样式、组件目录和方案校验规则 |
 
 维护组件时修改 `src/` 中的公共源码。Vue 构建会从共享源码生成 Vue 组件，优先使用已有 Vue 专用实现。生成后检查两个框架的行为，避免直接改写 `dist/` 和 `output/`。修改 SDK 后重新构建，并在使用它的应用中重新安装本地包。
 
