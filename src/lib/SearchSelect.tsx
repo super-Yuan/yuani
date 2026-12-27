@@ -8,7 +8,8 @@ import {
   useState,
   type KeyboardEvent,
 } from 'react'
-import { ChevronDown, X } from 'lucide-react'
+import { ChevronDown, Plus, RotateCw, X } from 'lucide-react'
+import { useYuaniLocale } from './localeContext.ts'
 import {
   ChoiceList,
   choices,
@@ -25,6 +26,13 @@ export type SearchSelectProps = Omit<
 > & {
   options?: Options
   loadOptions?: (query: string, signal: AbortSignal) => Promise<Options>
+  debounce?: number
+  minQueryLength?: number
+  allowCreate?: boolean
+  onCreate?: (option: MultiSelectOption) => void
+  onLoadError?: (error: unknown, query: string) => void
+  loadingText?: string
+  emptyText?: string
   value?: string
   defaultValue?: string
   onChange?: (value: string) => void
@@ -34,6 +42,13 @@ export type SearchSelectProps = Omit<
 export function SearchSelect({
   options = empty,
   loadOptions,
+  debounce = 160,
+  minQueryLength = 0,
+  allowCreate = false,
+  onCreate,
+  onLoadError,
+  loadingText,
+  emptyText,
   value,
   defaultValue = '',
   onChange,
@@ -46,10 +61,11 @@ export function SearchSelect({
   required,
   className,
   style,
-  placeholder = '搜索并选择',
+  placeholder,
   ...props
 }: SearchSelectProps) {
   const uid = useId()
+  const { t } = useYuaniLocale()
   const input = useRef<HTMLInputElement>(null)
   const trigger = useRef<HTMLSpanElement>(null)
   const [local, save] = useState(defaultValue)
@@ -57,15 +73,36 @@ export function SearchSelect({
   const [query, search] = useState<string>()
   const [highlight, point] = useState<string>()
   const [composing, compose] = useState(false)
+  const [created, add] = useState<MultiSelectOption[]>([])
+  const [attempt, retry] = useState(0)
   const [result, receive] = useState<{ query: string; rows: MultiSelectOption[]; failed?: boolean }>()
+  const errorHandler = useRef(onLoadError)
+  useLayoutEffect(() => { errorHandler.current = onLoadError }, [onLoadError])
   const current = value ?? local
   const open = query !== undefined && !disabled && !composing
-  const loading = !!loadOptions && open && result?.query !== query
-  const all = useMemo(() => choices(options), [options])
+  const term = query?.trim() ?? ''
+  const threshold = Number.isFinite(minQueryLength) ? Math.max(0, Math.floor(minQueryLength)) : 0
+  const short = !!loadOptions && term.length < threshold
+  const loading = !!loadOptions && open && !short && result?.query !== query
+  const failed = !!loadOptions && !!result?.failed && result.query === query
+  const all = useMemo(() => choices([...options, ...created]), [options, created])
+  const action = useMemo<MultiSelectOption>(() => failed
+    ? { value: '', label: t('加载失败，重试'), icon: <RotateCw size={15} /> }
+    : { value: term, label: t('创建「{value}」', { value: term }), icon: <Plus size={15} /> },
+  [failed, term, t])
   const rows = useMemo(() => {
-    if (loadOptions) return result?.query === query && result ? result.rows : []
-    return query ? choices(all, query) : all
-  }, [all, query, result, loadOptions])
+    if (short || loading) return []
+    if (failed) return [action]
+    const matches = loadOptions
+      ? choices([...(result?.rows ?? []), ...choices(created, term)])
+      : term ? choices(all, term) : all
+    if (!allowCreate || !term) return matches
+    const key = term.toLowerCase()
+    const same = (o: MultiSelectOption) => [o.label, o.value].some((s) => s?.trim().toLowerCase() === key)
+    if (matches.some(same)) return matches
+    const existing = all.find(same)
+    return [...matches, existing ?? action]
+  }, [all, term, result, loadOptions, short, loading, failed, action, created, allowCreate])
   const selected = all.find((o) => o.value === current) ?? (last?.value === current ? last : undefined)
   const label = selected?.label ?? current
   const active = rows.find((o) => !o.disabled && o.value === highlight)
@@ -78,37 +115,57 @@ export function SearchSelect({
   useImperativeHandle(ref, () => input.current!, [])
   useLayoutEffect(() => {
     const owner = input.current!.form
-    function reset() {
-      save(defaultValue)
-      close()
+    function reset(event: Event) {
+      queueMicrotask(() => {
+        if (event.defaultPrevented || !input.current) return
+        if (value === undefined) save(defaultValue)
+        close()
+        const next = value ?? defaultValue
+        input.current.value = all.find((o) => o.value === next)?.label ?? (next === current ? label : next)
+      })
     }
     owner?.addEventListener('reset', reset)
     return () => owner?.removeEventListener('reset', reset)
-  }, [form, defaultValue, close])
+  }, [form, defaultValue, close, value, all, current, label])
   useLayoutEffect(() => {
     if (disabled) close()
-    input.current!.setCustomValidity(required && !current ? '请选择一项' : '')
-  }, [disabled, required, current, close])
+    input.current!.setCustomValidity(required && !current ? t('请选择一项') : '')
+  }, [disabled, required, current, close, t])
 
   useLayoutEffect(() => {
-    if (!loadOptions || !open) return
+    if (!loadOptions || !open || short) return
     const request = new AbortController()
     const timer = setTimeout(async () => {
       try {
         const matches = await loadOptions(query, request.signal)
         if (!request.signal.aborted) receive({ query, rows: choices(matches) })
-      } catch {
-        if (!request.signal.aborted) receive({ query, rows: [], failed: true })
+      } catch (error) {
+        if (!request.signal.aborted) {
+          receive({ query, rows: [], failed: true })
+          errorHandler.current?.(error, query)
+        }
       }
-    }, 160)
+    }, Number.isFinite(debounce) ? Math.max(0, debounce) : 160)
     return () => {
       clearTimeout(timer)
       request.abort()
     }
-  }, [open, loadOptions, query])
+  }, [open, loadOptions, query, short, attempt, debounce])
 
   function choose(option?: MultiSelectOption) {
     if (disabled || option?.disabled) return
+    if (option === action) {
+      if (failed) {
+        receive(undefined)
+        point(undefined)
+        retry((n) => n + 1)
+        return
+      }
+      option = { value: term, label: term }
+      const item = option
+      add((items) => [item, ...items])
+      onCreate?.(item)
+    }
     const next = option?.value ?? ''
     input.current?.focus({ preventScroll: true })
     close()
@@ -139,6 +196,11 @@ export function SearchSelect({
     } else if (e.key === 'ArrowUp' || e.key === 'ArrowDown') {
       reveal()
       point(stepChoice(rows, active, e.key))
+    } else if (open && (e.key === 'PageUp' || e.key === 'PageDown')) {
+      const enabled = rows.filter((o) => !o.disabled)
+      const at = active ? enabled.indexOf(active) : 0
+      const step = rows.some((o) => o.description) ? 5 : 7
+      point(enabled[Math.min(enabled.length - 1, Math.max(0, at + (e.key === 'PageUp' ? -step : step)))]?.value)
     } else if (open && !query && (e.key === 'Home' || e.key === 'End')) {
       point(stepChoice(rows, undefined, e.key === 'Home' ? 'ArrowDown' : 'ArrowUp'))
     } else if (e.key === 'Backspace' && !query && current && clearable) choose()
@@ -169,7 +231,7 @@ export function SearchSelect({
             ref={input}
             form={form}
             value={query ?? label}
-            placeholder={label || placeholder}
+            placeholder={label || (placeholder ?? t('搜索并选择'))}
             disabled={disabled}
             required={required && !current}
             aria-required={required}
@@ -185,6 +247,7 @@ export function SearchSelect({
             onCompositionStart={() => compose(true)}
             onCompositionEnd={() => compose(false)}
             onChange={(e) => {
+              receive(undefined)
               search(e.currentTarget.value)
               point(undefined)
             }}
@@ -193,7 +256,7 @@ export function SearchSelect({
         {clearable && current && !disabled && (
           <button
             type="button"
-            aria-label="清空选择"
+            aria-label={t('清空选择')}
             onMouseDown={(e) => e.preventDefault()}
             onClick={() => choose()}
           >
@@ -211,10 +274,11 @@ export function SearchSelect({
         trigger={trigger}
         rows={rows}
         active={active}
-        selectedValue={current}
+        selectedValue={failed ? undefined : current}
         virtual={virtual}
         loading={loading}
-        emptyText={result?.failed ? '加载失败，请重新搜索' : undefined}
+        loadingText={loadingText ?? t('正在查找…')}
+        emptyText={short ? t('请至少输入 {count} 个字符', { count: threshold }) : emptyText ?? t('没有匹配的选项')}
         point={point}
         choose={choose}
         close={close}

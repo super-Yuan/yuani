@@ -114,6 +114,8 @@ export function PeriodGrid({ kind, ...props }: CalendarMonthProps & { kind: Peri
           : kind === 'month'
             ? (monthFormat?.format(Date.UTC(2000, n % 12, 1)) ?? (n % 12) + 1 + ' 月')
             : code
+    const mark = props.marks?.[code]
+    const chosen = range && !range.draft ? !!band : n === selected
     const detail =
       kind === 'week'
         ? iso(n * 7 - 3).slice(5) + ' – ' + iso(Math.min(latest, n * 7 + 3)).slice(5)
@@ -132,9 +134,10 @@ export function PeriodGrid({ kind, ...props }: CalendarMonthProps & { kind: Peri
               : code.slice(0, 4) + ' 年 ' + label
             : kind === 'year'
               ? code
-              : label + ' ' + code.slice(0, 4)) + (detail ? (chinese ? '，' : ', ') + detail : '')
+              : label + ' ' + code.slice(0, 4)) + (detail ? (chinese ? '，' : ', ') + detail : '') + (mark ? (chinese ? '，' : ', ') + mark : '')
         }
-        aria-selected={range && !range.draft ? !!band : n === selected}
+        aria-selected={chosen}
+        data-mark={mark || undefined}
         aria-current={n === today ? 'date' : undefined}
         data-band={band}
         data-preview={(band && range?.draft) || undefined}
@@ -150,7 +153,10 @@ export function PeriodGrid({ kind, ...props }: CalendarMonthProps & { kind: Peri
             : undefined
         }
       >
-        {label}
+        {props.renderCell?.({
+          value: code, label: String(label), type: kind, selected: chosen, today: n === today,
+          adjacent: false, disabled: !enabled, mark,
+        }) ?? label}
         {detail && <small>{detail}</small>}
       </button>
     )

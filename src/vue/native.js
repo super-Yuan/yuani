@@ -57,6 +57,7 @@ const flags = new Set([
   'syncScroll', 'defaultSyncScroll', 'follow',
   'indeterminate', 'hoverable', 'bordered', 'lazy', 'destroyOnClose', 'allowCollapse', 'accordion',
   'showTotal', 'showQuickJumper', 'hideOnSinglePage', 'navigable', 'iconOnly',
+  'followCursor', 'arrow', 'closeOnEscape', 'closeOnBackdrop', 'expanded', 'autoPlay', 'showDots', 'loop', 'showArrows', 'swipeable',
   'allowCreate','editable','manualSorting','multiSort','columnSettings','cellSelection','viewManager','pasteable',
   'autoSave','showChanges','pastable','autoUpload','draggable','maximizable','fullscreen','collapsible',
 ])
@@ -77,8 +78,20 @@ export function inputs({ attrs, slots }, exposed, scoped = false) {
       props[prop] = value === '' && (flags.has(prop) || chatEmpty) ? true : value
     }
   }
-  for(const name of ['title','description','leading','status','extra','navigation','main','aside','footer','header','welcome','checkedIcon','uncheckedIcon','cover','icon']){
+  for(const name of ['title','description','leading','status','extra','navigation','main','aside','footer','header','welcome','checkedIcon','uncheckedIcon','cover','icon','prefix','suffix','collapsedContent']){
     if(slots[name]&&!(name in props))props[name]=slots[name]()
+  }
+  if (slots.cell && !props.renderCell) props.renderCell = slots.cell
+  for (const name of ['open', 'expanded']) {
+    const update = props['onUpdate:' + name]
+    if (typeof update !== 'function') continue
+    const event = name === 'open' ? 'onOpenChange' : 'onExpandedChange'
+    const change = props[event]
+    delete props['onUpdate:' + name]
+    props[event] = (value, ...args) => {
+      update(value)
+      change?.(value, ...args)
+    }
   }
   if (slots.default && scoped) props.children = slots.default
   else if (slots.default) {

@@ -1,4 +1,5 @@
 import { reducedMotion, motionQuery } from './motion.ts'
+import { useYuaniLocale } from './localeContext.ts'
 import {
   useEffect,
   useLayoutEffect,
@@ -10,9 +11,9 @@ import {
   type PointerEvent,
   type ReactNode,
 } from 'react'
-import { ChevronLeft, ChevronRight, Pause, Play } from 'lucide-react'
+import { ChevronLeft, ChevronRight, ChevronUp, ChevronDown, Pause, Play } from 'lucide-react'
 
-export type CarouselItem = { key?: Key; label: string; content: ReactNode }
+export type CarouselItem = { key?: Key; label: string; content: ReactNode; indicator?: ReactNode }
 
 export type CarouselProps = Omit<ComponentPropsWithRef<'div'>, 'children' | 'onChange' | 'role'> & {
   items: readonly CarouselItem[]
@@ -21,6 +22,12 @@ export type CarouselProps = Omit<ComponentPropsWithRef<'div'>, 'children' | 'onC
   onChange?: (index: number) => void
   loop?: boolean
   showDots?: boolean
+  direction?: 'horizontal' | 'vertical'
+  indicator?: 'auto' | 'dots' | 'fraction' | 'none'
+  renderIndicator?: (item: CarouselItem, index: number, active: boolean) => ReactNode
+  showArrows?: boolean
+  swipeable?: boolean
+  duration?: number
   autoPlay?: boolean
   interval?: number
 }
@@ -32,13 +39,25 @@ export function Carousel({
   onChange,
   loop = true,
   showDots = true,
+  direction: axis = 'horizontal',
+  indicator = 'auto',
+  renderIndicator,
+  showArrows = true,
+  swipeable = true,
+  duration = 400,
   autoPlay = false,
   interval = 5000,
   className,
   'aria-label': label,
   ...props
 }: CarouselProps) {
+  const { t } = useYuaniLocale()
   const count = items.length
+  const vertical = axis === 'vertical'
+  const custom = indicator === 'auto' && (!!renderIndicator || items.some(item => item.indicator != null))
+  const buttons = custom || indicator === 'dots' || (indicator === 'auto' && showDots && count <= 5)
+  const speed = Number.isFinite(duration) ? Math.max(0, Math.min(3000, duration)) : 400
+  const announce = (i: number) => t('{label}，第 {index} 张，共 {total} 张', { label: items[i].label, index: i + 1, total: count })
   const [local, setLocal] = useState(defaultCurrent)
   const raw = current ?? local
   const index = Number.isFinite(raw) ? Math.max(0, Math.min(count - 1, Math.trunc(raw))) : 0
@@ -112,6 +131,11 @@ export function Carousel({
 
   const neighbor = shift ? relative(-Math.sign(shift)) : -1
 
+  useLayoutEffect(() => {
+    drag.current = null
+    setShift(0)
+  }, [axis, swipeable, count])
+
   // Keep each slide mounted exactly once. Animate just the visible pair, including across the loop seam.
   useLayoutEffect(() => {
     const from = last.current
@@ -126,15 +150,16 @@ export function Carousel({
     const next = slides[other] as HTMLElement | undefined
     const sign = changed ? direction.current || Math.sign(index - from.index) : -Math.sign(from.shift)
     direction.current = 0
-    if (!origin || !next || origin === next || reducedMotion(track)) return
-    const side = (getComputedStyle(track).direction === 'rtl' ? -1 : 1) * 100
+    if (!origin || !next || origin === next || !speed || reducedMotion(track)) return
+    const side = !vertical && getComputedStyle(track).direction === 'rtl' ? -100 : 100
+    const position = (offset: number) => vertical ? '0 ' + offset * 100 + '%' : offset * side + '% 0'
     const animate = (node: HTMLElement, a: number, b: number) =>
       node.animate?.(
         [
-          { translate: a * side + '% 0', visibility: 'visible' },
-          { translate: b * side + '% 0', visibility: 'visible' },
+          { translate: position(a), visibility: 'visible' },
+          { translate: position(b), visibility: 'visible' },
         ],
-        { duration: changed ? 400 : 240, easing: 'cubic-bezier(.2,.8,.2,1)' },
+        { duration: changed ? speed : speed * .6, easing: 'cubic-bezier(.2,.8,.2,1)' },
       )
     const exit = animate(origin, from.shift, changed ? -sign : 0)
     const enter = animate(next, sign + from.shift, changed ? 0 : sign)
@@ -142,11 +167,12 @@ export function Carousel({
       exit?.cancel()
       enter?.cancel()
     }
-  }, [index, shift, neighbor])
+  }, [index, shift, neighbor, vertical, speed])
 
   function start(e: PointerEvent<HTMLDivElement>) {
     if (
       !multi ||
+      !swipeable ||
       !e.isPrimary ||
       e.button !== 0 ||
       (e.target as Element).closest('a,button,input,textarea,select,[contenteditable],[role="slider"]')
@@ -159,9 +185,11 @@ export function Carousel({
     const point = drag.current
     if (!point || point.id !== e.pointerId) return 0
     const dx = e.clientX - point.x
-    if (!shift && (Math.abs(dx) < 5 || Math.abs(dx) < Math.abs(e.clientY - point.y))) return 0
-    const rtl = getComputedStyle(e.currentTarget).direction === 'rtl'
-    const offset = (dx * (rtl ? -1 : 1)) / Math.max(1, e.currentTarget.clientWidth)
+    const dy = e.clientY - point.y
+    const distance = vertical ? dy : dx
+    if (!shift && (Math.abs(distance) < 5 || Math.abs(distance) < Math.abs(vertical ? dx : dy))) return 0
+    const rtl = !vertical && getComputedStyle(e.currentTarget).direction === 'rtl'
+    const offset = (distance * (rtl ? -1 : 1)) / Math.max(1, vertical ? e.currentTarget.clientHeight : e.currentTarget.clientWidth)
     return relative(-Math.sign(offset)) === index ? 0 : Math.min(1, Math.max(-1, offset))
   }
   function move(e: PointerEvent<HTMLDivElement>) {
@@ -198,7 +226,13 @@ export function Carousel({
         break
       case 'ArrowLeft':
       case 'ArrowRight':
+        if (vertical) return
         step = (e.key === 'ArrowRight') !== (getComputedStyle(e.currentTarget).direction === 'rtl') ? 1 : -1
+        break
+      case 'ArrowUp':
+      case 'ArrowDown':
+        if (!vertical) return
+        step = e.key === 'ArrowDown' ? 1 : -1
         break
       default:
         return
@@ -219,8 +253,9 @@ export function Carousel({
     <div
       {...props}
       role="region"
-      aria-roledescription="轮播图"
-      aria-label={label ?? (props['aria-labelledby'] ? undefined : '轮播图')}
+      data-direction={axis}
+      aria-roledescription={t('轮播图')}
+      aria-label={label ?? (props['aria-labelledby'] ? undefined : t('轮播图'))}
       className={['yuani-carousel', className].filter(Boolean).join(' ')}
       tabIndex={props.tabIndex ?? (multi ? 0 : undefined)}
       onKeyDown={(e) => {
@@ -247,7 +282,7 @@ export function Carousel({
       <div
         className="yuani-carousel-viewport"
         ref={viewport}
-        data-multi={multi || undefined}
+        data-multi={(multi && swipeable) || undefined}
         data-dragging={!!shift || undefined}
         onPointerDown={start}
         onPointerMove={move}
@@ -266,16 +301,16 @@ export function Carousel({
             <div
               key={item.key ?? i}
               role="group"
-              aria-roledescription="幻灯片"
+              aria-roledescription={t('幻灯片')}
               className="yuani-carousel-slide"
-              aria-label={item.label + '，第 ' + (i + 1) + ' 张，共 ' + count + ' 张'}
+              aria-label={announce(i)}
               aria-hidden={!visible}
               inert={!visible}
               style={
                 shift && (visible || i === neighbor)
                   ? {
                       visibility: 'visible',
-                      translate: 'calc(' + dragOffset * 100 + '% * var(--yuani-carousel-direction)) 0',
+                      translate: vertical ? '0 ' + dragOffset * 100 + '%' : 'calc(' + dragOffset * 100 + '% * var(--yuani-carousel-direction)) 0',
                     }
                   : undefined
               }
@@ -286,12 +321,12 @@ export function Carousel({
         })}
       </div>
       {multi && (
-        <div className="yuani-carousel-controls">
+        <div className="yuani-carousel-controls" data-hidden={!autoPlay && !showArrows && indicator === 'none' || undefined}>
           {autoPlay && (
             <button
               type="button"
               data-play=""
-              aria-label={rotating ? '暂停轮播' : '播放轮播'}
+              aria-label={t(rotating ? '暂停轮播' : '播放轮播')}
               onClick={() => {
                 setPlay(!rotating)
                 setHover(false)
@@ -301,24 +336,24 @@ export function Carousel({
               {rotating ? <Pause size={16} aria-hidden /> : <Play size={16} aria-hidden />}
             </button>
           )}
-          <button
+          {showArrows && <button
             type="button"
-            aria-label="上一张"
+            aria-label={t('上一张')}
             disabled={!loop && index === 0}
             onClick={() => {
               setPlay(false)
               change(relative(-1), -1)
             }}
           >
-            <ChevronLeft size={18} aria-hidden />
-          </button>
-          <div className="yuani-carousel-position">
-            {showDots && count <= 5 ? (
+            {vertical ? <ChevronUp size={18} aria-hidden /> : <ChevronLeft size={18} aria-hidden />}
+          </button>}
+          <div className="yuani-carousel-position" data-custom={custom || undefined}>
+            {buttons ? (
               items.map((item, i) => (
                 <button
                   type="button"
                   key={item.key ?? i}
-                  aria-label={'第 ' + (i + 1) + ' 张'}
+                  aria-label={custom ? announce(i) : t('第 {index} 张', { index: i + 1 })}
                   aria-current={i === index ? 'true' : undefined}
                   data-dot=""
                   tabIndex={i === index ? 0 : -1}
@@ -326,27 +361,29 @@ export function Carousel({
                     setPlay(false)
                     change(i)
                   }}
-                />
+                >
+                  {custom && (renderIndicator?.(item, i, i === index) ?? item.indicator ?? item.label)}
+                </button>
               ))
-            ) : (
+            ) : indicator !== 'none' && (
               <span aria-hidden>
                 {index + 1} / {count}
               </span>
             )}
           </div>
-          <button
+          {showArrows && <button
             type="button"
-            aria-label="下一张"
+            aria-label={t('下一张')}
             disabled={ended}
             onClick={() => {
               setPlay(false)
               change(relative(1), 1)
             }}
           >
-            <ChevronRight size={18} aria-hidden />
-          </button>
+            {vertical ? <ChevronDown size={18} aria-hidden /> : <ChevronRight size={18} aria-hidden />}
+          </button>}
           <span className="yuani-carousel-status" aria-live={running ? 'off' : 'polite'} aria-atomic="true">
-            {items[index].label}，第 {index + 1} 张，共 {count} 张
+            {announce(index)}
           </span>
         </div>
       )}

@@ -53,6 +53,11 @@ function declarations(code, file) {
           'onUpdate:modelValue'?: (value: SwitchValue) => void
           'onUpdate:checked'?: (checked: boolean) => void
         };`
+      if (ts.isTypeAliasDeclaration(node) && ['TooltipProps', 'DialogProps', 'BreadcrumbProps'].includes(node.name.text)) {
+        const field = node.name.text === 'BreadcrumbProps' ? 'expanded' : 'open'
+        return node.getText().replace(/;$/, '').replace(/\bonOpenChange:/, 'onOpenChange?:') +
+          " & { 'onUpdate:" + field + "'?: (value: boolean) => void };"
+      }
       if (ts.isFunctionDeclaration(node) && /^[A-Z]/.test(node.name.text)) {
         const generics = node.typeParameters
           ? '<' + node.typeParameters.map((p) => p.getText()).join(', ') + '>'

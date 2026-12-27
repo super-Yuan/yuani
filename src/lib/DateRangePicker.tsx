@@ -13,6 +13,8 @@ export type DateRangePickerProps = RangeFieldProps & { type?: `${Period}range` }
 export function DateRangePicker({
   type = 'daterange',
   shortcuts,
+  marks,
+  renderCell,
   id,
   ref,
   name,
@@ -177,6 +179,8 @@ export function DateRangePicker({
         {cursor !== undefined && (
           <>
             <PeriodGrid
+              marks={marks}
+              renderCell={renderCell}
               kind={kind}
               active={active}
               activeDay={activeDay}

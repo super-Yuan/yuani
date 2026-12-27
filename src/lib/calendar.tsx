@@ -1,6 +1,7 @@
 import { useYuaniLocale } from './localeContext.ts'
 import { useLayoutEffect, useMemo, useRef, type RefObject, type KeyboardEvent } from 'react'
 import { ChevronLeft, ChevronRight, ChevronsLeft, ChevronsRight } from 'lucide-react'
+import type { DateFieldProps } from './DateField.tsx'
 import { anchorPopover } from './popover.ts'
 import { parse, earliest, latest, dayMs, iso } from './dateValues.ts'
 
@@ -81,7 +82,8 @@ export type CalendarMonthProps = {
   selections?: ReadonlySet<number>
   range?: { start: number; end: number; draft: boolean }
   preview?: (day?: number) => void
-  marks?: Readonly<Record<string, string>>
+  marks?: DateFieldProps<string>['marks']
+  renderCell?: DateFieldProps<string>['renderCell']
   disabled?: boolean
 }
 
@@ -106,6 +108,7 @@ export function CalendarMonth({
   range,
   preview,
   marks,
+  renderCell,
   disabled,
 }: CalendarMonthProps) {
   const { name: language, t, dir, firstDayOfWeek } = useYuaniLocale()
@@ -233,15 +236,18 @@ export function CalendarMonth({
                 const d = asDate(day)
                 const band = rangePosition(day, range)
                 if (day < earliest || day > latest) return <span role="gridcell" key={i} />
-                const mark = marks?.[iso(day)]
+                const value = iso(day)
+                const mark = marks?.[value]
+                const chosen = range && !range.draft ? !!band : selections ? selections.has(day) : day === selected
+                const adjacent = monthKey(day) !== month
+                const unavailable = !!disabled || !allowed(day)
+                const label = String(d.getUTCDate())
                 return (
                   <button
                     role="gridcell"
                     key={i}
                     type="button"
-                    aria-selected={
-                      range && !range.draft ? !!band : selections ? selections.has(day) : day === selected
-                    }
+                    aria-selected={chosen}
                     data-band={band}
                     data-mark={mark || undefined}
                     data-preview={(band && range?.draft) || undefined}
@@ -263,13 +269,16 @@ export function CalendarMonth({
                           name.short) + (mark ? (chinese ? '，' : ', ') + mark : '')
                     }
                     aria-current={day === today ? 'date' : undefined}
-                    data-adjacent={monthKey(day) !== month || undefined}
+                    data-adjacent={adjacent || undefined}
                     tabIndex={active === day ? 0 : -1}
                     ref={active === day ? activeRef(activeDay) : undefined}
-                    disabled={disabled || !allowed(day)}
+                    disabled={unavailable}
                     onClick={() => choose(day)}
                   >
-                    {d.getUTCDate()}
+                    {renderCell?.({
+                      value, label, type: 'date', selected: chosen, today: day === today,
+                      adjacent, disabled: unavailable, mark,
+                    }) ?? label}
                   </button>
                 )
               })}

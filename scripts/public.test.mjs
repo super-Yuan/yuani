@@ -26,6 +26,27 @@ test('React and Vue render the same basic control states without a browser', asy
     const render = (key, attrs) => target === 'sdk'
       ? renderToStaticMarkup(createElement(components[key], attrs))
       : renderToString(h(components[key], attrs))
+    const masked = await render('Input', { mode: 'mask', mask: '@@-####-**', defaultValue: 'AB1234C9', prefix: 'Asset', suffix: 'ID' })
+    assert.match(masked, /AB-1234-C9/)
+    assert.match(masked, /Asset/)
+    assert.match(await render('Select', { mode: 'search', options: [], allowCreate: true, virtual: true }), /combobox/)
+    const date = await render('DatePicker', { defaultValue: '2026-12-01', shortcuts: [{ label: 'Next', value: () => '2026-12-02' }] })
+    assert.match(date, /2026-12-01/)
+    const tip = target === 'sdk'
+      ? renderToStaticMarkup(createElement(components.Tooltip, { open: true, arrow: false, content: 'Details' }, createElement('button', null, 'Info')))
+      : await renderToString(h(components.Tooltip, { open: true, arrow: false, content: 'Details' }, { default: () => h('button', 'Info') }))
+    assert.match(tip, /aria-describedby/)
+    assert.match(tip, /data-arrow="hidden"/)
+    const trail = ['Home', 'Library', 'Shared', 'Draft', 'Report'].map(label => ({value: label, label}))
+    assert.match(await render('Breadcrumb', { items: trail, maxItems: 3, collapseMode: 'inline', collapsedContent: 'More' }), /More/)
+    const slides = ['First', 'Second'].map(label => ({label, content: label, indicator: 'Go ' + label}))
+    const deck = await render('Carousel', { items: slides, direction: 'vertical' })
+    assert.match(deck, /data-direction="vertical"/)
+    assert.match(deck, /Go Second/)
+    for (const key of ['Dialog', 'Drawer']) {
+      const surface = await render(key, { title: 'Resize', open: true, resizable: true, onOpenChange() {} })
+      assert.match(surface, /yuani-overlay-resize/)
+    }
     const invite = await render('Button', { loading: true, loadingText: 'Saving', size: 'large', variant: 'soft' })
     assert.match(invite, /disabled/)
     assert.match(invite, /Saving/)

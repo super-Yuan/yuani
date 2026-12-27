@@ -789,7 +789,7 @@ export const allTopics: { title: string; entries: UiTopic[] }[] = [
       {
         "id": "DatePicker",
         "label": "日期选择器",
-        "keywords": "单日 日历 预约 月份 时间 表单"
+        "keywords": "单日 日历 预约 月份 时间 表单 快捷日期 标记 自定义单元格 shortcuts renderCell"
       },
       {
         "id": "DateRangePicker",
@@ -904,7 +904,7 @@ export const allTopics: { title: string; entries: UiTopic[] }[] = [
       {
         "id": "Breadcrumb",
         "label": "面包屑",
-        "keywords": "路径 层级 导航 返回上级 breadcrumb"
+        "keywords": "路径 层级 导航 返回上级 同级菜单 路径折叠 breadcrumb siblings"
       },
       {
         "id": "Anchor",
@@ -1264,7 +1264,7 @@ export const allTopics: { title: string; entries: UiTopic[] }[] = [
       {
         "id": "Carousel",
         "label": "轮播图",
-        "keywords": "走马灯 图片 幻灯片 自动播放 滑动 画册 carousel"
+        "keywords": "走马灯 图片 幻灯片 自动播放 滑动 画册 纵向轮播 自定义指示器 carousel indicator"
       },
       {
         "id": "AudioPlayer",
@@ -1329,7 +1329,7 @@ export const allTopics: { title: string; entries: UiTopic[] }[] = [
       {
         "id": "Tooltip",
         "label": "文字提示",
-        "keywords": "工具提示 悬浮提示 气泡 提示框 hover"
+        "keywords": "工具提示 悬浮提示 气泡 提示框 hover 跟随指针 受控显隐 延迟关闭 followCursor"
       },
       {
         "id": "Popover",

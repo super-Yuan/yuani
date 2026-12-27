@@ -36,6 +36,8 @@ function slot(n: number, step: number, up: boolean) {
 export function DateTimePicker({
   type,
   shortcuts,
+  marks,
+  renderCell,
   id,
   name,
   form,
@@ -411,6 +413,8 @@ export function DateTimePicker({
             ) : (
               <span className="yuani-datetime-month">
                 <CalendarMonth
+                  marks={marks}
+                  renderCell={renderCell}
                   active={day}
                   activeDay={activeDay}
                   low={dayOf(low)}

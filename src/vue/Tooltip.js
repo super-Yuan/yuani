@@ -7,8 +7,8 @@ const clamp = (n, max, min = 8) => Math.max(min, Math.min(n, max))
 const visibleTips = new WeakMap()
 
 // Center on the anchor, then adjust the arrow independently when clamped to an edge.
-function place(anchor, tip, preferred) {
-  const r = anchor.getBoundingClientRect()
+function place(anchor, tip, preferred, cursor) {
+  const r = cursor ?? anchor.getBoundingClientRect()
   const viewport = window.visualViewport
   const minX = viewport?.offsetLeft ?? 0
   const minY = viewport?.offsetTop ?? 0
@@ -47,42 +47,63 @@ export const Tooltip = defineComponent({
     placement: { default: 'top' },
     delay: { default: 300 },
     disabled: Boolean,
+    open: {type: Boolean, default: undefined},
+    defaultOpen: Boolean,
+    hideDelay: { default: 110 },
+    trigger: { default: 'hover' },
+    followCursor: Boolean,
+    arrow: { type: Boolean, default: true },
     children: null,
     elementRef: null,
   },
-  setup(p, { slots, expose }) {
+  emits: ['openChange', 'update:open'],
+  setup(p, { slots, expose, emit }) {
     const id = useId()
     const anchor = elementRef(p),
       bubble = shallowRef()
-    let timer
-    const visible = ref(false)
-    function show(wait = 0) {
+    let timer, cursor, frame
+    const visible = ref(p.defaultOpen)
+    const open = () => !p.disabled && (p.open ?? visible.value)
+    const follow = () => p.followCursor && p.trigger === 'hover'
+    function change(next, wait = 0) {
       clearTimeout(timer)
-      if (p.disabled) return
-      if (wait > 0)
-        timer = setTimeout(() => {
-          visible.value = true
-        }, wait)
-      else visible.value = true
+      function commit() {
+        if (p.disabled || open() === next) return
+        if (p.open === undefined) visible.value = next
+        emit('update:open', next)
+        emit('openChange', next)
+      }
+      if (wait > 0) timer = setTimeout(commit, wait)
+      else commit()
     }
-    function hide() {
+    function show(wait = 0) { change(true, wait) }
+    function hide() { change(false) }
+    function point(x, y) {
+      cursor = new DOMRect(x, y, 0, 0)
+      if (!open() || frame !== undefined) return
+      frame = requestAnimationFrame(() => {
+        frame = undefined
+        if (open() && anchor.value && bubble.value) place(anchor.value, bubble.value, p.placement, cursor)
+      })
+    }
+    function clean() {
       clearTimeout(timer)
-      visible.value = false
+      if (frame !== undefined) cancelAnimationFrame(frame)
+      frame = undefined
     }
     expose({ element: anchor, bubble, show, hide })
-    watch(
-      () => p.disabled,
-      (disabled) => {
-        if (disabled) hide()
-      },
-    )
-    onBeforeUnmount(() => clearTimeout(timer))
+    watch([() => p.disabled, follow, () => p.trigger, open, () => p.placement], () => {
+      if (p.disabled) visible.value = false
+      if (!follow()) cursor = undefined
+      clean()
+    })
+    onBeforeUnmount(clean)
     onLayout(
-      () => [visible.value, p.disabled, p.placement],
+      () => [open(), p.placement, p.trigger, follow()],
       () => {
         const host = anchor.value,
           el = bubble.value
-        if (!visible.value || p.disabled) return
+        if (!open()) return
         const viewport = window.visualViewport
         const doc = host.ownerDocument
         visibleTips.get(doc)?.()
@@ -100,10 +121,10 @@ export const Tooltip = defineComponent({
             box.left >= x + (viewport?.width ?? window.innerWidth)
           )
             return hide()
-          place(host, el, p.placement)
+          place(host, el, p.placement, follow() ? cursor : undefined)
         }
         function outside(e) {
-          if (!e.composedPath().includes(host)) hide()
+          if (p.trigger !== 'manual' && !e.composedPath().includes(host)) hide()
         }
         function escape(e) {
           if (e.key !== 'Escape' || e.defaultPrevented || e.isComposing) return
@@ -146,21 +167,35 @@ export const Tooltip = defineComponent({
           ref: anchor,
           class: 'yuani-tip-anchor',
           onPointerenter: (e) => {
-            if (e.pointerType !== 'touch') show(p.delay)
+            if (p.trigger !== 'hover' || e.pointerType === 'touch') return
+            if (follow()) point(e.clientX, e.clientY)
+            show(p.delay)
+          },
+          onPointermove: (e) => {
+            if (follow() && e.pointerType !== 'touch' && !bubble.value?.contains(e.target))
+              point(e.clientX, e.clientY)
           },
           onPointerleave: (e) => {
-            if (e.pointerType === 'touch') return
+            if (p.trigger !== 'hover' || e.pointerType === 'touch') return
             clearTimeout(timer)
-            if (!anchor.value.querySelector(':focus-visible')) timer = setTimeout(hide, 110)
+            if (!anchor.value.querySelector(':focus-visible')) change(false, p.hideDelay)
           },
           onPointerdown: (e) => {
-            if (e.pointerType === 'touch' && !visible.value) show()
+            if (p.trigger !== 'hover') return
+            cursor = undefined
+            if (e.pointerType === 'touch') change(!open())
             else hide()
           },
-          onFocusin: (e) => {
-            if (e.target.matches(':focus-visible')) show()
+          onClick: (e) => {
+            if (p.trigger === 'click' && !bubble.value?.contains(e.target)) change(!open())
           },
-          onFocusout: hide,
+          onFocusin: (e) => {
+            if (p.trigger === 'hover' && e.target.matches(':focus-visible')) {
+              cursor = undefined
+              show()
+            }
+          },
+          onFocusout: () => { if (p.trigger !== 'manual') hide() },
         },
         [
           p.disabled
@@ -176,7 +211,9 @@ export const Tooltip = defineComponent({
               popover: 'manual',
               role: 'tooltip',
               class: 'yuani-tooltip',
-              'data-open': (visible.value && !p.disabled) || undefined,
+              'data-open': open() || undefined,
+              'data-arrow': p.arrow ? undefined : 'hidden',
+              'data-follow': follow() || undefined,
               onPointerenter: () => clearTimeout(timer),
             },
             [slots.content?.() ?? p.content],

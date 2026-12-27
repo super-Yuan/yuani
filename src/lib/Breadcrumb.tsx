@@ -7,40 +7,67 @@ import {
   type KeyboardEvent,
   type ReactNode,
 } from 'react'
-import { ChevronRight, Ellipsis } from 'lucide-react'
+import { ChevronDown, ChevronRight, Ellipsis } from 'lucide-react'
 import { anchorPopover } from './popover.ts'
+import { useYuaniLocale } from './localeContext.ts'
 
-export type BreadcrumbItem = {
+type BreadcrumbLink = {
   value: string
   label: string
   icon?: ReactNode
   href?: string
+  disabled?: boolean
 }
+export type BreadcrumbItem = BreadcrumbLink & { siblings?: readonly BreadcrumbLink[] }
 export type BreadcrumbProps = Omit<ComponentPropsWithRef<'nav'>, 'children' | 'onChange'> & {
   items: readonly BreadcrumbItem[]
   onChange?: (value: string) => void
+  onSiblingChange?: (value: string, replaced: string) => void
   maxItems?: number
+  itemsBeforeCollapse?: number
+  collapsedContent?: ReactNode
+  collapseMode?: 'menu' | 'inline'
+  expanded?: boolean
+  defaultExpanded?: boolean
+  onExpandedChange?: (expanded: boolean) => void
   separator?: ReactNode
 }
 
-export function Breadcrumb({
-  items,
-  onChange,
-  maxItems = 4,
-  separator,
-  className,
-  'aria-label': label,
-  ...props
-}: BreadcrumbProps) {
+function entry(item: BreadcrumbLink, last: boolean, select?: (value: string) => void) {
+  const text = (
+    <>
+      {item.icon && <span aria-hidden className="yuani-navigation-icon">{item.icon}</span>}
+      <span>{item.label}</span>
+    </>
+  )
+  const attrs = {
+    className: 'yuani-breadcrumb-item',
+    onClick: () => select?.(item.value),
+  }
+  if (!last && item.href && !item.disabled)
+    return <a key={item.value} href={item.href} {...attrs}>{text}</a>
+  if (!last && (select || item.disabled))
+    return <button key={item.value} type="button" {...attrs} disabled={item.disabled}>{text}</button>
+  return (
+    <span key={item.value} className="yuani-breadcrumb-item" aria-current={last ? 'page' : undefined}>
+      {text}
+    </span>
+  )
+}
+
+type MenuProps = {
+  rows: readonly BreadcrumbLink[]
+  label: string
+  content: ReactNode
+  sibling?: boolean
+  onSelect?: (value: string) => void
+}
+
+function PathMenu({ rows, label, content, sibling, onSelect }: MenuProps) {
   const uid = useId()
   const trigger = useRef<HTMLButtonElement>(null)
   const panel = useRef<HTMLDivElement>(null)
-  const [expanded, expand] = useState(false)
-  const limit = Number.isFinite(maxItems) ? Math.max(3, Math.floor(maxItems)) : 4
-  // Keep the root and the most recent levels. The disclosure occupies one slot.
-  const folded = items.length > limit ? items.slice(1, items.length - limit + 2) : []
-  const visible = folded.length ? [items[0], null, ...items.slice(1 + folded.length)] : items
-  const open = expanded && folded.length > 0
+  const [open, expand] = useState(false)
   const reverse = useRef(false)
 
   function close() {
@@ -48,26 +75,22 @@ export function Breadcrumb({
     trigger.current?.focus({ preventScroll: true })
   }
   function options() {
-    return Array.from(panel.current!.querySelectorAll<HTMLElement>('a,button'))
+    return Array.from(panel.current!.querySelectorAll<HTMLElement>('a[href],button:enabled'))
   }
   useLayoutEffect(() => {
+    const popup = panel.current!
     if (!open) {
-      const popup = panel.current
-      if (popup?.hidePopover && popup.matches(':popover-open')) popup.hidePopover()
-      if (expanded) expand(false)
+      if (popup.hidePopover && popup.matches(':popover-open')) popup.hidePopover()
       return
     }
-    const popup = panel.current!
     popup.style.removeProperty('max-height')
     const cleanup = anchorPopover(trigger.current!, popup, () => expand(false), { width: 210 })
-    options()
-      .at(reverse.current ? -1 : 0)
-      ?.focus()
+    ;(options().at(reverse.current ? -1 : 0) ?? popup).focus({ preventScroll: true })
     return cleanup
-  }, [open, expanded, folded.length])
+  }, [open, rows.length])
 
-  function navigate(e: KeyboardEvent<HTMLLIElement>) {
-    if (e.defaultPrevented || e.metaKey || e.ctrlKey || e.altKey || e.nativeEvent.isComposing) return
+  function navigate(e: KeyboardEvent<HTMLElement>) {
+    if (e.defaultPrevented || e.metaKey || e.ctrlKey || e.altKey || e.nativeEvent?.isComposing) return
     if (open && e.key === 'Escape') close()
     else if (!open && (e.key === 'ArrowUp' || e.key === 'ArrowDown')) {
       reverse.current = e.key === 'ArrowUp'
@@ -84,91 +107,121 @@ export function Breadcrumb({
     e.preventDefault()
     e.stopPropagation()
   }
-
-  function entry(item: BreadcrumbItem, last = false, inPopup = false) {
-    const text = (
-      <>
-        {item.icon && (
-          <span aria-hidden className="yuani-navigation-icon">
-            {item.icon}
-          </span>
-        )}
-        <span>{item.label}</span>
-      </>
-    )
-    const attrs = {
-      className: 'yuani-breadcrumb-item',
-      onClick: () => {
-        if (inPopup) close()
-        onChange?.(item.value)
-      },
-    }
-    if (!last && item.href)
-      return (
-        <a key={item.value} href={item.href} {...attrs}>
-          {text}
-        </a>
-      )
-    if (!last && onChange)
-      return (
-        <button key={item.value} type="button" {...attrs}>
-          {text}
-        </button>
-      )
-    return (
-      <span key={item.value} className="yuani-breadcrumb-item" aria-current={last ? 'page' : undefined}>
-        {text}
-      </span>
-    )
+  function select(value: string) {
+    close()
+    onSelect?.(value)
   }
+  return (
+    <>
+      <button
+        ref={trigger}
+        type="button"
+        className="yuani-breadcrumb-item"
+        data-siblings={sibling || undefined}
+        aria-label={label}
+        aria-expanded={open}
+        aria-controls={uid}
+        onKeyDown={navigate}
+        onClick={() => {
+          reverse.current = false
+          expand(!open)
+        }}
+      >
+        {content}
+      </button>
+      <div
+        ref={panel}
+        className="yuani-select-popup yuani-breadcrumb-popup"
+        popover="manual"
+        role="group"
+        aria-label={label}
+        id={uid}
+        tabIndex={-1}
+        inert={!open}
+        onKeyDown={navigate}
+        data-open={open || undefined}
+      >
+        {rows.map(node => entry(node, false, node.href || onSelect ? select : undefined))}
+      </div>
+    </>
+  )
+}
+
+export function Breadcrumb({
+  items,
+  onChange,
+  onSiblingChange,
+  maxItems = 4,
+  itemsBeforeCollapse = 1,
+  collapsedContent,
+  collapseMode = 'menu',
+  expanded,
+  defaultExpanded = false,
+  onExpandedChange,
+  separator,
+  className,
+  'aria-label': label,
+  ...props
+}: BreadcrumbProps) {
+  const { t } = useYuaniLocale()
+  const [local, setLocal] = useState(defaultExpanded)
+  const limit = Number.isFinite(maxItems) ? Math.max(3, Math.floor(maxItems)) : 4
+  const before = Number.isFinite(itemsBeforeCollapse) ? Math.max(1, Math.min(limit - 2, Math.floor(itemsBeforeCollapse))) : 1
+  const folded = items.length > limit ? items.slice(before, before + items.length - limit + 1) : []
+  const inline = collapseMode === 'inline'
+  const shown = inline && (expanded ?? local)
+  const visible = folded.length
+    ? [...items.slice(0, before), null, ...items.slice(shown ? before : before + folded.length)]
+    : items
   return (
     <nav
       {...props}
-      aria-label={label ?? (props['aria-labelledby'] ? undefined : '面包屑')}
+      aria-label={label ?? (props['aria-labelledby'] ? undefined : t('面包屑'))}
       className={['yuani-breadcrumb', className].filter(Boolean).join(' ')}
     >
       <ol role="list">
-        {visible.map((item, index) => (
-          <li key={item ? 'page-' + item.value : 'more'} onKeyDown={item ? undefined : navigate}>
-            {index > 0 && (
-              <span className="yuani-breadcrumb-separator" aria-hidden>
-                {separator ?? <ChevronRight size={14} />}
-              </span>
-            )}
-            {item ? (
-              entry(item, index === visible.length - 1)
-            ) : (
-              <>
-                <button
-                  ref={trigger}
-                  type="button"
-                  className="yuani-breadcrumb-item"
-                  aria-label="显示更多层级"
-                  aria-expanded={open}
-                  aria-controls={uid}
+        {visible.map((item, index) => {
+          const siblings = item?.siblings?.filter(link => link.value !== item.value)
+          return (
+            <li key={item ? (siblings?.length ? 'siblings-' + index : 'page-' + item.value) : 'more'}>
+              {index > 0 && (
+                <span className="yuani-breadcrumb-separator" aria-hidden>
+                  {separator ?? <ChevronRight size={14} />}
+                </span>
+              )}
+              {item ? (
+                <>
+                  {entry(item, index === visible.length - 1, onChange)}
+                  {!item.disabled && !!siblings?.length && (
+                    <PathMenu
+                      sibling
+                      rows={siblings}
+                      label={t('切换「{label}」的同级页面', {label: item.label})}
+                      content={<ChevronDown size={15} aria-hidden />}
+                      onSelect={onSiblingChange ? value => onSiblingChange(value, item.value) : onChange}
+                    />
+                  )}
+                </>
+              ) : inline ? (
+                <button type="button" className="yuani-breadcrumb-item"
+                  aria-expanded={shown} aria-label={shown ? t('收起路径') : t('展开完整路径')}
                   onClick={() => {
-                    reverse.current = false
-                    expand(!open)
-                  }}
-                >
-                  <Ellipsis size={17} aria-hidden />
+                    if (expanded === undefined) setLocal(!shown)
+                    onExpandedChange?.(!shown)
+                  }}>
+                  {shown ? t('收起路径') : collapsedContent ?? <Ellipsis size={17} aria-hidden />}
                 </button>
-                <div
-                  ref={panel}
-                  className="yuani-select-popup yuani-breadcrumb-popup"
-                  popover="manual"
-                  role="group"
-                  aria-label="更多层级"
-                  id={uid}
-                  inert={!open}
-                  data-open={open || undefined}
-                >
-                  {folded.map((node) => entry(node, false, true))}
-                </div>
-              </>
-            )}
-          </li>
-        ))}
+              ) : (
+                <PathMenu
+                  rows={folded}
+                  label={t('显示更多层级')}
+                  content={collapsedContent ?? <Ellipsis size={17} aria-hidden />}
+                  onSelect={onChange}
+                />
+              )}
+            </li>
+          )
+        })}
       </ol>
     </nav>
   )

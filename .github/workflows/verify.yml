@@ -17,7 +17,7 @@ jobs:
       - run: npm test
   release:
     needs: verify
-    if: github.event_name == 'push' && github.repository == 'super-Yuan/yuani' && github.ref == 'refs/tags/v1.12.0'
+    if: github.event_name == 'push' && github.repository == 'super-Yuan/yuani' && github.ref == 'refs/tags/v1.13.0'
     runs-on: ubuntu-latest
     timeout-minutes: 5
     permissions:
@@ -27,11 +27,11 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          curl -fsS --retry 4 https://registry.npmjs.org/yuani-react/-/yuani-react-1.12.0.tgz -o yuani.tgz
-          curl -fsS --retry 4 https://registry.npmjs.org/yuani-vue/-/yuani-vue-1.12.0.tgz -o yuani-vue.tgz
+          curl -fsS --retry 4 --retry-all-errors https://registry.npmjs.org/yuani-react/-/yuani-react-1.13.0.tgz -o yuani.tgz
+          curl -fsS --retry 4 --retry-all-errors https://registry.npmjs.org/yuani-vue/-/yuani-vue-1.13.0.tgz -o yuani-vue.tgz
           sha256sum -c <<'SUMS'
-          4afb9e845479bfb15801e405769cb8b195d9af0c8b98a28d4479902f938b6b4c  yuani.tgz
-          dea4da70eee1240685c5ae1540489fc1a846636b70d269a5bb2fcc63d324a5fe  yuani-vue.tgz
+          2fd2ea12b45e55e37cb27333a6430caa8e27aad94a9169e68d358d44f3441b4e  yuani.tgz
+          0543273a96f45b62605ec2f3da3cee7b0fa75f31eb2ec8589a6d3616090079be  yuani-vue.tgz
           SUMS
           tar -xOf yuani.tgz package/dist/sdk/lib/base.css > yuani-base.css
           echo 'd9cbb8938e43b010345fed1d7a3aca364de12622ec4e8c0275aae9c169dd75f4  yuani-base.css' | sha256sum -c
@@ -40,5 +40,5 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           gh release create "$GITHUB_REF_NAME" yuani.tgz yuani-vue.tgz yuani-base.css \
-            --repo "$GITHUB_REPOSITORY" --verify-tag --title "yuani v1.12.0" \
-            --notes "React 和 Vue 同步升级开关、复选框、单选框、分段控制器、按钮、卡片、折叠面板、分页和步骤条。改进表单校验、异步操作、键盘反馈与过渡动效。可安装 yuani-react@1.12.0 或 yuani-vue@1.12.0，附件与 npm 发布包一致。"
+            --repo "$GITHUB_REPOSITORY" --verify-tag --title "yuani v1.13.0" \
+            --notes "React 和 Vue 同步升级输入框、选择器、日期选择器、文字提示、面包屑、轮播图、抽屉和弹窗。新增远程检索重试、日期标记、纵向轮播、触控调节和异步关闭反馈。可安装 yuani-react@1.13.0 或 yuani-vue@1.13.0，附件与 npm 发布包一致。"

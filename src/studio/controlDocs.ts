@@ -245,8 +245,8 @@ const keywords: Record<string, string> = {
   "Calendar": "年视图 资源排期 拖动日程 时间冲突",
   "Tree": "虚拟树 异步加载 编辑节点 复制子树 懒加载 virtual",
   "ImagePreview": "图片懒加载 渐进加载 加载失败",
-  "Dialog": "缩放 全屏 拖动 关闭校验 拖拽弹窗",
-  "Drawer": "底部操作 动作面板"
+  "Dialog": "缩放 全屏 拖动 关闭校验 拖拽弹窗 异步保存 失败重试",
+  "Drawer": "底部操作 动作面板 多层抽屉 边缘拖动 调整宽度 调整高度"
 }
 export function expansionKeywords(id: string) {
   return Object.hasOwn(keywords, id) ? keywords[id] : ''
@@ -6065,6 +6065,11 @@ const records: Record<string, Documentation> = {
         "透传原生输入类型。根据内容选择合适的键盘和自动填充方式。"
       ],
       [
+        "prefix / suffix",
+        "ReactNode",
+        "框内前后缀，可放图标或单位，不会写入表单值。"
+      ],
+      [
         "required / maxLength",
         "boolean / number",
         "限制必填和长度，提交前另外检查纯空白输入。"
@@ -6148,6 +6153,11 @@ const records: Record<string, Documentation> = {
         "onComplete",
         "(digits: string) => void",
         "输入达到指定长度时返回完整数字串。"
+      ],
+      [
+        "parser / formatter",
+        "(text: string) => string",
+        "parser 在输入时解析原值，formatter 自定义显示。请保持两者可逆。"
       ],
       [
         "children",
@@ -6304,6 +6314,10 @@ const records: Record<string, Documentation> = {
       [
         "MaskedPhone",
         "掩码输入"
+      ],
+      [
+        "MaskedAsset",
+        "设备编码与预算"
       ],
       [
         "DistanceGroup",
@@ -6740,6 +6754,26 @@ const records: Record<string, Documentation> = {
         "搜索时异步获取候选项，支持取消过期请求。"
       ],
       [
+        "debounce / minQueryLength",
+        "number",
+        "远程搜索默认等待 160 毫秒，最少字符数默认 0。"
+      ],
+      [
+        "allowCreate / onCreate",
+        "boolean / (option) => void",
+        "无同名或同值选项时可创建，创建后选中并回调。需在应用层持久化。"
+      ],
+      [
+        "onLoadError",
+        "(error, query) => void",
+        "请求失败时回调，点击或按 Enter 重试。取消请求不报错。"
+      ],
+      [
+        "loadingText / emptyText",
+        "string",
+        "分别指定查询中和结果为空时的提示。"
+      ],
+      [
         "virtual / clearable",
         "boolean",
         "长列表仅渲染可见行，允许清空选中值。"
@@ -6758,11 +6792,6 @@ const records: Record<string, Documentation> = {
         "value / defaultValue / onChange",
         "string | string[]",
         "单选提交记录编号，多选按选择顺序提交编号数组。"
-      ],
-      [
-        "allowCreate / onCreate",
-        "boolean / (option) => void",
-        "无同名或同编号时允许创建，确认后回调以便持久化。"
       ],
       [
         "items",
@@ -6822,6 +6851,10 @@ const records: Record<string, Documentation> = {
       [
         "VirtualLocations",
         "虚拟长列表"
+      ],
+      [
+        "RemoteLabels",
+        "远程标签目录"
       ],
       [
         "RecordLookup",
@@ -6920,8 +6953,18 @@ const records: Record<string, Documentation> = {
       ],
       [
         "shortcuts",
-        "readonly { label: string, value: T }[]",
-        "T 与当前选择值同形。超出 min、max 或不符合步长的快捷项不可选。"
+        "readonly { label: string, value: T | (() => T), disabled?: boolean }[]",
+        "可提供与选择值同形的常量或纯函数。点击时再次求值，禁用、越界或不符合步长时不提交。"
+      ],
+      [
+        "marks",
+        "Record<string, string>",
+        "按日期或周期值标记事件，日期时间模式使用 YYYY-MM-DD。事件名称会加入读屏标签。"
+      ],
+      [
+        "renderCell",
+        "(cell: DateCell) => ReactNode",
+        "自定义单元格内容，保留日期按钮和键盘导航。可读取 value、label、type、selected、today、disabled、adjacent 和 mark。"
       ],
       [
         "value / defaultValue",
@@ -6975,6 +7018,10 @@ const records: Record<string, Documentation> = {
       ]
     ],
     "cases": [
+      [
+        "ShowDates",
+        "演出日历"
+      ],
       [
         "StudioBooking",
         "预约场次"
@@ -8307,6 +8354,41 @@ const records: Record<string, Documentation> = {
         "显示位置数量，默认 4，最少 3，含折叠入口。"
       ],
       [
+        "items[].siblings",
+        "BreadcrumbItem[]",
+        "为任意层级配置同级菜单。方向键跳过禁用项，Esc 返回触发按钮。"
+      ],
+      [
+        "onSiblingChange",
+        "(value, replaced) => void",
+        "切换时返回目标值和原层级值，未传时调用 onChange。"
+      ],
+      [
+        "itemsBeforeCollapse",
+        "number",
+        "折叠前保留的层级数，默认 1，始终保留末级。"
+      ],
+      [
+        "collapsedContent",
+        "ReactNode",
+        "自定义折叠入口的内容，例如隐藏层级的数量。"
+      ],
+      [
+        "collapseMode",
+        "menu | inline",
+        "默认以菜单展示隐藏层级，inline 在原处展开和收起。"
+      ],
+      [
+        "expanded / defaultExpanded",
+        "boolean",
+        "控制原地展开状态或设置初始值。"
+      ],
+      [
+        "onExpandedChange",
+        "(expanded) => void",
+        "原地展开或收起路径时触发。"
+      ],
+      [
         "separator",
         "ReactNode",
         "自定义层级分隔符。"
@@ -8325,6 +8407,10 @@ const records: Record<string, Documentation> = {
       [
         "MuseumBreadcrumb",
         "数字展馆"
+      ],
+      [
+        "BranchBreadcrumb",
+        "品牌配色库"
       ],
       [
         "GuideBreadcrumb",
@@ -12683,6 +12769,36 @@ const records: Record<string, Documentation> = {
         "默认显示指示点，关闭或多于五张时改用页码。"
       ],
       [
+        "direction",
+        "horizontal | vertical",
+        "默认横向切换，纵向支持上下方向键和上下滑动。"
+      ],
+      [
+        "indicator",
+        "auto | dots | fraction | none",
+        "自动、指示点、页码或隐藏。使用 Home 和 End 直达首尾。"
+      ],
+      [
+        "items[].indicator",
+        "ReactNode",
+        "为单张内容设置可点击的文字或图标指示器。"
+      ],
+      [
+        "renderIndicator",
+        "(item, index, active) => ReactNode",
+        "按当前选中状态渲染指示器内容，优先于单项配置。"
+      ],
+      [
+        "showArrows / swipeable",
+        "boolean",
+        "分别控制切换箭头与滑动手势，默认均开启。"
+      ],
+      [
+        "duration",
+        "number",
+        "转场时长，默认 400 毫秒，范围 0 到 3000，遵循减少动态效果偏好。"
+      ],
+      [
         "autoPlay / interval",
         "boolean / number",
         "默认手动播放。开启后间隔默认 5000 毫秒，最短 1500 毫秒。"
@@ -12692,6 +12808,10 @@ const records: Record<string, Documentation> = {
       [
         "CloudGallery",
         "云上画廊"
+      ],
+      [
+        "FlightCarousel",
+        "行程票夹"
       ],
       [
         "TravelCarousel",
@@ -13229,6 +13349,26 @@ const records: Record<string, Documentation> = {
         "拖动标题栏移动窗口，拖动右下角缩放。全屏时禁用。"
       ],
       [
+        "width / height",
+        "number",
+        "初始宽高，单位为像素。拖动时限制在视口内，重新打开时恢复初始尺寸。"
+      ],
+      [
+        "minWidth / maxWidth / minHeight / maxHeight",
+        "number",
+        "限定可调整范围。标题栏或缩放柄获取焦点后，用方向键微调，按住 Shift 加速，Home 还原。"
+      ],
+      [
+        "onResize",
+        "(size: { width: number; height: number }) => void",
+        "拖动结束、方向键调整或还原后返回实际宽高。"
+      ],
+      [
+        "closeOnEscape / onCloseError",
+        "boolean / (error, reason) => void",
+        "Esc 默认允许关闭。校验抛错时回调并保留内容，等待期间阻止重复操作。"
+      ],
+      [
         "beforeClose",
         "(reason) => boolean | Promise<boolean>",
         "关闭按钮、Esc 或遮罩请求关闭时校验。返回 false 或抛错会保留弹窗。外部设置 open 直接控制状态。"
@@ -13242,6 +13382,11 @@ const records: Record<string, Documentation> = {
         "initialFocus / closeOnBackdrop",
         "RefObject / boolean",
         "支持指定初始焦点和控制点击遮罩是否关闭。"
+      ],
+      [
+        "resizable",
+        "boolean",
+        "拖动侧边抽屉的内侧边缘调整宽度，拖动底部抽屉顶部调整高度。双击还原。"
       ],
       [
         "actions",
@@ -13271,6 +13416,10 @@ const records: Record<string, Documentation> = {
         "可调窗口与关闭校验"
       ],
       [
+        "SyncDraftDialog",
+        "异步保存草稿"
+      ],
+      [
         "ProfileDrawer",
         "成员资料"
       ],
@@ -13285,6 +13434,10 @@ const records: Record<string, Documentation> = {
       [
         "ShareSheet",
         "底部动作面板"
+      ],
+      [
+        "DispatchDrawer",
+        "多层调拨抽屉"
       ]
     ]
   },
@@ -13366,6 +13519,31 @@ const records: Record<string, Documentation> = {
         "默认优先显示在上方，空间不足时自动换边并校正箭头。"
       ],
       [
+        "open / defaultOpen",
+        "boolean",
+        "受控显隐或初始显隐。禁用时隐藏提示，保留子元素的交互。"
+      ],
+      [
+        "onOpenChange",
+        "(open: boolean) => void",
+        "请求显示或关闭时触发。受控时由调用方更新 open。"
+      ],
+      [
+        "trigger",
+        "hover | click | manual",
+        "默认响应悬停、聚焦和触屏轻点。click 可切换显隐，manual 由外部控制，Esc 可请求关闭。"
+      ],
+      [
+        "followCursor / arrow",
+        "boolean",
+        "悬停时可跟随指针。键盘与触屏始终锚定元素，箭头默认显示。"
+      ],
+      [
+        "hideDelay",
+        "number",
+        "移出后的关闭延迟，默认 110 毫秒。移回时取消关闭。"
+      ],
+      [
         "delay",
         "number",
         "悬停显示延迟，单位毫秒，默认 300。键盘聚焦会立即显示。"
@@ -13377,6 +13555,10 @@ const records: Record<string, Documentation> = {
       ]
     ],
     "cases": [
+      [
+        "TimelineTip",
+        "音轨定位"
+      ],
       [
         "MetricTips",
         "图表读数"
@@ -14539,6 +14721,11 @@ const variants: Record<string, Record<string, Variant>> = {
           "透传原生输入类型。根据内容选择合适的键盘和自动填充方式。"
         ],
         [
+          "prefix / suffix",
+          "ReactNode",
+          "框内前后缀，可放图标或单位，不会写入表单值。"
+        ],
+        [
           "required / maxLength",
           "boolean / number",
           "限制必填和长度，提交前另外检查纯空白输入。"
@@ -14741,21 +14928,37 @@ const variants: Record<string, Record<string, Variant>> = {
         [
           "mask",
           "string",
-          "使用 # 表示数字位，例如 ### #### ####。"
+          "# 接收数字，@ 接收英文字母，* 接收字母数字。可省略掩码使用自定义格式。"
         ],
         [
           "value / defaultValue",
           "string",
-          "传入原始数字串。"
+          "传入原值，表单提交和回调均不含格式分隔符。"
+        ],
+        [
+          "parser / formatter",
+          "(text: string) => string",
+          "parser 在输入时解析原值，formatter 自定义显示。请保持两者可逆。"
+        ],
+        [
+          "prefix / suffix",
+          "ReactNode",
+          "框内前后缀，可放图标或单位，不会写入表单值。"
+        ],
+        [
+          "clearable / onClear",
+          "boolean / () => void",
+          "显示清空按钮，清空后回调。只读和禁用时自动隐藏。"
         ],
         [
           "onChange",
-          "(digits: string) => void",
-          "回调只包含数字，不含分隔符。"
+          "(raw: string) => void",
+          "每次原值变化时回调。"
         ]
       ],
       "keys": [
-        "MaskedPhone"
+        "MaskedPhone",
+        "MaskedAsset"
       ]
     },
     "group": {
@@ -15393,6 +15596,26 @@ const variants: Record<string, Record<string, Variant>> = {
           "搜索时异步获取候选项，支持取消过期请求。"
         ],
         [
+          "debounce / minQueryLength",
+          "number",
+          "远程搜索默认等待 160 毫秒，最少字符数默认 0。"
+        ],
+        [
+          "allowCreate / onCreate",
+          "boolean / (option) => void",
+          "无同名或同值选项时可创建，创建后选中并回调。需在应用层持久化。"
+        ],
+        [
+          "onLoadError",
+          "(error, query) => void",
+          "请求失败时回调，点击或按 Enter 重试。取消请求不报错。"
+        ],
+        [
+          "loadingText / emptyText",
+          "string",
+          "分别指定查询中和结果为空时的提示。"
+        ],
+        [
           "virtual / clearable",
           "boolean",
           "长列表仅渲染可见行，允许清空选中值。"
@@ -15400,7 +15623,8 @@ const variants: Record<string, Record<string, Variant>> = {
       ],
       "keys": [
         "RemoteDirectory",
-        "VirtualLocations"
+        "VirtualLocations",
+        "RemoteLabels"
       ]
     },
     "table": {
@@ -15562,8 +15786,18 @@ const variants: Record<string, Record<string, Variant>> = {
         ],
         [
           "shortcuts",
-          "readonly { label: string, value: T }[]",
-          "T 与当前选择值同形。超出 min、max 或不符合步长的快捷项不可选。"
+          "readonly { label: string, value: T | (() => T), disabled?: boolean }[]",
+          "可提供与选择值同形的常量或纯函数。点击时再次求值，禁用、越界或不符合步长时不提交。"
+        ],
+        [
+          "marks",
+          "Record<string, string>",
+          "按日期或周期值标记事件，日期时间模式使用 YYYY-MM-DD。事件名称会加入读屏标签。"
+        ],
+        [
+          "renderCell",
+          "(cell: DateCell) => ReactNode",
+          "自定义单元格内容，保留日期按钮和键盘导航。可读取 value、label、type、selected、today、disabled、adjacent 和 mark。"
         ],
         [
           "value / defaultValue",
@@ -15592,6 +15826,7 @@ const variants: Record<string, Record<string, Variant>> = {
         ]
       ],
       "keys": [
+        "ShowDates",
         "StudioBooking",
         "DeliveryWindow",
         "PlanDates"
@@ -15655,8 +15890,18 @@ const variants: Record<string, Record<string, Variant>> = {
         ],
         [
           "shortcuts",
-          "readonly { label: string, value: T }[]",
-          "T 与当前选择值同形。超出 min、max 或不符合步长的快捷项不可选。"
+          "readonly { label: string, value: T | (() => T), disabled?: boolean }[]",
+          "可提供与选择值同形的常量或纯函数。点击时再次求值，禁用、越界或不符合步长时不提交。"
+        ],
+        [
+          "marks",
+          "Record<string, string>",
+          "按日期或周期值标记事件，日期时间模式使用 YYYY-MM-DD。事件名称会加入读屏标签。"
+        ],
+        [
+          "renderCell",
+          "(cell: DateCell) => ReactNode",
+          "自定义单元格内容，保留日期按钮和键盘导航。可读取 value、label、type、selected、today、disabled、adjacent 和 mark。"
         ],
         [
           "value / defaultValue",
@@ -15702,8 +15947,18 @@ const variants: Record<string, Record<string, Variant>> = {
         ],
         [
           "shortcuts",
-          "readonly { label: string, value: T }[]",
-          "T 与当前选择值同形。超出 min、max 或不符合步长的快捷项不可选。"
+          "readonly { label: string, value: T | (() => T), disabled?: boolean }[]",
+          "可提供与选择值同形的常量或纯函数。点击时再次求值，禁用、越界或不符合步长时不提交。"
+        ],
+        [
+          "marks",
+          "Record<string, string>",
+          "按日期或周期值标记事件，日期时间模式使用 YYYY-MM-DD。事件名称会加入读屏标签。"
+        ],
+        [
+          "renderCell",
+          "(cell: DateCell) => ReactNode",
+          "自定义单元格内容，保留日期按钮和键盘导航。可读取 value、label、type、selected、today、disabled、adjacent 和 mark。"
         ],
         [
           "value / defaultValue",
@@ -15750,8 +16005,18 @@ const variants: Record<string, Record<string, Variant>> = {
         ],
         [
           "shortcuts",
-          "readonly { label: string, value: T }[]",
-          "T 与当前选择值同形。超出 min、max 或不符合步长的快捷项不可选。"
+          "readonly { label: string, value: T | (() => T), disabled?: boolean }[]",
+          "可提供与选择值同形的常量或纯函数。点击时再次求值，禁用、越界或不符合步长时不提交。"
+        ],
+        [
+          "marks",
+          "Record<string, string>",
+          "按日期或周期值标记事件，日期时间模式使用 YYYY-MM-DD。事件名称会加入读屏标签。"
+        ],
+        [
+          "renderCell",
+          "(cell: DateCell) => ReactNode",
+          "自定义单元格内容，保留日期按钮和键盘导航。可读取 value、label、type、selected、today、disabled、adjacent 和 mark。"
         ],
         [
           "value / defaultValue",
@@ -15797,8 +16062,18 @@ const variants: Record<string, Record<string, Variant>> = {
         ],
         [
           "shortcuts",
-          "readonly { label: string, value: T }[]",
-          "T 与当前选择值同形。超出 min、max 或不符合步长的快捷项不可选。"
+          "readonly { label: string, value: T | (() => T), disabled?: boolean }[]",
+          "可提供与选择值同形的常量或纯函数。点击时再次求值，禁用、越界或不符合步长时不提交。"
+        ],
+        [
+          "marks",
+          "Record<string, string>",
+          "按日期或周期值标记事件，日期时间模式使用 YYYY-MM-DD。事件名称会加入读屏标签。"
+        ],
+        [
+          "renderCell",
+          "(cell: DateCell) => ReactNode",
+          "自定义单元格内容，保留日期按钮和键盘导航。可读取 value、label、type、selected、today、disabled、adjacent 和 mark。"
         ],
         [
           "value / defaultValue",
@@ -15844,8 +16119,18 @@ const variants: Record<string, Record<string, Variant>> = {
         ],
         [
           "shortcuts",
-          "readonly { label: string, value: T }[]",
-          "T 与当前选择值同形。超出 min、max 或不符合步长的快捷项不可选。"
+          "readonly { label: string, value: T | (() => T), disabled?: boolean }[]",
+          "可提供与选择值同形的常量或纯函数。点击时再次求值，禁用、越界或不符合步长时不提交。"
+        ],
+        [
+          "marks",
+          "Record<string, string>",
+          "按日期或周期值标记事件，日期时间模式使用 YYYY-MM-DD。事件名称会加入读屏标签。"
+        ],
+        [
+          "renderCell",
+          "(cell: DateCell) => ReactNode",
+          "自定义单元格内容，保留日期按钮和键盘导航。可读取 value、label、type、selected、today、disabled、adjacent 和 mark。"
         ],
         [
           "value / defaultValue",
@@ -15930,8 +16215,18 @@ const variants: Record<string, Record<string, Variant>> = {
         ],
         [
           "shortcuts",
-          "readonly { label: string, value: T }[]",
-          "T 与当前选择值同形。超出 min、max 或不符合步长的快捷项不可选。"
+          "readonly { label: string, value: T | (() => T), disabled?: boolean }[]",
+          "可提供与选择值同形的常量或纯函数。点击时再次求值，禁用、越界或不符合步长时不提交。"
+        ],
+        [
+          "marks",
+          "Record<string, string>",
+          "按日期或周期值标记事件，日期时间模式使用 YYYY-MM-DD。事件名称会加入读屏标签。"
+        ],
+        [
+          "renderCell",
+          "(cell: DateCell) => ReactNode",
+          "自定义单元格内容，保留日期按钮和键盘导航。可读取 value、label、type、selected、today、disabled、adjacent 和 mark。"
         ],
         [
           "value / defaultValue",
@@ -15982,8 +16277,18 @@ const variants: Record<string, Record<string, Variant>> = {
         ],
         [
           "shortcuts",
-          "readonly { label: string, value: T }[]",
-          "T 与当前选择值同形。超出 min、max 或不符合步长的快捷项不可选。"
+          "readonly { label: string, value: T | (() => T), disabled?: boolean }[]",
+          "可提供与选择值同形的常量或纯函数。点击时再次求值，禁用、越界或不符合步长时不提交。"
+        ],
+        [
+          "marks",
+          "Record<string, string>",
+          "按日期或周期值标记事件，日期时间模式使用 YYYY-MM-DD。事件名称会加入读屏标签。"
+        ],
+        [
+          "renderCell",
+          "(cell: DateCell) => ReactNode",
+          "自定义单元格内容，保留日期按钮和键盘导航。可读取 value、label、type、selected、today、disabled、adjacent 和 mark。"
         ],
         [
           "value / defaultValue",
@@ -16029,8 +16334,18 @@ const variants: Record<string, Record<string, Variant>> = {
         ],
         [
           "shortcuts",
-          "readonly { label: string, value: T }[]",
-          "T 与当前选择值同形。超出 min、max 或不符合步长的快捷项不可选。"
+          "readonly { label: string, value: T | (() => T), disabled?: boolean }[]",
+          "可提供与选择值同形的常量或纯函数。点击时再次求值，禁用、越界或不符合步长时不提交。"
+        ],
+        [
+          "marks",
+          "Record<string, string>",
+          "按日期或周期值标记事件，日期时间模式使用 YYYY-MM-DD。事件名称会加入读屏标签。"
+        ],
+        [
+          "renderCell",
+          "(cell: DateCell) => ReactNode",
+          "自定义单元格内容，保留日期按钮和键盘导航。可读取 value、label、type、selected、today、disabled、adjacent 和 mark。"
         ],
         [
           "value / defaultValue",
@@ -16076,8 +16391,18 @@ const variants: Record<string, Record<string, Variant>> = {
         ],
         [
           "shortcuts",
-          "readonly { label: string, value: T }[]",
-          "T 与当前选择值同形。超出 min、max 或不符合步长的快捷项不可选。"
+          "readonly { label: string, value: T | (() => T), disabled?: boolean }[]",
+          "可提供与选择值同形的常量或纯函数。点击时再次求值，禁用、越界或不符合步长时不提交。"
+        ],
+        [
+          "marks",
+          "Record<string, string>",
+          "按日期或周期值标记事件，日期时间模式使用 YYYY-MM-DD。事件名称会加入读屏标签。"
+        ],
+        [
+          "renderCell",
+          "(cell: DateCell) => ReactNode",
+          "自定义单元格内容，保留日期按钮和键盘导航。可读取 value、label、type、selected、today、disabled、adjacent 和 mark。"
         ],
         [
           "value / defaultValue",
@@ -16123,8 +16448,18 @@ const variants: Record<string, Record<string, Variant>> = {
         ],
         [
           "shortcuts",
-          "readonly { label: string, value: T }[]",
-          "T 与当前选择值同形。超出 min、max 或不符合步长的快捷项不可选。"
+          "readonly { label: string, value: T | (() => T), disabled?: boolean }[]",
+          "可提供与选择值同形的常量或纯函数。点击时再次求值，禁用、越界或不符合步长时不提交。"
+        ],
+        [
+          "marks",
+          "Record<string, string>",
+          "按日期或周期值标记事件，日期时间模式使用 YYYY-MM-DD。事件名称会加入读屏标签。"
+        ],
+        [
+          "renderCell",
+          "(cell: DateCell) => ReactNode",
+          "自定义单元格内容，保留日期按钮和键盘导航。可读取 value、label、type、selected、today、disabled、adjacent 和 mark。"
         ],
         [
           "value / defaultValue",
@@ -18168,6 +18503,26 @@ const variants: Record<string, Record<string, Variant>> = {
           "拖动标题栏移动窗口，拖动右下角缩放。全屏时禁用。"
         ],
         [
+          "width / height",
+          "number",
+          "初始宽高，单位为像素。拖动时限制在视口内，重新打开时恢复初始尺寸。"
+        ],
+        [
+          "minWidth / maxWidth / minHeight / maxHeight",
+          "number",
+          "限定可调整范围。标题栏或缩放柄获取焦点后，用方向键微调，按住 Shift 加速，Home 还原。"
+        ],
+        [
+          "onResize",
+          "(size: { width: number; height: number }) => void",
+          "拖动结束、方向键调整或还原后返回实际宽高。"
+        ],
+        [
+          "closeOnEscape / onCloseError",
+          "boolean / (error, reason) => void",
+          "Esc 默认允许关闭。校验抛错时回调并保留内容，等待期间阻止重复操作。"
+        ],
+        [
           "beforeClose",
           "(reason) => boolean | Promise<boolean>",
           "关闭按钮、Esc 或遮罩请求关闭时校验。返回 false 或抛错会保留弹窗。外部设置 open 直接控制状态。"
@@ -18178,7 +18533,8 @@ const variants: Record<string, Record<string, Variant>> = {
         "ConfirmDialog",
         "HistoryDialog",
         "ScheduleMeeting",
-        "ReviewWindow"
+        "ReviewWindow",
+        "SyncDraftDialog"
       ]
     },
     "drawer": {
@@ -18214,6 +18570,31 @@ const variants: Record<string, Record<string, Variant>> = {
           "支持指定初始焦点和控制点击遮罩是否关闭。"
         ],
         [
+          "resizable",
+          "boolean",
+          "拖动侧边抽屉的内侧边缘调整宽度，拖动底部抽屉顶部调整高度。双击还原。"
+        ],
+        [
+          "width / height",
+          "number",
+          "左右抽屉使用 width，底部抽屉使用 height，单位为像素。子抽屉可独立设置。"
+        ],
+        [
+          "minWidth / maxWidth / minHeight / maxHeight",
+          "number",
+          "限定可调整范围。聚焦边缘后使用方向键微调，按住 Shift 加速，Home 还原。"
+        ],
+        [
+          "onResize",
+          "(size: { width: number; height: number }) => void",
+          "拖动结束、方向键调整或还原后返回实际宽高。"
+        ],
+        [
+          "closeOnEscape / onCloseError",
+          "boolean / (error, reason) => void",
+          "Esc 默认只关闭最上层。异步校验或动作失败时保留抽屉并通知调用方。"
+        ],
+        [
           "actions",
           "readonly SheetAction[]",
           "配合 side=\"bottom\" 显示动作面板。每项提供 label、onSelect、可选 disabled 和 danger。"
@@ -18228,7 +18609,8 @@ const variants: Record<string, Record<string, Variant>> = {
         "ProfileDrawer",
         "FilterDrawer",
         "SettingsDrawer",
-        "ShareSheet"
+        "ShareSheet",
+        "DispatchDrawer"
       ]
     }
   },

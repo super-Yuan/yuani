@@ -38,6 +38,8 @@ export function DatePicker(props: DatePickerProps) {
 function DateSelection({
   type,
   shortcuts,
+  marks,
+  renderCell,
   id,
   name,
   form,
@@ -212,6 +214,8 @@ function DateSelection({
         {cursor !== undefined && (
           <>
             <PeriodGrid
+              marks={marks}
+              renderCell={renderCell}
               kind={kind}
               active={active}
               low={low}

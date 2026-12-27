@@ -5,7 +5,7 @@ import { AutoComplete, type AutoCompleteProps } from './AutoComplete.tsx'
 import { ButtonGroup, type ButtonGroupProps } from './ButtonGroup.tsx'
 import { Dropdown, type DropdownProps } from './Dropdown.tsx'
 import { InputGroup, type InputGroupProps } from './InputGroup.tsx'
-import { MaskedInput, type MaskedInputProps } from './MaskedInput.tsx'
+import { AffixField, MaskedInput, type InputAffixes, type MaskedInputProps } from './MaskedInput.tsx'
 import { Mentions, type MentionsProps } from './Mentions.tsx'
 import { PasswordInput, type PasswordInputProps } from './PasswordInput.tsx'
 import { PinInput, type PinInputProps } from './PinInput.tsx'
@@ -30,7 +30,7 @@ export type ButtonProps =
   | ({ mode: 'split'; menuLabel?: string } & Omit<ActionProps, 'onSelect'> &
       Pick<DropdownProps, 'items' | 'onSelect' | 'activeValue' | 'open' | 'defaultOpen' | 'onOpenChange'>)
 
-type NativeInputProps = Omit<ComponentPropsWithRef<'input'>, 'children'>
+type NativeInputProps = Omit<ComponentPropsWithRef<'input'>, 'children' | 'prefix'> & InputAffixes
 export type InputProps =
   | ({ mode?: 'text' } & NativeInputProps)
   | ({ mode: 'password' } & PasswordInputProps)
@@ -149,8 +149,10 @@ export function Input(props: InputProps) {
 }
 
 export function PlainInput(props: NativeInputProps & { mode?: 'text' }) {
-  const { mode: _, className, ...field } = props
-  return <input {...field} className={classes('yuani-input', className)} />
+  const { mode: _, className, prefix, suffix, ...field } = props
+  const control = <input {...field} className={classes('yuani-input', className)} />
+  if (prefix == null && suffix == null) return control
+  return <AffixField prefix={prefix} suffix={suffix}>{control}</AffixField>
 }
 
 export { Select, type SelectProps } from './Select.tsx'

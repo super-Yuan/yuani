@@ -74,6 +74,7 @@ type ListProps = {
   selected?: Set<string>
   selectedValue?: string
   loading?: boolean
+  loadingText?: string
   emptyText?: string
   virtual?: boolean
   point: (value: string) => void
@@ -90,6 +91,7 @@ export function ChoiceList({
   selected,
   selectedValue,
   loading,
+  loadingText = '正在查找…',
   virtual,
   emptyText = '没有匹配的选项',
   point,
@@ -213,7 +215,7 @@ export function ChoiceList({
       {!rows.length && (
         <span className="yuani-suggest-status" role="status">
           {loading ? <LoaderCircle size={16} aria-hidden /> : <Search size={16} aria-hidden />}
-          {loading ? '正在查找…' : emptyText}
+          {loading ? loadingText : emptyText}
         </span>
       )}
     </span>

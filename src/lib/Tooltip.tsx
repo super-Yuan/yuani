@@ -15,6 +15,13 @@ export type TooltipProps = {
   content: ReactNode
   placement?: Side
   delay?: number
+  hideDelay?: number
+  open?: boolean
+  defaultOpen?: boolean
+  onOpenChange?: (open: boolean) => void
+  trigger?: 'hover' | 'click' | 'manual'
+  followCursor?: boolean
+  arrow?: boolean
   disabled?: boolean
   className?: string
 }
@@ -24,8 +31,8 @@ const clamp = (n: number, max: number, min = 8) => Math.max(min, Math.min(n, max
 const visibleTips = new WeakMap<Document, () => void>()
 
 // Center on the anchor, then adjust the arrow independently when clamped to an edge.
-function place(anchor: HTMLElement, tip: HTMLElement, preferred: Side) {
-  const r = anchor.getBoundingClientRect()
+function place(anchor: HTMLElement, tip: HTMLElement, preferred: Side, cursor?: DOMRect) {
+  const r = cursor ?? anchor.getBoundingClientRect()
   const viewport = window.visualViewport
   const minX = viewport?.offsetLeft ?? 0
   const minY = viewport?.offsetTop ?? 0
@@ -62,6 +69,13 @@ export function Tooltip({
   content,
   placement = 'top',
   delay = 300,
+  hideDelay = 110,
+  open: controlled,
+  defaultOpen = false,
+  onOpenChange,
+  trigger = 'hover',
+  followCursor = false,
+  arrow = true,
   disabled = false,
   className,
 }: TooltipProps) {
@@ -69,22 +83,46 @@ export function Tooltip({
   const anchor = useRef<HTMLSpanElement>(null)
   const bubble = useRef<HTMLSpanElement>(null)
   const timer = useRef<number>(undefined)
-  const [visible, setVisible] = useState(false)
-  const open = visible && !disabled
-  function show(wait = 0) {
+  const cursor = useRef<DOMRect | undefined>(undefined)
+  const frame = useRef<number | undefined>(undefined)
+  const [visible, setVisible] = useState(defaultOpen)
+  const open = (controlled ?? visible) && !disabled
+  const current = useRef({ open, disabled, controlled, onOpenChange })
+  current.current = { open, disabled, controlled, onOpenChange }
+  const follow = followCursor && trigger === 'hover'
+  function change(next: boolean, wait = 0) {
     clearTimeout(timer.current)
-    if (disabled) return
-    if (wait > 0) timer.current = window.setTimeout(() => setVisible(true), wait)
-    else setVisible(true)
+    function commit() {
+      const state = current.current
+      if (state.disabled || state.open === next) return
+      if (state.controlled === undefined) {
+        state.open = next
+        setVisible(next)
+      }
+      state.onOpenChange?.(next)
+    }
+    if (wait > 0) timer.current = window.setTimeout(commit, wait)
+    else commit()
   }
-  function hide() {
-    clearTimeout(timer.current)
-    setVisible(false)
+  function hide() { change(false) }
+  function point(x: number, y: number) {
+    cursor.current = new DOMRect(x, y, 0, 0)
+    if (!open || frame.current !== undefined) return
+    frame.current = requestAnimationFrame(() => {
+      frame.current = undefined
+      if (current.current.open && anchor.current && bubble.current)
+        place(anchor.current, bubble.current, placement, cursor.current)
+    })
   }
   useLayoutEffect(() => {
-    if (disabled) hide()
-    return () => clearTimeout(timer.current)
-  }, [disabled])
+    if (disabled) setVisible(false)
+    if (!follow) cursor.current = undefined
+    return () => {
+      clearTimeout(timer.current)
+      if (frame.current !== undefined) cancelAnimationFrame(frame.current)
+      frame.current = undefined
+    }
+  }, [disabled, follow, trigger, open, placement])
   useLayoutEffect(() => {
     const host = anchor.current!,
       el = bubble.current!
@@ -106,10 +144,10 @@ export function Tooltip({
         box.left >= x + (viewport?.width ?? window.innerWidth)
       )
         return hide()
-      place(host, el, placement)
+      place(host, el, placement, follow ? cursor.current : undefined)
     }
     function outside(e: Event) {
-      if (!e.composedPath().includes(host)) hide()
+      if (trigger !== 'manual' && !e.composedPath().includes(host)) hide()
     }
     function escape(e: KeyboardEvent) {
       if (e.key !== 'Escape' || e.defaultPrevented || e.isComposing) return
@@ -141,28 +179,42 @@ export function Tooltip({
       document.removeEventListener('keydown', escape, true)
       if (el.isConnected) el.hidePopover?.()
     }
-  }, [open, placement])
+  }, [open, placement, trigger, follow])
 
   return (
     <span
       ref={anchor}
       className={['yuani-tip-anchor', className].filter(Boolean).join(' ')}
       onPointerEnter={(e) => {
-        if (e.pointerType !== 'touch') show(delay)
+        if (trigger !== 'hover' || e.pointerType === 'touch') return
+        if (follow) point(e.clientX, e.clientY)
+        change(true, delay)
+      }}
+      onPointerMove={(e) => {
+        if (follow && e.pointerType !== 'touch' && !bubble.current?.contains(e.target as Node))
+          point(e.clientX, e.clientY)
       }}
       onPointerLeave={(e) => {
-        if (e.pointerType === 'touch') return
+        if (trigger !== 'hover' || e.pointerType === 'touch') return
         clearTimeout(timer.current)
-        if (!anchor.current?.querySelector(':focus-visible')) timer.current = window.setTimeout(hide, 110)
+        if (!anchor.current?.querySelector(':focus-visible')) change(false, hideDelay)
       }}
       onPointerDown={(e) => {
-        if (e.pointerType === 'touch') open ? hide() : show()
+        if (trigger !== 'hover') return
+        cursor.current = undefined
+        if (e.pointerType === 'touch') change(!open)
         else hide()
       }}
-      onFocus={(e) => {
-        if (e.target.matches(':focus-visible')) show()
+      onClick={(e) => {
+        if (trigger === 'click' && !bubble.current?.contains(e.target as Node)) change(!open)
       }}
-      onBlur={hide}
+      onFocus={(e) => {
+        if (trigger === 'hover' && e.target.matches(':focus-visible')) {
+          cursor.current = undefined
+          change(true)
+        }
+      }}
+      onBlur={() => { if (trigger !== 'manual') hide() }}
     >
       {disabled
         ? children
@@ -175,6 +227,8 @@ export function Tooltip({
         popover="manual"
         role="tooltip"
         data-open={open || undefined}
+        data-arrow={arrow ? undefined : 'hidden'}
+        data-follow={follow || undefined}
         className="yuani-tooltip"
         onPointerEnter={() => clearTimeout(timer.current)}
       >

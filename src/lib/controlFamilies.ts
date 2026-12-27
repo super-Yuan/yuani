@@ -106,7 +106,7 @@ export const families: Partial<Record<ControlId, ControlMode[]>> = {
     { value: 'search', label: '搜索', alias: 'SearchInput' },
     { value: 'textarea', label: '多行', alias: 'Textarea' },
     { value: 'pin', label: '验证码', alias: 'PinInput' },
-    { value: 'mask', label: '掩码', files: ['MaskedPhone'] },
+    { value: 'mask', label: '掩码', files: ['MaskedPhone', 'MaskedAsset'] },
     { value: 'group', label: '组合', alias: 'InputGroup' },
     { value: 'tags', label: '标签', alias: 'TagInput' },
     { value: 'mentions', label: '提及', alias: 'Mentions' },
@@ -136,7 +136,7 @@ export const families: Partial<Record<ControlId, ControlMode[]>> = {
     {
       value: 'search',
       label: '可搜索',
-      files: ['RemoteDirectory', 'VirtualLocations'],
+      files: ['RemoteDirectory', 'VirtualLocations', 'RemoteLabels'],
     },
     {
       value: 'table',
@@ -487,7 +487,7 @@ export const modeWords: Record<string, string[]> = {
   yearrange: ['年份范围', '年范围', '年份区间'],
   currency: ['货币输入', '金额输入', '货币格式'],
   percent: ['百分比输入', '百分比格式'],
-  mask: ['掩码输入', '手机掩码'],
+  mask: ['掩码输入', '手机掩码', '格式化输入', '字母数字掩码'],
   split: ['分裂按钮', '分体按钮'],
   search: ['搜索下拉', '可搜索选择器', '远程搜索下拉', '虚拟下拉'],
   range: ['范围滑块', '双滑块', '区间滑块'],

@@ -1,11 +1,12 @@
 import { useYuaniLocale } from './localeContext.ts'
 import { useId, useLayoutEffect, useRef, useState, type ReactNode, type RefObject } from 'react'
-import { Maximize2, Minimize2, X } from 'lucide-react'
+import { LoaderCircle, Maximize2, Minimize2, X } from 'lucide-react'
 import { afterClose, openModal } from './dialog.ts'
+import { overlayGesture, resetOverlay, type OverlayLimits } from './overlayGeometry.ts'
 
 export type DialogCloseReason = 'backdrop' | 'escape' | 'close' | 'action'
 export type SheetAction = { label: string; onSelect: () => void; danger?: boolean; disabled?: boolean }
-export type DialogProps = {
+export type DialogProps = OverlayLimits & {
   open: boolean
   onOpenChange: (open: boolean) => void
   title: ReactNode
@@ -13,6 +14,9 @@ export type DialogProps = {
   children?: ReactNode
   footer?: ReactNode
   closeOnBackdrop?: boolean
+  closeOnEscape?: boolean
+  onCloseError?: (error: unknown, reason: DialogCloseReason) => void
+  onResize?: (size: { width: number; height: number }) => void
   beforeClose?: (reason: DialogCloseReason) => boolean | Promise<boolean>
   fullscreen?: boolean
   maximizable?: boolean
@@ -44,6 +48,8 @@ function Surface({
   children,
   footer,
   closeOnBackdrop = true,
+  closeOnEscape = true,
+  width, height, minWidth, minHeight, maxWidth, maxHeight, onResize, onCloseError,
   initialFocus,
   className,
   side,
@@ -67,6 +73,8 @@ function Surface({
   const [error, setError] = useState(false)
   const full = !side && (fullscreen ?? maximized)
   const guard = useRef<symbol | null>(null)
+  const release = useRef<(() => void) | null>(null)
+  const dimensions = { width, height, minWidth, maxWidth, minHeight, maxHeight }
   async function close(reason: DialogCloseReason, action?: SheetAction) {
     if (guard.current || !open) return
     const token = Symbol()
@@ -77,10 +85,17 @@ function Surface({
         setPending(true)
         if (!(await beforeClose(reason)) || token !== guard.current) return
       }
-      action?.onSelect()
+      if (action) {
+        setPending(true)
+        await action.onSelect()
+        if (guard.current !== token) return
+      }
       onOpenChange(false)
-    } catch {
-      if (guard.current === token) setError(true)
+    } catch (cause) {
+      if (guard.current === token) {
+        setError(true)
+        onCloseError?.(cause, reason)
+      }
     } finally {
       if (guard.current === token) {
         guard.current = null
@@ -99,66 +114,87 @@ function Surface({
 
   useLayoutEffect(() => {
     const el = panel.current!
-    if (!open || side || !(draggable || resizable)) return
+    if (!open) return
     const reset = () => {
-      el.style.removeProperty('translate')
-      el.style.removeProperty('width')
-      el.style.removeProperty('height')
+      release.current?.()
+      resetOverlay(el, side, dimensions)
     }
     reset()
+    if (!draggable && !resizable && !width && !height && !minWidth && !minHeight && !maxWidth && !maxHeight)
+      return
     const host = el.closest('.device-frame') ?? document.documentElement
-    let width = host.clientWidth
+    let initialWidth = host.clientWidth
     const observer = new ResizeObserver(() => {
-      if (width !== host.clientWidth) reset()
-      width = host.clientWidth
+      if (initialWidth !== host.clientWidth) reset()
+      initialWidth = host.clientWidth
     })
     observer.observe(host)
     window.addEventListener('resize', reset)
     return () => {
+      release.current?.()
       observer.disconnect()
       window.removeEventListener('resize', reset)
     }
-  }, [open, side, draggable, resizable])
+  }, [open, side, draggable, resizable, width, height, minWidth, minHeight, maxWidth, maxHeight])
+
+  function report() {
+    const el = panel.current
+    if (el?.open) onResize?.({ width: el.offsetWidth, height: el.offsetHeight })
+  }
+  function restore(sizing: boolean) {
+    const el = panel.current!
+    if (sizing) {
+      resetOverlay(el, side, dimensions)
+      report()
+    } else el.style.removeProperty('translate')
+  }
+
+  function keyboard(e: import('react').KeyboardEvent<HTMLElement>, sizing = false) {
+    if (e.target !== e.currentTarget || pending || full || e.metaKey || e.ctrlKey || e.altKey) return
+    if (e.key === 'Home') {
+      e.preventDefault()
+      restore(sizing)
+      return
+    }
+    const step = e.shiftKey ? 48 : 12
+    const dx = e.key === 'ArrowLeft' ? -step : e.key === 'ArrowRight' ? step : 0
+    const dy = e.key === 'ArrowUp' ? -step : e.key === 'ArrowDown' ? step : 0
+    if (!(dx || dy) || (side && (side === 'bottom' ? dx : dy))) return
+    e.preventDefault()
+    overlayGesture(panel.current!, side, dimensions, sizing)(dx, dy)
+    if (sizing) report()
+  }
 
   function manipulate(e: import('react').PointerEvent<HTMLElement>, sizing = false) {
     if (
-      side ||
-      full ||
-      !e.isPrimary ||
-      e.button !== 0 ||
-      (!sizing &&
-        (!draggable || (e.target as Element).closest('button,a,input,select,textarea,[contenteditable]')))
-    )
-      return
-    const el = panel.current!
+      full || pending || !e.isPrimary || e.button !== 0 ||
+      (!sizing && (side || !draggable || (e.target as Element).closest('button,a,input,select,textarea,[contenteditable]')))
+    ) return
     const target = e.currentTarget
-    const rect = el.getBoundingClientRect()
-    const style = getComputedStyle(el)
-    const left = parseFloat(style.getPropertyValue('--preview-left')) || 0
-    const right =
-      document.documentElement.clientWidth - (parseFloat(style.getPropertyValue('--preview-right')) || 0)
-    const bottom = window.innerHeight
-    const x = e.clientX,
-      y = e.clientY
+    const el = panel.current!
+    const apply = overlayGesture(el, side, dimensions, sizing)
+    const x = e.clientX, y = e.clientY, pointer = e.pointerId
     e.preventDefault()
-    target.setPointerCapture(e.pointerId)
+    target.setPointerCapture(pointer)
+    target.dataset.dragging = ''
     function move(event: PointerEvent) {
-      const dx = event.clientX - x,
-        dy = event.clientY - y
-      if (sizing) {
-        el.style.width = Math.min(right - rect.left, Math.max(272, rect.width + dx)) + 'px'
-        el.style.height = Math.min(bottom - rect.top, Math.max(168, rect.height + dy)) + 'px'
-      }
-      const w = el.offsetWidth,
-        h = el.offsetHeight
-      const l = Math.max(left, Math.min(right - w, rect.left + (sizing ? 0 : dx)))
-      const t = Math.max(0, Math.min(bottom - h, rect.top + (sizing ? 0 : dy)))
-      el.style.translate = l - (right + left - w) / 2 + 'px ' + (t - (bottom - h) / 2) + 'px'
+      if (event.pointerId === pointer) apply(event.clientX - x, event.clientY - y)
     }
+    function clear() {
+      delete target.dataset.dragging
+      target.removeEventListener('pointermove', move)
+      target.removeEventListener('lostpointercapture', finish)
+      if (target.hasPointerCapture(pointer)) target.releasePointerCapture(pointer)
+      release.current = null
+    }
+    function finish(event: PointerEvent) {
+      if (event.pointerId !== pointer) return
+      clear()
+      if (sizing) report()
+    }
+    release.current = clear
     target.addEventListener('pointermove', move)
-    target.addEventListener('lostpointercapture', () => target.removeEventListener('pointermove', move), {
-      once: true,
-    })
+    target.addEventListener('lostpointercapture', finish)
   }
 
   useLayoutEffect(() => {
@@ -199,7 +235,7 @@ function Surface({
       onCancel={(event) => {
         if (event.target !== event.currentTarget) return
         event.preventDefault()
-        void close('escape')
+        if (closeOnEscape) void close('escape')
       }}
       onClose={(event) => {
         // Native close events are queued. A rapid reopen supersedes an earlier close.
@@ -221,6 +257,10 @@ function Surface({
           <div
             className="yuani-overlay-head"
             data-movable={(!side && !full && draggable) || undefined}
+            tabIndex={!side && !full && draggable ? 0 : undefined}
+            role={!side && !full && draggable ? 'group' : undefined}
+            aria-label={!side && !full && draggable ? t('方向键移动窗口，Home 居中') : undefined}
+            onKeyDown={!side && draggable ? (e) => keyboard(e) : undefined}
             onPointerDown={(e) => manipulate(e)}
           >
             <div>
@@ -238,6 +278,7 @@ function Surface({
                 type="button"
                 className="yuani-overlay-close yuani-overlay-max"
                 aria-label={t(full ? '还原窗口' : '全屏')}
+                disabled={pending}
                 onClick={() => {
                   if (fullscreen === undefined) maximize(!full)
                   onFullscreenChange?.(!full)
@@ -250,13 +291,13 @@ function Surface({
               type="button"
               className="yuani-overlay-close"
               aria-label={t('关闭')}
-              disabled={pending}
+              aria-disabled={pending || undefined}
               onClick={() => void close('close')}
             >
-              <X size={18} aria-hidden />
+              {pending ? <LoaderCircle size={18} className="yuani-overlay-pending" aria-hidden /> : <X size={18} aria-hidden />}
             </button>
           </div>
-          <div ref={body} className="yuani-overlay-body">
+          <div ref={body} className="yuani-overlay-body" inert={pending || undefined}>
             {children}
             {!!actions?.length && (
               <div className="yuani-sheet-actions">
@@ -273,12 +314,23 @@ function Surface({
                 ))}
               </div>
             )}
-            {error && <div role="alert">{t('操作未完成，请重试')}</div>}
           </div>
-          {!side && !full && resizable && (
-            <span className="yuani-overlay-resize" aria-hidden onPointerDown={(e) => manipulate(e, true)} />
+          {error && <div className="yuani-overlay-error" role="alert">{t('操作未完成，请重试')}</div>}
+          {footer != null && <div className="yuani-overlay-footer" inert={pending || undefined}>{footer}</div>}
+          {!full && resizable && (
+            <button
+              type="button"
+              className="yuani-overlay-resize"
+              data-edge={side}
+              disabled={pending}
+              aria-label={t(side === 'bottom' ? '上下键调整高度，Home 还原' : side ? '左右键调整宽度，Home 还原' : '方向键调整窗口大小，Home 还原')}
+              title={t('拖动或用方向键调整大小，双击还原')}
+              onKeyDown={(e) => keyboard(e, true)}
+              onPointerDown={(e) => manipulate(e, true)}
+              onDoubleClick={() => restore(true)}
+              onClick={(e) => { if (!e.detail) restore(true) }}
+            />
           )}
-          {footer != null && <div className="yuani-overlay-footer">{footer}</div>}
         </div>
       )}
     </dialog>

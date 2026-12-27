@@ -141,6 +141,22 @@ span.yuani-breadcrumb-item {
   color: var(--yuani-text);
   font-weight: 600;
 }
+.yuani-breadcrumb-item:disabled {
+  cursor: not-allowed;
+  opacity: .52;
+}
+.yuani-breadcrumb-item[data-siblings] {
+  flex: none;
+  justify-content: center;
+  margin-inline-start: -4px;
+  min-width: 28px;
+}
+.yuani-breadcrumb-item[data-siblings][aria-expanded='true'] > svg {
+  rotate: 180deg;
+}
+@media (pointer: coarse) {
+  .yuani-breadcrumb-item:is(button, a) { min-height: 42px; min-width: 40px; }
+}
 .yuani-breadcrumb-separator {
   color: var(--yuani-control-border);
 }
@@ -168,7 +184,7 @@ span.yuani-breadcrumb-item {
 }
 @media (hover: hover) {
   .yuani-navigation-item:not(:disabled, [aria-current]):hover,
-  :is(button, a).yuani-breadcrumb-item:hover {
+  :is(button, a).yuani-breadcrumb-item:not(:disabled):hover {
     color: var(--yuani-primary);
     background-color: var(--yuani-canvas);
   }
@@ -181,11 +197,12 @@ span.yuani-breadcrumb-item {
       color var(--yuani-duration-fast),
       scale var(--yuani-duration-base) var(--yuani-ease-out);
   }
-  .yuani-navigation-item > svg {
+  .yuani-navigation-item > svg,
+  .yuani-breadcrumb-item[data-siblings] > svg {
     transition: rotate var(--yuani-duration-slow) var(--yuani-ease-out);
   }
   .yuani-navigation-item:not(:disabled):active,
-  :is(button, a).yuani-breadcrumb-item:active {
+  :is(button, a).yuani-breadcrumb-item:not(:disabled):active {
     scale: 0.97;
   }
   .yuani-navigation-branch {

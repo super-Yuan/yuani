@@ -17,6 +17,8 @@ export function vueDoc(value: string, locale: 'zh-CN' | 'en' = 'zh-CN') {
     .replaceAll('Map the two states to custom values. Defaults to true and false.', 'Use v-model for the mapped value or v-model:checked for the boolean state.')
     .replaceAll('在滑块上显示对应图标。', '通过属性或 #checkedIcon、#uncheckedIcon 插槽设置滑块图标。')
     .replaceAll('Show an icon on the thumb for each state.', 'Pass icons as props or use the #checkedIcon and #uncheckedIcon slots.')
+    .replaceAll('框内前后缀，可放图标或单位，不会写入表单值。', '使用属性或 #prefix、#suffix 插槽设置图标和单位，不会写入表单值。')
+    .replaceAll('Place icons or units inside the input. They are excluded from the form value.', 'Pass icons or units via props or the #prefix and #suffix slots. They are excluded from the form value.')
     .replaceAll('ReactNode', 'VNodeChild')
     .replaceAll('ReactElement', 'VNode')
     .replaceAll('React key', 'Vue key')

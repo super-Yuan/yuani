@@ -50,6 +50,7 @@ export { DataExporter, type DataExporterProps } from './DataExporter.tsx'
 export { DataExplorer, type DataExplorerProps } from './DataExplorer.tsx'
 export { Switch, type SwitchProps } from './Choice.tsx'
 export { Drawer, type DrawerProps, type SheetAction, type DialogCloseReason } from './Overlay.tsx'
+export type { DateCell } from './DateField.tsx'
 export { DatePicker, type DatePickerProps } from './DatePicker.tsx'
 export { Tabs, type TabsProps, type TabItem } from './Tabs.tsx'
 export {

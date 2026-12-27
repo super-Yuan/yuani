@@ -51,6 +51,12 @@
   top: calc(var(--yuani-tip-y) - 4px);
   left: calc(var(--yuani-tip-x) - 4px);
 }
+.yuani-tooltip[data-arrow='hidden']::before {
+  display: none;
+}
+.yuani-tooltip[data-follow] {
+  pointer-events: none;
+}
 .yuani-tooltip[data-side='top']::before {
   top: calc(100% - 5px);
 }
