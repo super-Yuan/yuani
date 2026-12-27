@@ -77,13 +77,16 @@ async function select(framework) {
 }
 for (const button of choices) {
   const { framework } = button.dataset
-  // Warm up only the requested runtime. Keyboard users get the same head start.
+  // Keyboard and pointer users get the same head start with the built page.
   button.onpointerenter = button.onfocus = () => {
     if (active !== framework) load[framework]().catch(() => {}) // A click retries and reports failures.
   }
   button.onclick = () => select(framework)
 }
 select('react')
+// Vite serves the Vue sources as several requests in dev. Start them in
+// parallel with React so the first switch does not wait for that waterfall.
+if (import.meta.env.DEV) load.vue().catch(() => {})
 
 for (const button of document.querySelectorAll('.snippet button')) {
   const icon = button.querySelector('use')
