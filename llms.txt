@@ -1,0 +1,60 @@
+# yuani
+
+> MIT components for React 19 and Vue 3.5. Each framework package includes standard UI, AI UI, styles and motion.
+
+- [Quick start](https://github.com/super-Yuan/yuani#安装)
+- [Source and usage](https://github.com/super-Yuan/yuani)
+- [Release archives and standalone CSS](https://github.com/super-Yuan/yuani/releases/latest)
+
+## Install one package in an existing app
+
+| Manager | React 19 · [yuani-react](https://www.npmjs.com/package/yuani-react) | Vue 3.5 · [yuani-vue](https://www.npmjs.com/package/yuani-vue) |
+| --- | --- | --- |
+| npm | `npm install yuani-react` | `npm install yuani-vue` |
+| pnpm | `pnpm add yuani-react` | `pnpm add yuani-vue` |
+| yarn | `yarn add yuani-react` | `yarn add yuani-vue` |
+| bun | `bun add yuani-react` | `bun add yuani-vue` |
+
+Use one manager and one framework. Keep the package name consistent in imports. Single-component imports include their styles. Use a bundler that supports CSS imports.
+
+## React 19
+
+```js
+import { Button } from 'yuani-react/ui/Button'
+import { Sender } from 'yuani-react/ui/Sender'
+```
+
+- For grouped imports use `yuani-react/ui` with `yuani-react/ui.css`.
+- Use `yuani-react/config` for design settings and `yuani-react/locale` for language packs.
+- Import parseDataset from `yuani-react/tabular` to parse tabular data.
+- Use uiCatalog and parseUiPlan from `yuani-react/ai`. Render UiComposition from `yuani-react/compose` with `yuani-react/compose.css` and a registry of trusted components supplied by the host.
+
+## Vue 3.5
+
+```js
+import { Button } from 'yuani-vue/ui/Button'
+import { Sender } from 'yuani-vue/ui/Sender'
+```
+
+- For grouped imports use `yuani-vue/ui` with `yuani-vue/ui.css`.
+- Use `yuani-vue/config` for design settings and `yuani-vue/locale` for language packs.
+- Import parseDataset from `yuani-vue/tabular` to parse tabular data.
+- Use uiCatalog and parseUiPlan from `yuani-vue/ai`. Render UiComposition from `yuani-vue/compose` with `yuani-vue/compose.css` and a registry of trusted components supplied by the host.
+
+## Install a downloaded archive
+
+Place the matching release archive next to package.json. Use this instead of the registry command. Dependencies can still require a network connection.
+
+| Manager | React 19 · `yuani.tgz` | Vue 3.5 · `yuani-vue.tgz` |
+| --- | --- | --- |
+| npm | `npm install ./yuani.tgz` | `npm install ./yuani-vue.tgz` |
+| pnpm | `pnpm add ./yuani.tgz` | `pnpm add ./yuani-vue.tgz` |
+| yarn | `yarn add yuani-react@file:./yuani.tgz` | `yarn add yuani-vue@file:./yuani-vue.tgz` |
+| bun | `bun add ./yuani.tgz` | `bun add ./yuani-vue.tgz` |
+
+The React archive is named `yuani.tgz`. Its package name is `yuani-react`.
+For plain HTML, download yuani-base.css and use `<link rel="stylesheet" href="./yuani-base.css">`. No framework is required.
+
+## Scope
+
+Business modules, the hosted studio, full examples and backend services are outside these packages. Do not infer business API availability from the studio catalog. Never put executable code, credentials or personal records into a UI plan.

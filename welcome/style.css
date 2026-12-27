@@ -101,24 +101,56 @@ em {
   box-shadow: 0 12px 42px #30519408,0 2px 5px #30519404;
 }
 .steps { display: grid; grid-template-columns: 1fr 1fr; padding: 32px 0 }
-.steps section { min-width: 0; padding: 0 clamp(20px,2.6vw,38px) }
+.steps section {
+  min-width: 0; padding: 0 clamp(20px,2.6vw,38px);
+  display: flex; flex-direction: column; container-type: inline-size;
+}
 .steps section + section { border-left: 1px solid var(--yuani-border) }
 h2 { display: flex; align-items: center; gap: 11px; font-size: 20px; font-weight: 650 }
 h2 span { font: 600 13px/28px ui-monospace,monospace; width: 30px; text-align: center; border-radius: 8px; color: var(--yuani-primary); background: var(--yuani-primary-soft) }
+.steps section > h2 { min-height: 40px }
+.install-heading { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px }
+#managers {
+  position: relative; isolation: isolate; padding: 4px; border-radius: 11px;
+  width: min(220px,100%); display: grid; grid-template-columns: repeat(var(--count,4),minmax(0,1fr));
+  background: #f0f4fa; box-shadow: inset 0 0 0 1px #e2e9f2;
+}
+#managers::before {
+  content: ''; position: absolute; z-index: -1; inset: 4px auto 4px 4px;
+  width: calc((100% - 8px) / var(--count,4)); border-radius: 7px; background: white;
+  box-shadow: 0 1px 4px #2b416529,0 1px 2px #1928500a;
+  transform: translateX(calc(100% * var(--selected,0)));
+}
+:root:not(.still) #managers::before { transition: transform .3s var(--ease) }
+#managers button { font-size: 13px; font-weight: 550; min-height: 32px; color: #52637e }
+#managers button:is([aria-checked="true"],:hover) { color: var(--yuani-primary) }
+#managers button:focus-visible { outline-offset: 0 }
 .steps p { margin: 12px 0 18px; font-size: 14px; color: var(--yuani-muted) }
 #filename { color: var(--yuani-primary); font-weight: 550 }
 #filename:hover { text-decoration: underline }
 .snippet {
-  display: flex; align-items: center; gap: 6px; padding: 6px 6px 6px 17px;
+  display: flex; align-items: center; gap: 6px; padding: 6px 6px 6px 17px; margin-top: auto;
   background: #f6f8fd; border: 1px solid #e4ebf7; border-radius: 12px;
 }
 .snippet button { margin-left: auto; width: 44px; height: 44px; flex: none; color: #576882 }
 .snippet button:hover { background: #e6efff; color: var(--yuani-primary) }
+.snippet button:has([href="#check"]) { color: #00756e; background: #e1f6f1 }
 .snippet b { color: #5844dc; font-weight: 550 }
 .command::before { content: '$'; color: #66748d; margin-right: 4px }
 .command b { color: #1951d9 }
-#snippet span { color: #00756e; display: inline-block }
-code { font: 14px/1.6 'Cascadia Code',Consolas,monospace; overflow-wrap: anywhere }
+#snippet span { color: #00756e; display: inline-block; max-width: 100% }
+code { font: 14px/1.55 'Cascadia Code',Consolas,monospace; min-width: 0; overflow-wrap: anywhere }
+@container (width < 380px) {
+  #managers { width: 100% }
+}
+@container (width < 315px) {
+  .steps p { min-height: 2lh }
+}
+@container (width < 285px) {
+  .command::before { display: none }
+  .command { gap: 2px }
+  #install { font-size: 13px }
+}
 footer { display: flex; justify-content: space-between; color: var(--yuani-muted); font-size: 13px; padding: 18px 0 }
 footer a { min-height: 44px }
 footer .icon { width: 14px; height: 14px }
@@ -160,6 +192,7 @@ footer .icon { width: 14px; height: 14px }
   .art::before { inset-inline: 0 }
   .steps { grid-template-columns: 1fr; padding: 0 clamp(16px,4vw,30px) }
   .steps section { padding: 22px 0 }
+  .steps section > h2 { min-height: auto }
   .steps section + section { border-left: none; border-top: 1px solid var(--yuani-border) }
   .guide { display: none }
 }
@@ -188,7 +221,8 @@ footer .icon { width: 14px; height: 14px }
   #controls .yuani-segmented button { padding-inline: 8px }
 }
 @media (pointer: coarse) {
-  .framework button,#controls .yuani-segmented button,#controls label { min-height: 44px }
+  .framework button,#controls .yuani-segmented button,#controls label,#managers button { min-height: 44px }
+  @media (min-width: 801px) { .steps section > h2 { min-height: 52px } }
 }
 @media (prefers-reduced-motion: reduce) {
   :root { scroll-behavior: auto }
@@ -197,5 +231,5 @@ footer .icon { width: 14px; height: 14px }
 }
 @media (forced-colors: active) {
   em { -webkit-text-fill-color: currentColor }
-  .framework [aria-pressed="true"] { outline: 2px solid Highlight }
+  .framework [aria-pressed="true"],#managers [aria-checked="true"] { outline: 2px solid Highlight }
 }

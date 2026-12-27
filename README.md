@@ -22,12 +22,16 @@
 
 yuani 提供 **197 个主组件**。React 和 Vue 两套 SDK 共享组件名、设计变量和布局约定。Vue 包使用 Vue 3 运行时，应用端无需安装 React。
 
-在已有应用的根目录中，按框架选择一个包安装。
+在已有应用的根目录中，按包管理器和框架选择一条命令。React 项目需要先安装 React 19 和 react-dom。
 
-| 框架 | npm 包 | 安装命令 |
+<!-- yuani:registry -->
+| 包管理器 | React 19 · [yuani-react](https://www.npmjs.com/package/yuani-react) | Vue 3.5 · [yuani-vue](https://www.npmjs.com/package/yuani-vue) |
 | --- | --- | --- |
-| React 19 | [yuani-react](https://www.npmjs.com/package/yuani-react) | `npm install yuani-react` |
-| Vue 3.5 | [yuani-vue](https://www.npmjs.com/package/yuani-vue) | `npm install yuani-vue` |
+| npm | `npm install yuani-react` | `npm install yuani-vue` |
+| pnpm | `pnpm add yuani-react` | `pnpm add yuani-vue` |
+| yarn | `yarn add yuani-react` | `yarn add yuani-vue` |
+| bun | `bun add yuani-react` | `bun add yuani-vue` |
+<!-- /yuani:registry -->
 
 也可以从 [GitHub Releases](https://github.com/super-Yuan/yuani/releases) 下载 [React 安装包](https://github.com/super-Yuan/yuani/releases/latest/download/yuani.tgz)、[Vue 安装包](https://github.com/super-Yuan/yuani/releases/latest/download/yuani-vue.tgz) 或 [独立 CSS](https://github.com/super-Yuan/yuani/releases/latest/download/yuani-base.css)。
 
@@ -53,7 +57,7 @@ npm run dev
 
 - 在顶栏切换 React 19 和 Vue 3.5，页面会切换控件实现、下载链接、安装命令和导入代码。
 - 用 `Segmented` 调整标志的图层间距，用 `Switch` 暂停或恢复动效。切换框架时保留选择。系统开启减弱动态效果时，默认关闭动效。
-- 点击「快速上手」跳到安装区，再点命令或代码右侧的复制按钮。运行欢迎页无需另装组件包。
+- 点击「快速上手」，选择 npm、pnpm、yarn 或 bun，再点命令或代码右侧的复制按钮。欢迎页会记住包管理器，切换框架时同步更新安装命令。运行欢迎页无需另装组件包。
 
 ## 构建组件库
 
@@ -65,17 +69,24 @@ npm run build
 
 ## 安装
 
-通过 npm 安装后，可直接查看 [React](#react) 或 [Vue](#vue) 的按需引入方式。React 项目需要支持 JSX 或 TSX，Vue 项目需要支持 `.vue` 单文件组件。以下示例可直接替换对应 Vite 项目的 `App.tsx` 或 `App.vue`。
+为 AI 编程助手提供项目上下文时，可以使用 [llms.txt](https://github.com/super-Yuan/yuani/blob/main/llms.txt)。
+
+用包管理器安装后，可直接查看 [React](#react) 或 [Vue](#vue) 的按需引入方式。React 项目需要支持 JSX 或 TSX，Vue 项目需要支持 `.vue` 单文件组件。以下示例可直接替换对应 Vite 项目的 `App.tsx` 或 `App.vue`。
 
 React 安装包沿用文件名 `yuani.tgz`，从 1.11.1 起导入路径使用 `yuani-react`。从 1.11.0 升级时，请把代码中的 `yuani/*` 导入改为 `yuani-react/*`。Vue 导入路径保持不变。
 
 如果选择本地安装，将欢迎页下载的压缩包放到应用的 `package.json` 同级目录，执行下表中对应的命令。欢迎页下载的是 GitHub 最新发布版。要使用 `main` 里尚未发布的改动，请先[构建组件库](#构建组件库)，使用 `dist/downloads/` 下的文件。
 
-| 使用场景 | 文件 | 在应用目录中执行 |
+<!-- yuani:archive -->
+| 包管理器 | React 19 · `yuani.tgz` | Vue 3.5 · `yuani-vue.tgz` |
 | --- | --- | --- |
-| React 19，已安装 react 与 react-dom | `yuani.tgz` | `npm install ./yuani.tgz` |
-| Vue 3.5 | `yuani-vue.tgz` | `npm install ./yuani-vue.tgz` |
-| 纯 HTML 和 CSS | `yuani-base.css` | 用 `<link>` 引入 |
+| npm | `npm install ./yuani.tgz` | `npm install ./yuani-vue.tgz` |
+| pnpm | `pnpm add ./yuani.tgz` | `pnpm add ./yuani-vue.tgz` |
+| yarn | `yarn add yuani-react@file:./yuani.tgz` | `yarn add yuani-vue@file:./yuani-vue.tgz` |
+| bun | `bun add ./yuani.tgz` | `bun add ./yuani-vue.tgz` |
+<!-- /yuani:archive -->
+
+本地安装也可能需要联网下载依赖。纯 HTML 项目可直接用 [独立 CSS](#纯-css)。
 
 单组件入口会引入所需样式，适合 Vite 等支持 CSS 导入的打包器。如果从 `yuani-react/ui` 或 `yuani-vue/ui` 集中导入，请同时导入 `yuani-react/ui.css` 或 `yuani-vue/ui.css`。
 

@@ -52,10 +52,13 @@
     <section id="start" aria-label="快速上手" tabindex="-1">
       <div class="steps">
         <section>
-          <h2><span>01</span>安装组件包</h2>
+          <div class="install-heading">
+            <h2><span>01</span>安装组件包</h2>
+            <div id="managers" role="radiogroup" aria-label="包管理器"></div>
+          </div>
           <p>在应用根目录执行，或下载 <a class="download" id="filename"></a></p>
           <div class="snippet command">
-            <code id="install"><b>npm</b> install <span></span></code>
+            <code id="install"></code>
             <button aria-label="复制安装命令"><svg class="icon" aria-hidden="true"><use href="#copy"/></svg></button>
           </div>
         </section>
@@ -63,7 +66,7 @@
           <h2><span>02</span>按需引入</h2>
           <p id="usage"></p>
           <div class="snippet">
-            <code id="snippet"><b>import</b> { Switch } <b>from</b> <span></span></code>
+            <code id="snippet"></code>
             <button aria-label="复制引入代码"><svg class="icon" aria-hidden="true"><use href="#copy"/></svg></button>
           </div>
         </section>

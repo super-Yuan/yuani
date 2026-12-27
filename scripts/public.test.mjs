@@ -7,6 +7,7 @@ import { build } from 'vite'
 import { getUiContext, parseUiPlan, applyUiChange } from 'yuani-react/ai'
 import { getUiContext as getVueContext } from '../dist/vue-sdk/lib/ai.js'
 import { siteUrl } from './site-url.mjs'
+import { frameworks, installCommand, managers, componentImport } from '../install.mjs'
 
 const read = path => readFileSync(path, 'utf8')
 const archives = { 'yuani-react': 'yuani.tgz', 'yuani-vue': 'yuani-vue.tgz' }
@@ -14,6 +15,24 @@ const react = JSON.parse(read('dist/sdk/yuani.catalog.json'))
 const vue = JSON.parse(read('dist/vue-sdk/yuani.catalog.json'))
 const paths = docs => docs.flatMap(c => c.cases.map(d => d.path))
 const leaves = dir => readdirSync(dir).filter(x => x.endsWith('.js')).sort()
+
+test('welcome, README and llms.txt share all registry and archive commands', () => {
+  const docs = [read('README.md'), read('llms.txt')]
+  assert.deepEqual(managers, ['npm', 'pnpm', 'yarn', 'bun'])
+  for (const [target, { pkg, archive }] of Object.entries(frameworks)) {
+    assert.equal(archive, archives[pkg])
+    assert.equal(installCommand(target, 'unknown'), 'npm install ' + pkg)
+    assert.equal(componentImport(target, 'Switch'), "import { Switch } from '" + pkg + "/ui/Switch'")
+    for (const manager of managers) {
+      const prefix = manager === 'npm' ? 'npm install ' : manager + ' add '
+      for (const local of [false, true]) {
+        const command = installCommand(target, manager, { local })
+        assert.equal(command, prefix + (local ? (manager === 'yarn' ? pkg + '@file:' : '') + './' + archive : pkg))
+        for (const doc of docs) assert.ok(doc.includes('`' + command + '`'), command)
+      }
+    }
+  }
+})
 
 test('both distributions and the standalone stylesheet carry the UI license', () => {
   const license = read('LICENSE').trim()
