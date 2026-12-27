@@ -81,6 +81,8 @@
     "LICENSE"
   ],
   "scripts": {
+    "dev": "vite welcome",
+    "check:welcome": "vite build welcome --outDir ../output/welcome",
     "build": "npm run build:lib",
     "build:lib": "node scripts/clean.mjs && tsc -p tsconfig.lib.json && node scripts/package.mjs && npm run build:vue",
     "build:vue": "node scripts/vue-generate.mjs && node scripts/vue-pack.mjs",
@@ -106,6 +108,7 @@
     "react": "19.2.8",
     "react-dom": "19.2.8",
     "typescript": "5.9.3",
+    "vite": "8.4.4",
     "vue": "3.5.48"
   },
   "peerDependencies": {

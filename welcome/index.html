@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#f7faff">
+  <title>yuani · React 与 Vue 开源 UI 组件库</title>
+  <link rel="icon" href="/yuani.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="./style.css">
+  <script type="module" src="./main.js"></script>
+</head>
+<body>
+  <svg class="icons" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+    <symbol id="external" viewBox="0 0 24 24"><path d="M6 18 18 6M6 6h12v12"/></symbol>
+    <symbol id="copy" viewBox="0 0 24 24"><rect x="8" y="8" width="13" height="13" rx="3"/><path d="M15 4.5A2.5 2.5 0 0 0 12.5 2H5a3 3 0 0 0-3 3v7.5A2.5 2.5 0 0 0 4.5 15"/></symbol>
+    <symbol id="check" viewBox="0 0 24 24"><path d="m4 12 5 5L20 6"/></symbol>
+  </svg>
+  <header>
+    <nav class="wrap" aria-label="主导航">
+      <div class="mark"><img src="/yuani.svg" width="33" height="33" alt=""><span>y<b>u</b>an<b>i</b></span></div>
+      <a id="version" href="https://github.com/super-Yuan/yuani/releases" aria-label="版本记录"></a>
+      <div class="framework" role="group" aria-label="切换框架">
+        <button data-framework="react" aria-pressed="true">
+          <svg viewBox="-12 -12 24 24" aria-hidden="true" stroke="#008ec4" stroke-width="1.2" fill="none"><circle r="2.1" fill="#008ec4" stroke="none"/><ellipse rx="11" ry="4.2"/><ellipse rx="11" ry="4.2" transform="rotate(60)"/><ellipse rx="11" ry="4.2" transform="rotate(120)"/></svg>React
+        </button>
+        <button data-framework="vue" aria-pressed="false">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#3bb480" d="M0 2h5l7 12L19 2h5L12 23Z"/><path fill="#34495e" d="M5 2h4l3 5 3-5h4l-7 12Z"/></svg>Vue
+        </button>
+      </div>
+      <a id="website" hidden>官网<svg aria-hidden="true" class="icon"><use href="#external"/></svg></a>
+      <a class="guide" href="https://github.com/super-Yuan/yuani#readme">使用指南<svg class="icon" aria-hidden="true"><use href="#external"/></svg></a>
+      <a class="github" href="https://github.com/super-Yuan/yuani" aria-label="GitHub 仓库">
+        <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 21v-3.4c0-.9.1-1.4.7-2C6 15.3 3 14 3 9.6c0-1.4.5-2.6 1.5-3.5-.3-1-.3-2.5.2-3.6C6 2.4 7.4 3.2 8.5 4a14 14 0 0 1 7 0c1.1-.8 2.5-1.6 3.8-1.5.5 1.1.5 2.6.2 3.6 1 .9 1.5 2.1 1.5 3.5 0 4.4-3 5.7-6.7 6 .6.6.7 1.1.7 2V21M9 19c-4 1.2-4.4-3-6.7-3"/></svg><span>GitHub</span>
+      </a>
+    </nav>
+  </header>
+  <main class="wrap">
+    <section class="hero" aria-labelledby="headline">
+      <div class="intro">
+        <h1 id="headline">为 <em>AI 交互</em> 而生的<br>开源 UI 组件库</h1>
+        <p>适配 React 和 Vue，提供 131 个基础组件与 66 个 AI 组件，共享设计规范与动效，支持按需引入。</p>
+        <div class="actions">
+          <a class="primary" href="#start">快速上手<svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M12 4v16m-7-7 7 7 7-7"/></svg></a>
+          <a class="download"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M3 15v3a3 3 0 0 0 3 3h12a3 3 0 0 0 3-3v-3"/></svg>下载组件包</a>
+        </div>
+      </div>
+      <div class="art" data-spacing="分层">
+        <div id="stack" aria-hidden="true"></div>
+        <div id="controls" role="group" aria-label="调整标志图层"></div>
+      </div>
+    </section>
+    <section id="start" aria-label="快速上手" tabindex="-1">
+      <div class="steps">
+        <section>
+          <h2><span>01</span>安装组件包</h2>
+          <p>下载 <a class="download" id="filename"></a> 到应用根目录后执行</p>
+          <div class="snippet command">
+            <code id="install"><b>npm</b> install ./<span></span></code>
+            <button aria-label="复制安装命令"><svg class="icon" aria-hidden="true"><use href="#copy"/></svg></button>
+          </div>
+        </section>
+        <section>
+          <h2><span>02</span>按需引入</h2>
+          <p id="usage"></p>
+          <div class="snippet">
+            <code id="snippet"><b>import</b> { Switch } <b>from</b> <span></span></code>
+            <button aria-label="复制引入代码"><svg class="icon" aria-hidden="true"><use href="#copy"/></svg></button>
+          </div>
+        </section>
+      </div>
+    </section>
+  </main>
+  <footer class="wrap">
+    <a href="https://github.com/super-Yuan/yuani/blob/main/LICENSE">MIT License</a>
+    <a href="https://github.com/super-Yuan/yuani/releases">全部下载<svg class="icon" aria-hidden="true"><use href="#external"/></svg></a>
+  </footer>
+  <div id="notice" role="status" aria-atomic="true"></div>
+</body>
+</html>

@@ -4,6 +4,7 @@ import { existsSync, readFileSync, readdirSync } from 'node:fs'
 import { join } from 'node:path'
 import { execFileSync } from 'node:child_process'
 import { getUiContext, parseUiPlan, applyUiChange } from 'yuani/ai'
+import { siteUrl } from './site-url.mjs'
 
 const read = path => readFileSync(path, 'utf8')
 const react = JSON.parse(read('dist/sdk/yuani.catalog.json'))
@@ -46,6 +47,17 @@ test('React and Vue keep the same UI catalog and host registry keys', () => {
   }
   assert.ok(react.every(c => !c.chapter.startsWith('业务组件')))
 })
+test('the local starter is isolated and uses the same optional website as the README', () => {
+  assert.equal(siteUrl(' '), '')
+  assert.equal(siteUrl('https://example.org/ui'), 'https://example.org/ui/')
+  for (const invalid of ['javascript:alert(1)', 'http://example.org', 'https://localhost/', 'https://example.org/?id=1']) {
+    assert.throws(() => siteUrl(invalid))
+  }
+  assert.ok(read('README.md').includes('npm run dev'))
+  assert.deepEqual(readdirSync('welcome').sort(), [
+    'index.html', 'main.js', 'react.js', 'stack.svg', 'style.css', 'vite.config.mjs', 'vue.js',
+  ])
+})
 test('source tree and installable packages exclude gallery code and demo assets', () => {
   const forbidden = /(^|\/)(?:examples|demo|vue-examples|vueBasics|importDocs|BindingPreview)(?:\.|\/|$)|\.(?:vue|tsx|mp3|mp4|wav)$/i
   const privateModule = /\/(?:RecordPage|BusinessDashboard|BoardView|PageWidgets|business|workflows|planner|templates|ApprovalFlow|LeaveManager|ExpenseReport|AttendanceBoard|CustomerFollowUp|InventoryManager|BatchReview|ContactDirectory|AgendaList|StatusSummary|RankBoard|TargetProgress|PivotTable)\./
@@ -55,6 +67,7 @@ test('source tree and installable packages exclude gallery code and demo assets'
   for (const file of ['yuani.tgz','yuani-vue.tgz']) {
     const entries = execFileSync('tar', ['-tf', 'dist/downloads/' + file], { encoding:'utf8' }).split(/\r?\n/)
     assert.deepEqual(entries.filter(path => forbidden.test(path)), [])
+    assert.deepEqual(entries.filter(path => /\/(?:welcome\/|index\.html$|vite\.config\.)/.test(path)), [])
     assert.deepEqual(entries.filter(path => privateModule.test(path)), [])
     const ai = entries.find(path => path.endsWith('/lib/ai.js'))
     assert.ok(ai)

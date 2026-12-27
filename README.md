@@ -13,7 +13,7 @@
 ![Vue 3.5](https://img.shields.io/badge/Vue-3.5-158765)
 ![TypeScript](https://img.shields.io/badge/TypeScript-5.9-3178c6)
 
-[构建组件库](#构建组件库) · [安装](#安装) · [React](#react) · [Vue](#vue) · [AI 交互](#ai-交互) · [开发与验证](#开发与验证) · [许可范围](#许可范围)
+[启动欢迎页](#启动欢迎页) · [构建组件库](#构建组件库) · [安装](#安装) · [React](#react) · [Vue](#vue) · [AI 交互](#ai-交互) · [开发与验证](#开发与验证) · [许可范围](#许可范围)
 
 </div>
 
@@ -29,16 +29,30 @@ yuani 提供 **197 个主组件**。React 和 Vue 两套 SDK 共享组件名、�
 | 普通 UI | 131 | 表单校验、表格编辑、嵌套筛选、数据清洗、可视化、编辑器与动效 |
 | AI UI | 66 | 消息流、工具调用、协作审阅、智能体进度、评测、工作空间布局与交互调试 |
 
-同一主组件的不同模式只计一次，例如标签输入属于 `Input`。交互用例可在官网的组件文档中体验。公开仓库和安装包均不包含演示源码。
+同一主组件的不同模式只计一次，例如标签输入属于 `Input`。源码仓库附带一个本地欢迎页，不包含完整用例库。React 和 Vue 安装包均不包含欢迎页或示例工程。
 
-## 构建组件库
+## 启动欢迎页
 
-准备 Node.js 24 和 npm。在终端中执行
+准备 Node.js 24 和 npm。首次下载源码后，在终端执行以下命令。
 
 ```sh
 git clone --depth 1 https://github.com/super-Yuan/yuani.git
 cd yuani
 npm ci
+npm run dev
+```
+
+打开终端输出的本地地址。欢迎页直接加载组件源码，无需先执行构建命令。再次启动时只需在仓库根目录运行 `npm run dev`。
+
+- 在顶栏切换 React 19 和 Vue 3.5，页面会切换控件实现、下载链接、安装命令和导入代码。
+- 用 `Segmented` 调整标志的图层间距，用 `Switch` 暂停或恢复动效。切换框架时保留选择。系统开启减弱动态效果时，默认关闭动效。
+- 点击「快速上手」复制命令。下载的安装包用于你自己的应用，运行欢迎页无需另装组件包。
+
+## 构建组件库
+
+在已执行 `npm ci` 的源码目录中运行
+
+```sh
 npm run build
 ```
 
@@ -150,12 +164,15 @@ const status = ref('全部')
 | 命令 | 说明 |
 | --- | --- |
 | `npm ci` | 按锁文件安装依赖 |
+| `npm run dev` | 本地启动轻量欢迎页，可切换 React 和 Vue |
+| `npm run check:welcome` | 单独验证欢迎页构建，结果写入 `output/welcome/` |
 | `npm run build` | 编译类型和组件，生成 React、Vue 安装包、样式和目录 |
-| `npm run docs:links` | 按 `website.json` 的 `url` 更新官网与组件文档入口。地址留空时隐藏这两个入口 |
+| `npm run docs:links` | 按 `website.json` 的 `url` 更新 README 官网和组件文档链接。欢迎页读取同一 HTTPS 根地址，留空时隐藏官网入口 |
 | `npm test` | 构建后运行目录、导出、SSR 和国际化检查 |
 
 | 目录 | 内容 |
 | --- | --- |
+| `welcome/` | 本地欢迎页，只加载分段控制器、开关及所需样式 |
 | `src/lib/` | 组件、样式、交互逻辑与类型 |
 | `src/vue/` | Vue 专用实现与运行时辅助函数 |
 | `src/studio/` | 组件说明、属性和兼容路径索引 |

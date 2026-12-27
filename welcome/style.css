@@ -1,0 +1,201 @@
+@import '../src/lib/tokens.css';
+@import '../src/lib/segment-timer.css';
+@import '../src/lib/choice.css';
+
+* { box-sizing: border-box }
+:root {
+  --ink: #132344;
+  --ease: cubic-bezier(.2,.8,.2,1);
+  color: var(--ink);
+  font: 16px/1.6 var(--yuani-font);
+  background: #f7faff;
+  scroll-behavior: smooth;
+}
+body {
+  margin: 0;
+  min-height: 100vh;
+  background: radial-gradient(ellipse at 73% 30%,#dfeaff 0,transparent 45%),
+    linear-gradient(145deg,#fff 5%,#f3f7ff 62%,#fbfcff);
+}
+.wrap { width: min(1144px,90%); margin-inline: auto }
+.icons { position: absolute; width: 0; height: 0 }
+.icon {
+  width: 18px; height: 18px; fill: none; stroke: currentColor;
+  stroke-linecap: round; stroke-linejoin: round; stroke-width: 1.75;
+}
+a,button {
+  display: inline-flex; align-items: center; justify-content: center;
+  gap: 7px; padding: 0; border: 0; border-radius: 7px;
+  color: inherit; background: transparent; text-decoration: none;
+  font: inherit; cursor: pointer;
+  transition: color .18s, background-color .18s, box-shadow .25s, transform .25s var(--ease);
+}
+a:hover,button:hover { color: var(--yuani-primary) }
+:focus-visible { outline: 3px solid #85acff; outline-offset: 3px }
+[hidden] { display: none }
+header { background: #ffffffcf; border-bottom: 1px solid #dfe7f5 }
+nav { display: flex; align-items: center; height: 76px; gap: 28px; font-size: 14px; font-weight: 550 }
+nav a { min-height: 44px }
+.mark { display: flex; align-items: center; gap: 7px; font: 900 32px/1.2 system-ui,sans-serif; letter-spacing: -1.7px }
+.mark b { font-weight: inherit; color: var(--yuani-primary) }
+#version { color: #526681; background: #f3f6fb; min-height: 24px; font-size: 12px; padding: 0 8px; margin-left: -17px }
+#version:hover { color: var(--yuani-primary); background: var(--yuani-primary-soft) }
+.framework {
+  display: flex; margin-left: auto; position: relative; isolation: isolate;
+  border-radius: 12px; padding: 4px; background: #f0f4fa;
+  box-shadow: inset 0 0 0 1px #e2e9f2;
+}
+.framework::before {
+  content: ''; z-index: -1; position: absolute; inset: 4px auto 4px 4px;
+  width: calc(50% - 4px); background: white; border-radius: 8px;
+  box-shadow: 0 1px 4px #2b416529,0 1px 2px #1928500a;
+  transition: transform .33s var(--ease);
+}
+.framework[data-selected="vue"]::before { transform: translateX(100%) }
+.framework button { width: 90px; min-height: 32px; font-size: 14px }
+.framework [aria-pressed="false"] { color: var(--yuani-muted) }
+.framework svg { width: 17px; height: 17px }
+nav a .icon { width: 15px; height: 15px }
+.github .icon { width: 21px; height: 21px }
+.hero { display: grid; grid-template-columns: 1fr 1.1fr; align-items: center; padding: clamp(32px,6vh,80px) 0 }
+h1,h2,p { margin: 0 }
+h1 { font-size: clamp(42px,4.65vw,66px); line-height: 1.21; font-weight: 800; letter-spacing: -.047em }
+em {
+  font-style: normal; color: var(--yuani-primary);
+  background: linear-gradient(105deg,#2358f4,#3387ff 50%,#5045ec);
+  background-clip: text; -webkit-text-fill-color: transparent;
+}
+.intro p { max-width: 460px; margin: 24px 0 32px; font-size: 17px; line-height: 1.9; color: #52637e; text-wrap: pretty }
+.actions { display: flex; gap: 14px }
+.actions a {
+  padding: 0 23px; height: 49px; gap: 10px; font-size: 15px; font-weight: 600;
+  background: #ffffffd9; border-radius: 12px; border: 1px solid #d5e0f2;
+  box-shadow: 0 2px 6px #203d8406;
+}
+.actions a.primary { color: white; background: var(--yuani-primary); border-color: transparent; box-shadow: 0 6px 16px #285dea30 }
+.actions a:hover { transform: translateY(-2px); box-shadow: 0 6px 16px #285dea22 }
+.actions a.primary:hover { background: var(--yuani-primary-hover) }
+.actions a:active { transform: translateY(0) scale(.98) }
+.art { position: relative; min-width: 0; display: grid; justify-items: center; --gap: 62px }
+.art::before {
+  content: ''; position: absolute; inset: -8% -5% 0; pointer-events: none;
+  background: radial-gradient(#789efb66 .9px,transparent 1px) center/18px 18px;
+  mask-image: radial-gradient(ellipse,#000 12%,transparent 72%);
+}
+#stack { width: 100%; max-width: 580px; aspect-ratio: 640 / 410; mask-image: linear-gradient(to right,transparent,#000 13% 87%,transparent) }
+#stack svg { display: block; width: 100%; overflow: visible }
+.upper,.lower { transition: transform .68s cubic-bezier(.22,1.32,.32,1) }
+.art[data-spacing="合拢"] { --gap: 19px }
+.art[data-spacing="展开"] { --gap: 91px }
+.upper { transform: translateY(calc(-1 * var(--gap))) }
+.lower { transform: translateY(var(--gap)) }
+#controls {
+  display: flex; align-items: center; min-height: 58px; gap: 18px;
+  background: #fffffff2; padding: 8px 17px 8px 8px; border: 1px solid #d8e4ff;
+  border-radius: 17px; box-shadow: 0 14px 40px #193b8c10,0 3px 8px #193b8c06;
+}
+#controls label { gap: 10px; display: inline-flex; align-items: center; cursor: pointer; font-size: 14px; min-height: 40px }
+#controls label::before { content: ''; background: var(--yuani-border); width: 1px; height: 18px; margin-right: 7px }
+#start {
+  background: #ffffffef; border: 1px solid #dde6f5; border-radius: 22px;
+  box-shadow: 0 12px 42px #30519408,0 2px 5px #30519404;
+}
+.steps { display: grid; grid-template-columns: 1fr 1fr; padding: 32px 0 }
+.steps section { min-width: 0; padding: 0 clamp(20px,2.6vw,38px) }
+.steps section + section { border-left: 1px solid var(--yuani-border) }
+h2 { display: flex; align-items: center; gap: 11px; font-size: 20px; font-weight: 650 }
+h2 span { font: 600 13px/28px ui-monospace,monospace; width: 30px; text-align: center; border-radius: 8px; color: var(--yuani-primary); background: var(--yuani-primary-soft) }
+.steps p { margin: 12px 0 18px; font-size: 14px; color: var(--yuani-muted) }
+#filename { color: var(--yuani-primary); font-weight: 550 }
+#filename:hover { text-decoration: underline }
+.snippet {
+  display: flex; align-items: center; gap: 6px; padding: 6px 6px 6px 17px;
+  background: #f6f8fd; border: 1px solid #e4ebf7; border-radius: 12px;
+}
+.snippet button { margin-left: auto; width: 44px; height: 44px; flex: none; color: #576882 }
+.snippet button:hover { background: #e6efff; color: var(--yuani-primary) }
+.snippet b { color: #5844dc; font-weight: 550 }
+.command::before { content: '$'; color: #66748d; margin-right: 4px }
+.command b { color: #1951d9 }
+#snippet span { color: #00756e; display: inline-block }
+code { font: 14px/1.6 'Cascadia Code',Consolas,monospace; overflow-wrap: anywhere }
+footer { display: flex; justify-content: space-between; color: var(--yuani-muted); font-size: 13px; padding: 18px 0 }
+footer a { min-height: 44px }
+footer .icon { width: 14px; height: 14px }
+#notice:not(:empty) {
+  position: fixed; bottom: 32px; left: 50%; translate: -50% 0; padding: 10px 18px;
+  width: max-content; max-width: 94vw; border-radius: 12px; background: var(--ink); color: white;
+  box-shadow: 0 7px 22px #1f2c5126; font-size: 14px;
+}
+@keyframes fly { 50% { transform: translateY(-9px) } }
+@keyframes signal { to { stroke-dashoffset: -794 } }
+@keyframes light { 0%,100% { opacity: .38 } 50% { opacity: 1 } }
+@keyframes arrive { from { opacity: 0; transform: translateY(12px) } }
+.float { animation: fly 5s ease-in-out infinite }
+.current { animation: signal 5.5s linear infinite }
+.return { animation-direction: reverse; animation-delay: -2s }
+.twinkle { animation: light 3s ease-in-out infinite }
+.delayed { animation-delay: -1.5s }
+@media (prefers-reduced-motion: no-preference) {
+  .intro,#stack,#start,#notice:not(:empty) { animation: arrive .55s var(--ease) backwards }
+  #start { animation-delay: .1s }
+  #notice:not(:empty) { animation-duration: .2s }
+}
+.still #stack * { animation-play-state: paused; transition: none }
+@media (max-width: 960px) {
+  .hero { grid-template-columns: 1fr 1fr; gap: 12px }
+  .intro p { font-size: 15px; margin: 18px 0 24px }
+  .steps { grid-template-columns: .9fr 1.1fr }
+  .snippet { padding-left: 12px }
+  code { font-size: 13px }
+  nav { gap: 20px }
+  #version { margin-left: -10px }
+}
+@media (max-width: 800px) {
+  .hero { grid-template-columns: 1fr; gap: 18px }
+  .intro { text-align: center }
+  .intro p { margin-inline: auto }
+  .actions { justify-content: center }
+  #stack { max-width: 420px }
+  .art::before { inset-inline: 0 }
+  .steps { grid-template-columns: 1fr; padding: 0 clamp(16px,4vw,30px) }
+  .steps section { padding: 22px 0 }
+  .steps section + section { border-left: none; border-top: 1px solid var(--yuani-border) }
+  .guide { display: none }
+}
+@media (max-width: 570px) {
+  nav { height: 65px; gap: 12px }
+  .mark { font-size: 26px; gap: 4px }
+  .mark img { width: 26px; height: 26px }
+  #version,.github span { display: none }
+  .github { min-width: 32px }
+  .framework button { width: 72px; gap: 5px; font-size: 13px }
+  h1 { font-size: clamp(36px,10.5vw,46px) }
+  .actions { gap: 10px }
+  .actions a { padding-inline: 17px; height: 46px; font-size: 14px }
+  #controls { gap: 10px; padding-right: 12px }
+  #controls label { gap: 7px }
+  #controls label::before { margin-right: 3px }
+  #controls .yuani-segmented button { padding-inline: 10px }
+  .steps p { font-size: 13px }
+  .snippet { padding-left: 10px }
+  .snippet button { width: 38px }
+  .steps h2 { font-size: 18px }
+}
+@media (max-width: 400px) {
+  nav:has(#website:not([hidden])) .mark span { display: none }
+  .framework button { width: 66px }
+  #controls .yuani-segmented button { padding-inline: 8px }
+}
+@media (pointer: coarse) {
+  .framework button,#controls .yuani-segmented button,#controls label { min-height: 44px }
+}
+@media (prefers-reduced-motion: reduce) {
+  :root { scroll-behavior: auto }
+  *,*::before,*::after { transition: none !important }
+  .still #stack * { animation: none }
+}
+@media (forced-colors: active) {
+  em { -webkit-text-fill-color: currentColor }
+  .framework [aria-pressed="true"] { outline: 2px solid Highlight }
+}
