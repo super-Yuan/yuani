@@ -174,7 +174,9 @@ group('DataExplorer', 'data-explorer Alert Empty Table Select Segmented Statisti
 export function stylesFor(name) {
   if (!dependencies.has(name)) return []
   const files = new Set(['tokens.css', 'config.css', 'responsive.css'])
-  if (name !== 'ConfigProvider') files.add('primitives.css')
+  // These standalone controls have their own complete stylesheets. Composite
+  // components that use them still keep the primitive rules they need.
+  if (!['ConfigProvider', 'Switch', 'Segmented', 'Countdown'].includes(name)) files.add('primitives.css')
   const seen = new Set()
   function visit(component) {
     if (seen.has(component)) return

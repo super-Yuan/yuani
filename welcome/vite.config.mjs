@@ -13,6 +13,9 @@ const modules = new Map(['Choice', 'Segmented'].map(name => [
 ]))
 export default defineConfig({
   publicDir: '../public',
+  // Use one loopback address for both port detection and the printed URL.
+  // localhost can otherwise reach a different app bound to the IPv4 port.
+  server: { host: '127.0.0.1' },
   define: {
     __VUE_OPTIONS_API__: true,
     __VUE_PROD_DEVTOOLS__: false,

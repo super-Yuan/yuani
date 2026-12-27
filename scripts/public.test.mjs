@@ -1,8 +1,9 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { existsSync, readFileSync, readdirSync } from 'node:fs'
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { execFileSync } from 'node:child_process'
+import { build } from 'vite'
 import { getUiContext, parseUiPlan, applyUiChange } from 'yuani/ai'
 import { siteUrl } from './site-url.mjs'
 
@@ -78,6 +79,34 @@ test('source tree and installable packages exclude gallery code and demo assets'
     const notices = entries.find(path => path.endsWith('/THIRD_PARTY_NOTICES.txt'))
     assert.ok(notices)
     assert.match(execFileSync('tar', ['-xOf', 'dist/downloads/' + file, notices], {encoding:'utf8'}), /^fflate\r?$/m)
+  }
+})
+test('on-demand imports from both packed SDKs include control styles without the primitive bundle', async t => {
+  // Give the consumer its own package scope, so "yuani" cannot resolve back
+  // to the source repository. Only the framework runtimes come from npm ci.
+  const dir = mkdtempSync(join(process.cwd(), 'output', 'consumer-'))
+  t.after(() => rmSync(dir, { recursive: true, force: true }))
+  writeFileSync(join(dir, 'package.json'), '{"name":"ui-consumer","private":true,"type":"module"}')
+  const entry = join(dir, 'entry.js')
+  for (const pkg of ['yuani', 'yuani-vue']) {
+    const dest = join(dir, 'node_modules', pkg)
+    mkdirSync(dest, { recursive: true })
+    execFileSync('tar', ['-xf', 'dist/downloads/' + pkg + '.tgz', '-C', dest, '--strip-components=1'])
+    writeFileSync(entry, ['Switch', 'Segmented'].map(name =>
+      "export { " + name + " } from '" + pkg + "/ui/" + name + "'"
+    ).join('\n'))
+    const result = await build({
+      root: dir, configFile: false, publicDir: false, logLevel: 'error',
+      build: { write: false, lib: { entry, formats: ['es'], fileName: 'consumer' } },
+    })
+    const output = [result].flat().flatMap(bundle => bundle.output)
+    const css = output.filter(o => o.type === 'asset' && o.fileName.endsWith('.css')).map(o => o.source).join('')
+    assert.match(css, /\.yuani-switch\b/)
+    assert.match(css, /\.yuani-segmented\b/)
+    assert.ok(!css.includes('.yuani-button--primary'), pkg + ' pulled in unrelated button styles')
+    const modules = output.filter(o => o.type === 'chunk').flatMap(o => Object.keys(o.modules))
+    assert.ok(modules.some(id => id.replaceAll('\\', '/').includes('/node_modules/' + pkg + '/')))
+    assert.ok(!modules.some(id => id.includes('leaf-primitives-') || id.endsWith('/Primitives.js')))
   }
 })
 test('public modules and their style dependencies resolve', () => {
