@@ -12,11 +12,17 @@ import { PinInput, type PinInputProps } from './PinInput.tsx'
 import { SearchInput, type SearchInputProps } from './SearchInput.tsx'
 import { TagInput, type TagInputProps } from './TagInput.tsx'
 import { Textarea, type TextareaProps } from './Textarea.tsx'
+import { ChoiceField, type RadioProps } from './Choice.tsx'
 
 type ActionProps = ComponentPropsWithRef<'button'> & {
-  variant?: 'primary' | 'secondary' | 'danger'
+  variant?: 'primary' | 'secondary' | 'danger' | 'soft' | 'outline' | 'text'
+  size?: 'small' | 'medium' | 'large'
+  shape?: 'default' | 'round' | 'circle'
+  block?: boolean
   loading?: boolean
+  loadingText?: string
   icon?: ReactNode
+  iconPosition?: 'start' | 'end'
 }
 export type ButtonProps =
   | ({ mode?: 'button' } & ActionProps)
@@ -37,7 +43,7 @@ export type InputProps =
   | ({ mode: 'mentions' } & MentionsProps)
   | ({ mode: 'autocomplete' } & AutoCompleteProps)
 
-export type CheckboxProps = Omit<NativeInputProps, 'type'>
+export type CheckboxProps = RadioProps & { indeterminate?: boolean }
 export type BadgeProps = ComponentPropsWithRef<'span'> & {
   tone?: 'neutral' | 'primary' | 'success' | 'warning' | 'danger' | 'info'
 }
@@ -68,7 +74,7 @@ export function Button(props: ButtonProps) {
       ...action
     } = props
     return (
-      <span className={classes('yuani-button-split', className)} style={style}>
+      <span className={classes('yuani-button-split', className)} style={style} data-fill={action.block || undefined}>
         <Button {...action} />
         <Dropdown
           items={items}
@@ -79,7 +85,7 @@ export function Button(props: ButtonProps) {
           onOpenChange={onOpenChange}
           disabled={action.disabled || action.loading}
         >
-          <Button variant={action.variant} aria-label={menuLabel}>
+          <Button variant={action.variant} size={action.size} shape={action.shape === 'round' ? 'round' : undefined} aria-label={menuLabel}>
             <ChevronDown aria-hidden size={16} />
           </Button>
         </Dropdown>
@@ -95,30 +101,36 @@ export function PlainButton(props: ActionProps & { mode?: 'button' }) {
   const {
     mode: _,
     variant = 'primary',
+    shape,
+    size,
+    block,
     type = 'button',
     className,
     loading,
+    loadingText,
     icon,
+    iconPosition = 'start',
     children,
     ...action
   } = props
   const symbol = loading ? <LoaderCircle className="yuani-button-loading" size={16} aria-hidden /> : icon
+  const label = loading && loadingText ? loadingText : children
   return (
     <button
       {...action}
       type={type}
       disabled={action.disabled || loading}
       aria-busy={loading || action['aria-busy']}
+      data-size={size}
+      data-shape={shape}
+      data-fill={block || undefined}
       className={classes('yuani-button yuani-button--' + variant, className)}
     >
-      {symbol == null ? (
-        children
-      ) : (
-        <>
-          {symbol}
-          {children}
-        </>
-      )}
+      {iconPosition === 'start' && symbol}
+      {shape === 'circle' && symbol != null && label != null
+        ? <span className="yuani-button-label">{label}</span>
+        : label}
+      {iconPosition === 'end' && symbol}
     </button>
   )
 }
@@ -143,14 +155,54 @@ export function PlainInput(props: NativeInputProps & { mode?: 'text' }) {
 
 export { Select, type SelectProps } from './Select.tsx'
 
-export function Checkbox({ className, ...props }: CheckboxProps) {
-  return <input {...props} type="checkbox" className={classes('yuani-checkbox', className)} />
+export function Checkbox(props: CheckboxProps) {
+  return <ChoiceField {...props} kind="checkbox" />
 }
 
 export function Badge({ tone = 'neutral', className, ...props }: BadgeProps) {
   return <span {...props} className={classes('yuani-badge yuani-badge--' + tone, className)} />
 }
 
-export function Card({ className, ...props }: ComponentPropsWithRef<'div'>) {
-  return <div {...props} className={classes('yuani-card', className)} />
+export type CardProps = ComponentPropsWithRef<'div'> & {
+  header?: ReactNode
+  extra?: ReactNode
+  cover?: ReactNode
+  footer?: ReactNode
+  size?: 'small' | 'medium' | 'large'
+  bordered?: boolean
+  hoverable?: boolean
+  loading?: boolean
+}
+
+export function Card({
+  className, header, extra, cover, footer, size, bordered = true, hoverable, loading, children, ...props
+}: CardProps) {
+  const structured = header != null || extra != null || cover != null || footer != null || loading !== undefined
+  return (
+    <div
+      {...props}
+      className={classes('yuani-card', className)}
+      data-card-size={size}
+      data-card-border={bordered ? undefined : 'none'}
+      data-card-hover={hoverable || undefined}
+      data-card-structured={structured || undefined}
+      data-card-loading={loading || undefined}
+      aria-busy={loading || props['aria-busy']}
+    >
+      {structured ? (
+        <div className="yuani-card-main" inert={loading || undefined}>
+          {cover != null && <div className="yuani-card-cover">{cover}</div>}
+          {(header != null || extra != null) && (
+            <div className="yuani-card-header">
+              {header != null && <div className="yuani-card-title">{header}</div>}
+              {extra != null && <div className="yuani-card-extra">{extra}</div>}
+            </div>
+          )}
+          {children != null && <div className="yuani-card-body">{children}</div>}
+          {footer != null && <div className="yuani-card-footer">{footer}</div>}
+        </div>
+      ) : children}
+      {loading && <span className="yuani-card-skeleton" aria-hidden="true"><span /><span /><span /></span>}
+    </div>
+  )
 }

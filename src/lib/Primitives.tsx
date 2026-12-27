@@ -10,6 +10,7 @@ export {
   Input,
   Select,
   Card,
+  type CardProps,
   type ButtonProps,
   type InputProps,
   type SelectProps,

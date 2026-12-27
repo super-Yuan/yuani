@@ -12,6 +12,7 @@ function cardKeys(listener?: KeyboardEventHandler<HTMLDivElement>) {
     const { key, target } = event
     if (
       event.defaultPrevented ||
+      event.currentTarget.getAttribute('aria-readonly') === 'true' ||
       event.altKey ||
       event.ctrlKey ||
       event.metaKey ||

@@ -267,8 +267,28 @@ const records: Record<string, Documentation> = {
       ],
       [
         "variant",
-        "primary | secondary | danger",
-        "默认 primary。次要操作用 secondary，危险操作用 danger。"
+        "primary | secondary | danger | soft | outline | text",
+        "默认 primary。也可以使用柔和底色、描边或纯文字样式。"
+      ],
+      [
+        "size / shape",
+        "small | medium | large / default | round | circle",
+        "默认中等尺寸。圆形按钮建议搭配图标并提供可访问名称。"
+      ],
+      [
+        "block",
+        "boolean",
+        "适配父容器宽度，分裂按钮的菜单保留独立点击区域。"
+      ],
+      [
+        "iconPosition",
+        "start | end",
+        "图标置于文字前或后，跟随书写方向。"
+      ],
+      [
+        "loadingText",
+        "string",
+        "加载期间临时替换按钮文字，完成后恢复原文。"
       ],
       [
         "type",
@@ -294,11 +314,6 @@ const records: Record<string, Documentation> = {
         "direction",
         "horizontal | vertical",
         "默认横排，竖排使用上下键，横排使用左右键。"
-      ],
-      [
-        "block",
-        "boolean",
-        "默认 false。开启后占满可用宽度，横排按钮等分。"
       ],
       [
         "disabled",
@@ -343,6 +358,10 @@ const records: Record<string, Documentation> = {
       [
         "EditorActions",
         "格式工具"
+      ],
+      [
+        "SendInvitation",
+        "成员邀请"
       ],
       [
         "MapGroup",
@@ -676,6 +695,31 @@ const records: Record<string, Documentation> = {
         "组合封面、标题、内容和操作区。标题层级由所在页面决定。"
       ],
       [
+        "header / extra",
+        "ReactNode",
+        "分别渲染标题与右侧内容，空间不足时自动换行。title 仍是原生提示属性。"
+      ],
+      [
+        "cover / footer",
+        "ReactNode",
+        "封面铺满卡片顶部，底部可放状态和操作按钮。只传 children 时保留原有结构。"
+      ],
+      [
+        "size",
+        "small | medium | large",
+        "正文内边距分别为 12、20、24 像素，默认 medium。"
+      ],
+      [
+        "bordered / hoverable",
+        "boolean",
+        "默认有边框。开启 hoverable 后，指针悬停时增强阴影并轻微上移。"
+      ],
+      [
+        "loading",
+        "boolean",
+        "显示骨架并暂停卡片内部交互。持续传入布尔值可在切换加载状态时保留正文草稿。"
+      ],
+      [
         "className / style",
         "string / CSSProperties",
         "默认内边距 20px，圆角 14px。封面铺满时把内边距移到正文区。"
@@ -702,6 +746,10 @@ const records: Record<string, Documentation> = {
       [
         "LayoutChoice",
         "布局选择"
+      ],
+      [
+        "PulseReportCard",
+        "展厅客流"
       ]
     ]
   },
@@ -7173,9 +7221,24 @@ const records: Record<string, Documentation> = {
         "通过 currentTarget.checked 读取勾选结果。"
       ],
       [
+        "indeterminate",
+        "boolean",
+        "半选只改变外观及读屏状态，表单提交仍由 checked 决定。"
+      ],
+      [
+        "size / color",
+        "small | medium | large · string",
+        "调整选择标记尺寸与选中色。"
+      ],
+      [
+        "readOnly",
+        "boolean",
+        "只读时保留焦点与表单提交，不允许修改。"
+      ],
+      [
         "ref",
         "Ref<HTMLInputElement>",
-        "用 ref 设置原生 indeterminate 属性，呈现部分选中的状态。"
+        "指向原生复选框。"
       ],
       [
         "disabled",
@@ -7191,6 +7254,11 @@ const records: Record<string, Documentation> = {
         "value / defaultValue",
         "readonly string[]",
         "受控或初始选择，按选项顺序输出。"
+      ],
+      [
+        "minCount / required",
+        "number / boolean",
+        "提交时校验最少选择数，固定项计入。required 至少选择一项。"
       ],
       [
         "checkAll / maxCount",
@@ -7259,6 +7327,10 @@ const records: Record<string, Documentation> = {
         "订阅偏好"
       ],
       [
+        "ReviewChecks",
+        "发布前校对"
+      ],
+      [
         "FeedbackTopicCards",
         "反馈主题"
       ],
@@ -7279,6 +7351,16 @@ const records: Record<string, Documentation> = {
         "mode",
         "single | group | card",
         "默认 single。切换模式时请使用对应的值类型与事件。"
+      ],
+      [
+        "size / color",
+        "small | medium | large · string",
+        "调整选择标记尺寸与选中色。"
+      ],
+      [
+        "readOnly",
+        "boolean",
+        "只读时保留焦点与表单提交，不允许修改。"
       ],
       [
         "name / value",
@@ -7312,8 +7394,8 @@ const records: Record<string, Documentation> = {
       ],
       [
         "direction / variant",
-        "horizontal | vertical · default | card",
-        "默认横向排列，使用默认外观。"
+        "horizontal | vertical · default | card | button",
+        "按钮式适合短选项。Home 和 End 可跳转至首尾可用项。"
       ],
       [
         "name / form",
@@ -7377,6 +7459,10 @@ const records: Record<string, Documentation> = {
         "装帧方式"
       ],
       [
+        "SeriesRadio",
+        "画幅预览"
+      ],
+      [
         "FeedbackChannelCards",
         "回访偏好"
       ],
@@ -7414,6 +7500,26 @@ const records: Record<string, Documentation> = {
         "铺满容器，选项等分可用宽度。"
       ],
       [
+        "orientation",
+        "horizontal | vertical",
+        "默认横向。纵向滚动时滑块跟随当前选项，键盘跳过禁用项。"
+      ],
+      [
+        "size / shape",
+        "small | medium | large / default | round",
+        "切换分段高度和圆角，默认中等尺寸。"
+      ],
+      [
+        "iconOnly",
+        "boolean",
+        "仅显示图标，保留 label 作为读屏名称。没有图标时仍展示文字。"
+      ],
+      [
+        "readOnly / loading",
+        "boolean",
+        "锁定当前选择并保留表单值。加载中显示进度提示。"
+      ],
+      [
         "disabled",
         "boolean",
         "禁用整组。"
@@ -7434,33 +7540,87 @@ const records: Record<string, Documentation> = {
         "阅读统计"
       ],
       [
+        "LensSegment",
+        "镜头与光线"
+      ],
+      [
         "ShelfSegment",
         "灵感收藏"
       ]
     ]
   },
   "Switch": {
-    "intro": "开关适合立即生效的二元设置。切换时保留原有偏好，并让关联选项的可用状态和预览一起更新。",
+    "intro": "开关用于切换即时生效的设置。可为两种状态配置文字、图标和业务值，也可以等保存成功后再切换。",
     "props": [
       [
         "checked / defaultChecked",
         "boolean",
-        "用 checked 控制当前状态，或用 defaultChecked 设置初始状态。"
+        "用 checked 控制开关状态，或用 defaultChecked 设置初始状态。"
+      ],
+      [
+        "size / width",
+        "small | medium | large / number",
+        "默认 medium。宽度以像素为单位，显示文字时应为两种状态预留空间。"
+      ],
+      [
+        "checkedText / uncheckedText",
+        "string",
+        "开启和关闭时显示在轨道内的短文字。请另用 label 或 aria-label 提供稳定的名称。"
+      ],
+      [
+        "checkedIcon / uncheckedIcon",
+        "ReactNode",
+        "在滑块上显示对应图标。加载时图标会让位给进度指示。"
+      ],
+      [
+        "checkedColor / uncheckedColor",
+        "string",
+        "设置两种状态的轨道颜色。请同时用滑块位置、图标或文字区分状态。"
+      ],
+      [
+        "loading",
+        "boolean",
+        "显示加载状态，处理期间阻止重复切换。"
+      ],
+      [
+        "readOnly / disabled",
+        "boolean",
+        "只读开关保留焦点与提交能力。禁用开关跳过键盘导航和表单提交。"
+      ],
+      [
+        "beforeChange",
+        "(next: boolean) => boolean | Promise<boolean>",
+        "返回 true 才切换。等待期间自动锁定，返回 false 或请求失败时保留原状态。"
+      ],
+      [
+        "onChangeError",
+        "(error: unknown) => void",
+        "切换前的校验抛错或 Promise 被拒绝时触发。返回 false 不触发此回调。"
       ],
       [
         "onChange",
-        "ChangeEventHandler<HTMLInputElement>",
+        "(event) => void",
         "读取 currentTarget.checked。支持点击关联标签或按空格切换。"
       ],
       [
-        "disabled",
-        "boolean",
-        "临时锁定关联设置，保留原值。"
+        "checkedValue / uncheckedValue",
+        "string | number | boolean",
+        "映射开启和关闭时的业务值，默认分别为 true 和 false。"
+      ],
+      [
+        "onValueChange",
+        "(value, checked: boolean) => void",
+        "切换成功后同时返回业务值和布尔状态。"
       ],
       [
         "name / value",
         "string",
-        "勾选且未禁用时参与原生表单提交。开关状态使用 checked。"
+        "默认仅开启时提交 value。配置业务值映射后，两种状态都按对应值提交，FormData 中的值为字符串。"
+      ],
+      [
+        "required",
+        "boolean",
+        "启用原生必选校验，开关关闭时阻止提交。"
       ]
     ],
     "cases": [
@@ -7471,6 +7631,14 @@ const records: Record<string, Documentation> = {
       [
         "AutoBackup",
         "自动备份"
+      ],
+      [
+        "SwitchScene",
+        "尺寸与外观"
+      ],
+      [
+        "SwitchSubmission",
+        "业务值与表单"
       ],
       [
         "FeatureSwitch",
@@ -8380,6 +8548,31 @@ const records: Record<string, Documentation> = {
         "total 为记录总数，pageSize 为每页条数，默认 10 条。"
       ],
       [
+        "defaultPageSize / pageSizeOptions",
+        "number / readonly number[]",
+        "未指定 pageSize 时以 defaultPageSize 初始化。提供正整数数组显示每页条数切换，自动去重。"
+      ],
+      [
+        "onPageSizeChange",
+        "(size, page) => void",
+        "返回新的每页条数与包含原首条记录的页码。页码改变时还会触发 onChange。"
+      ],
+      [
+        "showQuickJumper / showTotal",
+        "boolean",
+        "开启数字跳页框或显示记录范围。回车或点击箭头跳转，越界自动校正，Esc 清空输入。"
+      ],
+      [
+        "hideOnSinglePage",
+        "boolean",
+        "总记录不超过一页时隐藏整个分页组件。"
+      ],
+      [
+        "size",
+        "small | medium | large",
+        "控制翻页按钮尺寸，默认 medium。大尺寸在窄容器自动压缩页码。"
+      ],
+      [
         "page / defaultPage",
         "number",
         "页码从 1 开始。page 控制当前页，defaultPage 用于初始化。"
@@ -8403,6 +8596,10 @@ const records: Record<string, Documentation> = {
       [
         "AuditPages",
         "事件记录"
+      ],
+      [
+        "ReceiptPages",
+        "收款凭证"
       ],
       [
         "PhotoPages",
@@ -8491,9 +8688,39 @@ const records: Record<string, Documentation> = {
         "每步包含 title，可提供 description 和 disabled。"
       ],
       [
+        "items[].icon / status / percent",
+        "ReactNode / string / number",
+        "单项状态覆盖自动推断，完成和出错时优先展示状态图标。进行中的步骤可设置 0–100 的进度环。"
+      ],
+      [
         "current",
         "number",
         "当前下标从 0 开始，等于步骤总数表示全部完成。"
+      ],
+      [
+        "defaultCurrent",
+        "number",
+        "未传 current 时设置起始下标，后续切换由组件维护。"
+      ],
+      [
+        "navigable / disabled",
+        "boolean",
+        "提供 onChange 或 beforeChange 时默认可导航。方向键、Home 和 End 移动焦点并跳过禁用项，回车或空格确认。"
+      ],
+      [
+        "beforeChange",
+        "(next, current) => boolean | Promise<boolean>",
+        "尝试跳转前调用。仅返回 true 才前进，等待期间锁定重复操作，切换失败时停留在原步骤。"
+      ],
+      [
+        "onChangeError",
+        "(error, next) => void",
+        "步骤校验抛错或请求失败时返回错误和目标下标，可提示用户重试。"
+      ],
+      [
+        "size",
+        "small | medium | large",
+        "调整步骤圆标和连接线，默认 medium。"
       ],
       [
         "direction",
@@ -8502,7 +8729,7 @@ const records: Record<string, Documentation> = {
       ],
       [
         "status",
-        "'process' | 'error' | 'wait'",
+        "'process' | 'error' | 'wait' | 'finish'",
         "设置当前步骤的状态，默认为 process。"
       ],
       [
@@ -8523,6 +8750,10 @@ const records: Record<string, Documentation> = {
       [
         "ReleaseSteps",
         "版本发布"
+      ],
+      [
+        "PublishGate",
+        "节目上线检查"
       ],
       [
         "TourSteps",
@@ -12325,6 +12556,36 @@ const records: Record<string, Documentation> = {
         "开启后最多同时展开一个面板。"
       ],
       [
+        "allowCollapse",
+        "boolean",
+        "设为 false 时至少保留一个可用面板展开。若没有有效值，展开首个可用面板。"
+      ],
+      [
+        "disabled",
+        "boolean",
+        "锁定所有标题的切换操作，保留已展开的内容。单项禁用请使用 items[].disabled。"
+      ],
+      [
+        "lazy",
+        "boolean",
+        "首次展开时再挂载内容。content 也接受返回内容的函数，挂载期间每次渲染都会调用。"
+      ],
+      [
+        "destroyOnClose",
+        "boolean",
+        "收起动画结束后卸载内容并清空内部状态。快速重新展开时取消卸载。"
+      ],
+      [
+        "iconPosition / bordered",
+        "start | end / boolean",
+        "切换箭头位置或隐藏外框。方向键在可用标题之间移动，Home 和 End 跳到首尾。"
+      ],
+      [
+        "items[].extra",
+        "ReactNode",
+        "在标题旁显示状态或数量。这里属于标题按钮，请勿嵌套其他交互控件。"
+      ],
+      [
         "onChange",
         "(values: string[]) => void",
         "返回更新后的展开项列表。"
@@ -12342,6 +12603,10 @@ const records: Record<string, Documentation> = {
       [
         "ReviewCollapse",
         "验收清单"
+      ],
+      [
+        "HandoffCollapse",
+        "值班交接"
       ]
     ]
   },
@@ -13613,8 +13878,28 @@ const variants: Record<string, Record<string, Variant>> = {
         ],
         [
           "variant",
-          "primary | secondary | danger",
-          "默认 primary。次要操作用 secondary，危险操作用 danger。"
+          "primary | secondary | danger | soft | outline | text",
+          "默认 primary。也可以使用柔和底色、描边或纯文字样式。"
+        ],
+        [
+          "size / shape",
+          "small | medium | large / default | round | circle",
+          "默认中等尺寸。圆形按钮建议搭配图标并提供可访问名称。"
+        ],
+        [
+          "block",
+          "boolean",
+          "适配父容器宽度，分裂按钮的菜单保留独立点击区域。"
+        ],
+        [
+          "iconPosition",
+          "start | end",
+          "图标置于文字前或后，跟随书写方向。"
+        ],
+        [
+          "loadingText",
+          "string",
+          "加载期间临时替换按钮文字，完成后恢复原文。"
         ],
         [
           "type",
@@ -13635,7 +13920,8 @@ const variants: Record<string, Record<string, Variant>> = {
       "keys": [
         "PublishReport",
         "ArchiveFile",
-        "EditorActions"
+        "EditorActions",
+        "SendInvitation"
       ]
     },
     "group": {
@@ -13711,8 +13997,28 @@ const variants: Record<string, Record<string, Variant>> = {
         ],
         [
           "variant",
-          "primary | secondary | danger",
-          "默认 primary。次要操作用 secondary，危险操作用 danger。"
+          "primary | secondary | danger | soft | outline | text",
+          "默认 primary。也可以使用柔和底色、描边或纯文字样式。"
+        ],
+        [
+          "size / shape",
+          "small | medium | large / default | round | circle",
+          "默认中等尺寸。圆形按钮建议搭配图标并提供可访问名称。"
+        ],
+        [
+          "block",
+          "boolean",
+          "适配父容器宽度，分裂按钮的菜单保留独立点击区域。"
+        ],
+        [
+          "iconPosition",
+          "start | end",
+          "图标置于文字前或后，跟随书写方向。"
+        ],
+        [
+          "loadingText",
+          "string",
+          "加载期间临时替换按钮文字，完成后恢复原文。"
         ],
         [
           "type",
@@ -16068,9 +16374,24 @@ const variants: Record<string, Record<string, Variant>> = {
           "通过 currentTarget.checked 读取勾选结果。"
         ],
         [
+          "indeterminate",
+          "boolean",
+          "半选只改变外观及读屏状态，表单提交仍由 checked 决定。"
+        ],
+        [
+          "size / color",
+          "small | medium | large · string",
+          "调整选择标记尺寸与选中色。"
+        ],
+        [
+          "readOnly",
+          "boolean",
+          "只读时保留焦点与表单提交，不允许修改。"
+        ],
+        [
           "ref",
           "Ref<HTMLInputElement>",
-          "用 ref 设置原生 indeterminate 属性，呈现部分选中的状态。"
+          "指向原生复选框。"
         ],
         [
           "disabled",
@@ -16107,6 +16428,21 @@ const variants: Record<string, Record<string, Variant>> = {
           "选择变化时返回值数组。"
         ],
         [
+          "minCount / required",
+          "number / boolean",
+          "提交时校验最少选择数，固定项计入。required 至少选择一项。"
+        ],
+        [
+          "size / color",
+          "small | medium | large · string",
+          "调整选择标记尺寸与选中色。"
+        ],
+        [
+          "readOnly",
+          "boolean",
+          "只读时保留焦点与表单提交，不允许修改。"
+        ],
+        [
           "checkAll / maxCount",
           "boolean / number",
           "可显示全选和半选。最大可选数包含已选禁用项，全选会超限时不可用。"
@@ -16130,7 +16466,8 @@ const variants: Record<string, Record<string, Variant>> = {
       "keys": [
         "KitChecks",
         "StageChecks",
-        "DigestChecks"
+        "DigestChecks",
+        "ReviewChecks"
       ]
     },
     "card": {
@@ -16156,6 +16493,11 @@ const variants: Record<string, Record<string, Variant>> = {
           "到达上限后，其余未选项暂时不可用。已选的固定项也占用名额。"
         ],
         [
+          "minCount / required",
+          "number / boolean",
+          "提交时校验最少选择数，固定项计入。required 至少选择一项。"
+        ],
+        [
           "checkAll",
           "boolean",
           "显示全选和部分选中状态。只切换可用项，超出上限时不能全选。"
@@ -16169,6 +16511,16 @@ const variants: Record<string, Record<string, Variant>> = {
           "columns",
           "'auto' | 1 | 2 | 3 | 4",
           "默认随可用宽度排列。指定列数为上限，窄容器会自动换行。"
+        ],
+        [
+          "size / color",
+          "small | medium | large · string",
+          "调整选择标记尺寸与选中色。"
+        ],
+        [
+          "readOnly",
+          "boolean",
+          "只读时保留焦点与表单提交，不允许修改。"
         ],
         [
           "disabled",
@@ -16200,6 +16552,16 @@ const variants: Record<string, Record<string, Variant>> = {
           "mode",
           "single | group | card",
           "默认 single。切换模式时请使用对应的值类型与事件。"
+        ],
+        [
+          "size / color",
+          "small | medium | large · string",
+          "调整选择标记尺寸与选中色。"
+        ],
+        [
+          "readOnly",
+          "boolean",
+          "只读时保留焦点与表单提交，不允许修改。"
         ],
         [
           "name / value",
@@ -16252,8 +16614,18 @@ const variants: Record<string, Record<string, Variant>> = {
         ],
         [
           "direction / variant",
-          "horizontal | vertical · default | card",
-          "默认横向排列，使用默认外观。"
+          "horizontal | vertical · default | card | button",
+          "按钮式适合短选项。Home 和 End 可跳转至首尾可用项。"
+        ],
+        [
+          "size / color",
+          "small | medium | large · string",
+          "调整选择标记尺寸与选中色。"
+        ],
+        [
+          "readOnly",
+          "boolean",
+          "只读时保留焦点与表单提交，不允许修改。"
         ],
         [
           "name / form",
@@ -16274,7 +16646,8 @@ const variants: Record<string, Record<string, Variant>> = {
       "keys": [
         "TrailRadio",
         "SeatRadio",
-        "PrintRadio"
+        "PrintRadio",
+        "SeriesRadio"
       ]
     },
     "card": {
@@ -16308,6 +16681,16 @@ const variants: Record<string, Record<string, Variant>> = {
           "columns",
           "'auto' | 1 | 2 | 3 | 4",
           "默认随可用宽度排列。指定列数为上限，窄容器会自动换行。"
+        ],
+        [
+          "size / color",
+          "small | medium | large · string",
+          "调整选择标记尺寸与选中色。"
+        ],
+        [
+          "readOnly",
+          "boolean",
+          "只读时保留焦点与表单提交，不允许修改。"
         ],
         [
           "disabled",

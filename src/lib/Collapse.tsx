@@ -1,11 +1,12 @@
-import { useId, useState, type ComponentPropsWithRef, type KeyboardEvent, type ReactNode } from 'react'
+import { useId, useLayoutEffect, useRef, useState, type ComponentPropsWithRef, type KeyboardEvent, type ReactNode } from 'react'
 import { ChevronDown } from 'lucide-react'
 
 export type CollapseItem = {
   value: string
   title: ReactNode
-  content: ReactNode
+  content: ReactNode | (() => ReactNode)
   disabled?: boolean
+  extra?: ReactNode
 }
 
 export type CollapseProps = Omit<ComponentPropsWithRef<'div'>, 'children' | 'onChange' | 'defaultValue'> & {
@@ -14,6 +15,56 @@ export type CollapseProps = Omit<ComponentPropsWithRef<'div'>, 'children' | 'onC
   defaultValue?: readonly string[]
   onChange?: (values: string[]) => void
   accordion?: boolean
+  allowCollapse?: boolean
+  disabled?: boolean
+  lazy?: boolean
+  destroyOnClose?: boolean
+  bordered?: boolean
+  iconPosition?: 'start' | 'end'
+}
+
+function CollapsePanel({
+  id, label, open, content, lazy, destroyOnClose,
+}: {
+  id: string
+  label: string
+  open: boolean
+  content: CollapseItem['content']
+  lazy: boolean
+  destroyOnClose: boolean
+}) {
+  const panel = useRef<HTMLDivElement>(null)
+  const [mounted, mount] = useState(open || (!lazy && !destroyOnClose))
+  useLayoutEffect(() => {
+    if (open || (!lazy && !destroyOnClose)) {
+      mount(true)
+      return
+    }
+    if (!destroyOnClose || !mounted) return
+    // Keep the subtree through the closing transition. Reopening cancels disposal.
+    const animations = panel.current?.getAnimations?.() ?? []
+    if (!animations.length) {
+      mount(false)
+      return
+    }
+    let current = true
+    Promise.allSettled(animations.map(animation => animation.finished)).then(() => {
+      if (current) mount(false)
+    })
+    return () => { current = false }
+  }, [open, lazy, destroyOnClose, mounted])
+  return (
+    <div ref={panel} id={id} role="region" aria-labelledby={label} aria-hidden={!open}
+      inert={!open} className="yuani-collapse-panel">
+      <div>
+        {(open || mounted) && (
+          <div className="yuani-collapse-content">
+            {typeof content === 'function' ? content() : content}
+          </div>
+        )}
+      </div>
+    </div>
+  )
 }
 
 function moveFocus(e: KeyboardEvent<HTMLButtonElement>) {
@@ -48,6 +99,12 @@ export function Collapse({
   defaultValue = [],
   onChange,
   accordion = false,
+  allowCollapse = true,
+  disabled = false,
+  lazy = false,
+  destroyOnClose = false,
+  bordered = true,
+  iconPosition = 'end',
   className,
   ...props
 }: CollapseProps) {
@@ -55,16 +112,20 @@ export function Collapse({
   const [local, setLocal] = useState(defaultValue)
   const enabled = new Set(items.filter((item) => !item.disabled).map((item) => item.value))
   const selected = Array.from(new Set(value ?? local)).filter((key) => enabled.has(key))
-  const active = accordion ? selected.slice(0, 1) : selected
+  const active = !allowCollapse && !selected.length
+    ? Array.from(enabled).slice(0, 1)
+    : accordion ? selected.slice(0, 1) : selected
 
   function toggle(key: string) {
+    if (disabled || !enabled.has(key) || (!allowCollapse && active.length === 1 && active[0] === key)) return
     const next = active.includes(key) ? active.filter((v) => v !== key) : accordion ? [key] : [...active, key]
     if (value === undefined) setLocal(next)
     onChange?.(next)
   }
 
   return (
-    <div {...props} role="group" className={['yuani-collapse', className].filter(Boolean).join(' ')}>
+    <div {...props} role="group" data-arrow={iconPosition} data-border={bordered ? undefined : 'none'}
+      className={['yuani-collapse', className].filter(Boolean).join(' ')}>
       {items.map((item, i) => {
         const open = active.includes(item.value)
         const buttonId = uid + '-trigger-' + i
@@ -76,28 +137,20 @@ export function Collapse({
                 type="button"
                 id={buttonId}
                 className="yuani-collapse-button"
-                disabled={item.disabled}
+                disabled={disabled || item.disabled}
+                aria-disabled={(!allowCollapse && active.length === 1 && open) || undefined}
                 aria-controls={panelId}
                 aria-expanded={open}
                 onClick={() => toggle(item.value)}
                 onKeyDown={moveFocus}
               >
                 <span>{item.title}</span>
+                {item.extra != null && <small className="yuani-collapse-extra">{item.extra}</small>}
                 <ChevronDown size={16} aria-hidden />
               </button>
             </h3>
-            <div
-              id={panelId}
-              role="region"
-              aria-labelledby={buttonId}
-              aria-hidden={!open}
-              inert={!open}
-              className="yuani-collapse-panel"
-            >
-              <div>
-                <div className="yuani-collapse-content">{item.content}</div>
-              </div>
-            </div>
+            <CollapsePanel id={panelId} label={buttonId} open={open} content={item.content}
+              lazy={lazy} destroyOnClose={destroyOnClose} />
           </div>
         )
       })}

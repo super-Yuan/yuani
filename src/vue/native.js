@@ -55,6 +55,8 @@ const flags = new Set([
   'allowEmpty', 'clearOnSend', 'busy', 'compact', 'defaultExpanded', 'searchable',
   'showValues','preserveRows','allowReplace',
   'syncScroll', 'defaultSyncScroll', 'follow',
+  'indeterminate', 'hoverable', 'bordered', 'lazy', 'destroyOnClose', 'allowCollapse', 'accordion',
+  'showTotal', 'showQuickJumper', 'hideOnSinglePage', 'navigable', 'iconOnly',
   'allowCreate','editable','manualSorting','multiSort','columnSettings','cellSelection','viewManager','pasteable',
   'autoSave','showChanges','pastable','autoUpload','draggable','maximizable','fullscreen','collapsible',
 ])
@@ -75,7 +77,7 @@ export function inputs({ attrs, slots }, exposed, scoped = false) {
       props[prop] = value === '' && (flags.has(prop) || chatEmpty) ? true : value
     }
   }
-  for(const name of ['title','description','leading','status','extra','navigation','main','aside','footer','header','welcome']){
+  for(const name of ['title','description','leading','status','extra','navigation','main','aside','footer','header','welcome','checkedIcon','uncheckedIcon','cover','icon']){
     if(slots[name]&&!(name in props))props[name]=slots[name]()
   }
   if (slots.default && scoped) props.children = slots.default
@@ -84,10 +86,28 @@ export function inputs({ attrs, slots }, exposed, scoped = false) {
     if (nodes.length) props.children = nodes.length === 1 ? nodes[0] : nodes
   }
   if (exposed) props.ref ??= exposed
+  if ('onUpdate:checked' in props) {
+    const update = props['onUpdate:checked']
+    const change = props.onChange
+    delete props['onUpdate:checked']
+    props.onChange = event => {
+      update?.(event.currentTarget.checked)
+      change?.(event)
+    }
+  }
   if ('modelValue' in props) {
     const { modelValue, 'onUpdate:modelValue': update } = props
     delete props.modelValue
     delete props['onUpdate:modelValue']
+    if ('checkedValue' in props || 'uncheckedValue' in props) {
+      props.checked = Object.is(modelValue, props.checkedValue ?? true)
+      const change = props.onValueChange
+      props.onValueChange = (value, checked) => {
+        update?.(value)
+        change?.(value, checked)
+      }
+      return props
+    }
     const field = typeof modelValue === 'boolean' ? 'checked' : 'value'
     props[field] = modelValue
     if (update) {

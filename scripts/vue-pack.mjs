@@ -37,6 +37,22 @@ function declarations(code, file) {
     .map((node) => {
       if (ts.isTypeAliasDeclaration(node) && node.name.text === 'IconGlyph')
         return 'type IconGlyph = import("lucide-vue-next").LucideIcon;'
+      if (ts.isTypeAliasDeclaration(node) && file === join('lib', 'Choice.d.ts') && node.name.text === 'RadioProps')
+        return node.getText().replace(/;$/, '') + ` & {
+          modelValue?: boolean
+          defaultChecked?: boolean
+          readOnly?: boolean
+          'onUpdate:modelValue'?: (value: boolean) => void
+          'onUpdate:checked'?: (checked: boolean) => void
+        };`
+      if (ts.isTypeAliasDeclaration(node) && node.name.text === 'SwitchProps')
+        return node.getText().replace(/;$/, '') + ` & {
+          modelValue?: SwitchValue
+          defaultChecked?: boolean
+          readOnly?: boolean
+          'onUpdate:modelValue'?: (value: SwitchValue) => void
+          'onUpdate:checked'?: (checked: boolean) => void
+        };`
       if (ts.isFunctionDeclaration(node) && /^[A-Z]/.test(node.name.text)) {
         const generics = node.typeParameters
           ? '<' + node.typeParameters.map((p) => p.getText()).join(', ') + '>'

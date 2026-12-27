@@ -1,6 +1,8 @@
 // Short format strings for component-generated values. Never interpolate
 // raw records before resolving the translation key.
 export const phrases: Readonly<Record<string, string>> = {
+  '请至少选择 {count} 项。': 'Select at least {count}.',
+  '请最多选择 {count} 项。': 'Select no more than {count}.',
   行: 'Row',
   列: 'Column',
   合计: 'Sum',
@@ -107,6 +109,13 @@ export const phrases: Readonly<Record<string, string>> = {
   '第 {page} 页': 'Page {page}',
   '向前 {count} 页': 'Back {count} pages',
   '向后 {count} 页': 'Forward {count} pages',
+  '{start}–{end}，共 {total} 条': '{start}–{end} of {total}',
+  每页条数: 'Rows per page',
+  每页: 'Per page',
+  '每页 {count} 条': '{count} per page',
+  跳转到页码: 'Page number',
+  跳到指定页: 'Go to page',
+  正在检查步骤: 'Checking step',
   '已选 {count} 天': '{count} days selected',
   '{count} 天': '{count} days',
   '已选 {count} 项': 'Selected: {count}',

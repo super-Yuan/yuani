@@ -19,6 +19,7 @@ for (const name of [
   "config.css",
   "responsive.css",
   "primitives.css",
+  "card.css",
   "choice.css",
   "date-picker.css",
   "overlay.css",

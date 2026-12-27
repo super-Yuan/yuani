@@ -10,6 +10,7 @@
 .yuani-check-group[hidden] {
   display: none;
 }
+.yuani-check-group[data-readonly] label { cursor: default; }
 .yuani-check-summary,
 .yuani-check-summary label,
 .yuani-check-item,

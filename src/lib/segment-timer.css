@@ -1,5 +1,7 @@
 .yuani-segmented {
   --yuani-segment-x: 0px;
+  --yuani-segment-y: 0px;
+  --yuani-segment-height: 0px;
   --yuani-segment-width: 0px;
   position: relative;
   isolation: isolate;
@@ -85,6 +87,38 @@
   outline: 2px solid var(--yuani-primary);
   outline-offset: 1px;
 }
+.yuani-segmented[aria-orientation='vertical'] {
+  flex-direction: column;
+  overflow-y: auto;
+  max-height: 100%;
+}
+.yuani-segmented[aria-orientation='vertical'] > button {
+  flex: none;
+  justify-content: flex-start;
+}
+.yuani-segmented[aria-orientation='vertical'][data-ready]::before {
+  transform: translate(var(--yuani-segment-x), var(--yuani-segment-y));
+  height: var(--yuani-segment-height);
+  inset-block: 0 auto;
+}
+.yuani-segmented[data-shape='round']:not([aria-orientation='vertical']),
+.yuani-segmented[data-shape='round'] > button,
+.yuani-segmented[data-shape='round']::before { border-radius: 999px; }
+.yuani-segmented[data-size='small'] > button { min-height: 26px; font-size: 12px; padding: 3px 9px; }
+.yuani-segmented[data-size='large'] > button { min-height: 42px; font-size: var(--yuani-text-md); padding: 8px 16px; }
+.yuani-segmented[aria-readonly=true] > button:enabled { cursor: default; }
+.yuani-segmented[aria-busy=true] > button { cursor: progress; }
+.yuani-segmented[aria-busy=true] > button[aria-checked=true]::after {
+  content: '';
+  width: .85em;
+  height: .85em;
+  border: 2px solid currentColor;
+  border-inline-end-color: transparent;
+  border-radius: 50%;
+}
+@media (pointer: coarse) {
+  .yuani-segmented[data-size] > button { min-height: 44px; }
+}
 .yuani-countdown {
   display: inline-flex;
   position: relative;
@@ -112,7 +146,8 @@
   .yuani-segmented[data-ready]::before {
     transition:
       transform var(--yuani-duration-slow) var(--yuani-ease-out),
-      width var(--yuani-duration-base) var(--yuani-ease-out);
+      width var(--yuani-duration-base) var(--yuani-ease-out),
+      height var(--yuani-duration-base) var(--yuani-ease-out);
   }
   .yuani-segmented > button {
     transition:
@@ -120,7 +155,11 @@
       background-color var(--yuani-duration-fast),
       scale var(--yuani-duration-base) var(--yuani-ease-out);
   }
-  .yuani-segmented > button:enabled:active {
+  .yuani-segmented[aria-busy=true] > button[aria-checked=true]::after {
+    animation: yuani-segment-spin .8s linear infinite;
+  }
+  @keyframes yuani-segment-spin { to { rotate: 360deg; } }
+  .yuani-segmented:not([aria-readonly=true], [aria-busy=true]) > button:enabled:active {
     scale: 0.95;
   }
   .yuani-countdown-cell > span {

@@ -184,7 +184,7 @@ export const allTopics: { title: string; entries: UiTopic[] }[] = [
       {
         "id": "Card",
         "label": "卡片",
-        "keywords": "容器"
+        "keywords": "容器 封面 标题 操作区 加载 骨架 卡片悬浮"
       },
       {
         "id": "Motion",
@@ -839,7 +839,7 @@ export const allTopics: { title: string; entries: UiTopic[] }[] = [
       {
         "id": "Switch",
         "label": "开关",
-        "keywords": "启用 停用 切换 状态 表单 toggle"
+        "keywords": "启用 停用 切换 状态 表单 只读 开关文字 图标 加载 异步确认 拦截 业务值映射 toggle switch loading beforeChange"
       },
       {
         "id": "Slider",
@@ -1254,7 +1254,7 @@ export const allTopics: { title: string; entries: UiTopic[] }[] = [
       {
         "id": "Collapse",
         "label": "折叠面板",
-        "keywords": "折叠框 展开 收起 手风琴 accordion 问答"
+        "keywords": "折叠框 展开 收起 手风琴 accordion 问答 分区 懒渲染 保留草稿"
       },
       {
         "id": "EventTimeline",

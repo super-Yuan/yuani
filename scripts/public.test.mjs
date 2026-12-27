@@ -16,6 +16,35 @@ const vue = JSON.parse(read('dist/vue-sdk/yuani.catalog.json'))
 const paths = docs => docs.flatMap(c => c.cases.map(d => d.path))
 const leaves = dir => readdirSync(dir).filter(x => x.endsWith('.js')).sort()
 
+test('React and Vue render the same basic control states without a browser', async () => {
+  const { createElement } = await import('react')
+  const { renderToStaticMarkup } = await import('react-dom/server')
+  const { h } = await import('vue')
+  const { renderToString } = await import('vue/server-renderer')
+  for (const target of ['sdk', 'vue-sdk']) {
+    const components = await import('../dist/' + target + '/lib/Primitives.js')
+    const render = (key, attrs) => target === 'sdk'
+      ? renderToStaticMarkup(createElement(components[key], attrs))
+      : renderToString(h(components[key], attrs))
+    const invite = await render('Button', { loading: true, loadingText: 'Saving', size: 'large', variant: 'soft' })
+    assert.match(invite, /disabled/)
+    assert.match(invite, /Saving/)
+    assert.match(invite, /yuani-button--soft/)
+    assert.match(await render('Switch', { checked: true, checkedValue: 'paid', name: 'verified', readOnly: true }), /value="paid"/)
+    assert.match(await render('Checkbox', { indeterminate: true }), /aria-checked="mixed"/)
+    assert.match(await render('Radio', { size: 'small', readOnly: true }), /aria-readonly="true"/)
+    const segment = await render('Segmented', { orientation: 'vertical', options: ['a','b'], defaultValue: 'b', name: 'lens' })
+    assert.match(segment, /aria-orientation="vertical"/)
+    assert.match(segment, /value="b"/)
+    assert.match(await render('Card', { header: 'Report', loading: true }), /yuani-card-skeleton/)
+    const folded = await render('Collapse', { lazy: true, items: [{ value: 'a', title: 'Summary', content: 'deferred' }] })
+    assert.match(folded, /Summary/)
+    assert.doesNotMatch(folded, /deferred/)
+    assert.match(await render('Pagination', { total: 92, showQuickJumper: true }), /yuani-page-editor/)
+    assert.match(await render('Steps', { navigable: true, items: [{ title: 'Review' }] }), /<button/)
+  }
+})
+
 test('welcome, README and llms.txt share all registry and archive commands', () => {
   const docs = [read('README.md'), read('llms.txt')]
   assert.deepEqual(managers, ['npm', 'pnpm', 'yarn', 'bun'])

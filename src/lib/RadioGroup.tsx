@@ -19,7 +19,9 @@ export type RadioGroupProps = Omit<
   defaultValue?: string
   onChange?: (value: string) => void
   direction?: 'horizontal' | 'vertical'
-  variant?: 'default' | 'card'
+  variant?: 'default' | 'card' | 'button'
+  readOnly?: boolean
+  size?: 'small' | 'medium' | 'large'
   disabled?: boolean
   required?: boolean
   name?: string
@@ -33,6 +35,10 @@ export function RadioGroup({
   onChange,
   direction = 'horizontal',
   variant = 'default',
+  readOnly,
+  size,
+  color,
+  style,
   disabled = false,
   required = false,
   name,
@@ -50,12 +56,14 @@ export function RadioGroup({
   useLayoutEffect(() => {
     const owner = group.current?.querySelector('input')?.form
     function reset(event: Event) {
-      if (!event.defaultPrevented) update(defaultValue)
+      queueMicrotask(() => {
+        if (!event.defaultPrevented && value === undefined && group.current) update(defaultValue)
+      })
     }
     // The form's onReset may rerender and replace this listener before bubbling.
     owner?.addEventListener('reset', reset, true)
     return () => owner?.removeEventListener('reset', reset, true)
-  }, [form, defaultValue, rows.length])
+  }, [form, defaultValue, value, rows.length])
 
   return (
     <div
@@ -65,6 +73,20 @@ export function RadioGroup({
       aria-orientation={direction}
       aria-disabled={disabled || undefined}
       aria-required={required || undefined}
+      aria-readonly={readOnly || undefined}
+      data-size={size}
+      style={color ? { ...style, '--yuani-choice-color': color } as typeof style : style}
+      onKeyDown={event => {
+        props.onKeyDown?.(event)
+        if (readOnly || event.defaultPrevented || disabled || event.metaKey || event.ctrlKey || event.altKey ||
+          (event.key !== 'Home' && event.key !== 'End')) return
+        const options = event.currentTarget.querySelectorAll<HTMLInputElement>('input[type="radio"]:enabled')
+        const option = options[event.key === 'Home' ? 0 : options.length - 1]
+        if (!option) return
+        event.preventDefault()
+        option.focus()
+        if (!option.checked) option.click()
+      }}
       className={['yuani-radio-group', className].filter(Boolean).join(' ')}
       data-direction={direction}
       data-variant={variant}
@@ -78,6 +100,9 @@ export function RadioGroup({
               name={name || uid}
               form={form}
               value={item.value}
+              size={size}
+              color={color}
+              readOnly={readOnly}
               disabled={disabled || item.disabled}
               required={required}
               aria-label={item.label ?? item.value}

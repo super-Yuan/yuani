@@ -7,11 +7,18 @@ import {
   type CSSProperties,
   type KeyboardEvent,
 } from 'react'
-import { ChevronLeft, ChevronRight, ChevronsLeft, ChevronsRight, Ellipsis } from 'lucide-react'
+import { ArrowRight, ChevronLeft, ChevronRight, ChevronsLeft, ChevronsRight, Ellipsis } from 'lucide-react'
 
 export type PaginationProps = Omit<ComponentPropsWithRef<'div'>, 'onChange' | 'children'> & {
   total: number
   pageSize?: number
+  defaultPageSize?: number
+  pageSizeOptions?: readonly number[]
+  onPageSizeChange?: (size: number, page: number) => void
+  showTotal?: boolean
+  showQuickJumper?: boolean
+  hideOnSinglePage?: boolean
+  size?: 'small' | 'medium' | 'large'
   page?: number
   defaultPage?: number
   onChange?: (page: number) => void
@@ -27,12 +34,19 @@ function pageRange(page: number, count: number): (number | 'back' | 'forward')[]
 }
 
 function integer(value: number) {
-  return Number.isFinite(value) ? Math.max(1, Math.trunc(value)) : 1
+  return Number.isFinite(value) ? Math.min(Number.MAX_SAFE_INTEGER, Math.max(1, Math.trunc(value))) : 1
 }
 
 export function Pagination({
   total,
-  pageSize = 10,
+  pageSize,
+  defaultPageSize = 10,
+  pageSizeOptions,
+  onPageSizeChange,
+  showTotal,
+  showQuickJumper,
+  hideOnSinglePage,
+  size = 'medium',
   page,
   defaultPage = 1,
   onChange,
@@ -43,23 +57,49 @@ export function Pagination({
   ...props
 }: PaginationProps) {
   const { t } = useYuaniLocale()
-  const count = Math.ceil(integer(total) / integer(pageSize))
+  const records = Number.isFinite(total) && total >= 1 ? integer(total) : 0
+  const [localSize, setLocalSize] = useState(defaultPageSize)
+  const limit = integer(pageSize ?? localSize)
+  const sizes = (pageSizeOptions ?? []).filter(n => Number.isSafeInteger(n) && n > 0)
+  const options = sizes.length ? [...new Set([...sizes, limit])].sort((a, b) => a - b) : []
+  const count = Math.max(1, Math.ceil(records / limit))
   const [local, setLocal] = useState(defaultPage)
+  const [draft, setDraft] = useState('')
   const current = Math.min(count, integer(page ?? local))
   const pages = pageRange(current, count)
   const controls = useRef<HTMLDivElement>(null)
   const pendingFocus = useRef<number>(0)
+  const hidden = hideOnSinglePage && count <= 1
 
   useLayoutEffect(() => {
     if (page === undefined && local !== current) setLocal(current)
-    if (pendingFocus.current === current && !disabled) {
-      const list = controls.current!
+    setDraft('')
+    if (pendingFocus.current === current && !disabled && controls.current) {
+      const list = controls.current
       const selected = list.querySelector<HTMLButtonElement>('[aria-current="page"]')!
       const target = selected.offsetWidth ? selected : list.querySelector<HTMLElement>('[role="status"]')!
       target.focus({ preventScroll: true })
     }
     pendingFocus.current = 0
-  }, [page, local, current, disabled])
+  }, [page, local, current, disabled, count, limit, showQuickJumper, hidden])
+
+  if (hidden) return null
+
+  function resize(next: number) {
+    if (next === limit || disabled) return
+    // Keep the first visible record in the new range, including on a partial last page.
+    const target = Math.floor(((current - 1) * limit) / next) + 1
+    if (pageSize === undefined) setLocalSize(next)
+    if (page === undefined) setLocal(target)
+    onPageSizeChange?.(next, target)
+    if (target !== current) onChange?.(target)
+  }
+
+  function jumpToPage() {
+    if (disabled || !draft) return
+    setDraft('')
+    go(Number(draft), false)
+  }
 
   function go(next: number, focus = true) {
     const target = Math.min(count, Math.max(1, next))
@@ -100,8 +140,16 @@ export function Pagination({
       aria-label={label ?? t('分页')}
       data-compact={compact || count > 9999 || undefined}
       data-wide={count > 999 || undefined}
+      data-size={size}
       aria-disabled={disabled || undefined}
     >
+      {showTotal && (
+        <span className="yuani-page-total">
+          {t('{start}–{end}，共 {total} 条', {
+            start: records ? (current - 1) * limit + 1 : 0, end: Math.min(current * limit, records), total: records,
+          })}
+        </span>
+      )}
       <div className="yuani-pagination-controls" ref={controls} onKeyDown={navigate}>
         <button
           type="button"
@@ -159,6 +207,49 @@ export function Pagination({
           <ChevronRight size={17} aria-hidden />
         </button>
       </div>
+      {options.length > 0 && (
+        <div className="yuani-page-sizes" role="group" aria-label={t('每页条数')}>
+          <span>{t('每页')}</span>
+          {options.map(option => (
+            <button type="button" key={option} disabled={disabled} aria-pressed={option === limit}
+              aria-label={t('每页 {count} 条', { count: option })} onClick={() => resize(option)}>
+              {option}
+            </button>
+          ))}
+        </div>
+      )}
+      {showQuickJumper && (
+        <div className="yuani-page-editor">
+          <input
+            type="text"
+            inputMode="numeric"
+            aria-label={t('跳转到页码')}
+            placeholder={String(current)}
+            maxLength={16}
+            disabled={disabled || count < 2}
+            value={draft}
+            onChange={event => {
+              const digits = event.currentTarget.value.replace(/[^0-9]/g, '')
+              event.currentTarget.value = digits
+              setDraft(digits)
+            }}
+            onKeyDown={event => {
+              if (event.nativeEvent?.isComposing) return
+              if (event.key === 'Enter') {
+                event.preventDefault()
+                jumpToPage()
+              } else if (event.key === 'Escape' && draft) {
+                event.preventDefault()
+                event.stopPropagation()
+                setDraft('')
+              }
+            }}
+          />
+          <button type="button" aria-label={t('跳到指定页')} disabled={disabled || count < 2 || !draft} onClick={jumpToPage}>
+            <ArrowRight size={15} aria-hidden />
+          </button>
+        </div>
+      )}
     </div>
   )
 }

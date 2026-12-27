@@ -9,9 +9,19 @@
   font: var(--yuani-text-md) / 1.5 var(--yuani-font);
   overflow-wrap: anywhere;
 }
-.yuani-collapse:empty {
+.yuani-collapse:empty, .yuani-collapse[data-border='none'] {
   border: 0;
 }
+.yuani-collapse[data-arrow='start'] > .yuani-collapse-item > h3 > .yuani-collapse-button > svg {
+  order: -1;
+}
+.yuani-collapse-extra {
+  color: var(--yuani-muted);
+  font-size: var(--yuani-text-sm);
+  max-width: 44%;
+  overflow-wrap: anywhere;
+}
+.yuani-collapse-button[aria-disabled='true'] { cursor: default; }
 .yuani-collapse-item + .yuani-collapse-item {
   border-top: 1px solid var(--yuani-border);
 }
@@ -70,12 +80,12 @@
   outline-offset: -3px;
 }
 @media (hover: hover) {
-  .yuani-collapse-button:enabled:hover {
+  .yuani-collapse-button:enabled:not([aria-disabled='true']):hover {
     background-color: var(--yuani-canvas);
     color: var(--yuani-primary);
   }
 }
-.yuani-collapse-button:enabled:active {
+.yuani-collapse-button:enabled:not([aria-disabled='true']):active {
   background-color: var(--yuani-primary-soft);
 }
 .yuani-collapse-panel {

@@ -8,7 +8,8 @@ function group(names, uses = '') {
   for (const name of names.split(' ')) dependencies.set(name, entries)
 }
 
-group('ConfigProvider Card Motion')
+group('ConfigProvider Motion')
+group('Card', 'card')
 group('ComponentBoundary', 'composition-plan')
 group('Button', 'ButtonGroup action-menu controlModes')
 group('Icon Link ButtonGroup', 'actions')

@@ -17,29 +17,26 @@
   display: none;
 }
 .yuani-radio {
+  --yuani-choice-color: var(--yuani-primary);
   place-items: center;
   width: 18px;
   height: 18px;
   background-color: var(--yuani-surface);
 }
-.yuani-switch {
-  width: 40px;
-  height: 24px;
-  justify-items: start;
-  background-color: var(--yuani-control-border);
-  padding: 2px;
+.yuani-radio[data-size='small'] { width: 15px; height: 15px; }
+.yuani-radio[data-size='large'] { width: 22px; height: 22px; }
+.yuani-radio[data-size='small']::after { width: 7px; height: 7px; }
+.yuani-radio[data-size='large']::after { width: 10px; height: 10px; }
+.yuani-radio[aria-readonly='true'] { cursor: default; }
+.yuani-radio:checked {
+  background-color: var(--yuani-choice-color);
+  border-color: var(--yuani-choice-color);
 }
-:is(.yuani-radio, .yuani-switch):checked {
-  background-color: var(--yuani-primary);
-  border-color: var(--yuani-primary);
-}
-:is(.yuani-radio, .yuani-switch)::after {
+.yuani-radio::after {
   content: '';
   display: block;
   background-color: var(--yuani-on-primary);
   border-radius: 50%;
-}
-.yuani-radio::after {
   width: 8px;
   height: 8px;
   opacity: 0;
@@ -49,23 +46,103 @@
   opacity: 1;
   scale: 1;
 }
-.yuani-switch::after {
-  width: 18px;
-  height: 18px;
-  box-shadow: 0 1px 3px #172b502e;
+
+:is(.yuani-switch, .yuani-switch-wrap) {
+  --ys-height: 24px;
+  --ys-min: 40px;
+  --ys-text-size: 12px;
+  --ys-thumb: calc(var(--ys-height) - 6px);
+  position: relative;
+  width: max(var(--ys-min), var(--ys-width, 0px));
+  height: var(--ys-height);
 }
-.yuani-switch:checked::after {
-  translate: 16px 0;
+:is(.yuani-switch, .yuani-switch-wrap)[data-size='small'] {
+  --ys-height: 20px;
+  --ys-min: 34px;
+  --ys-text-size: 11px;
 }
-.yuani-switch:dir(rtl):checked::after {
-  translate: -16px 0;
+:is(.yuani-switch, .yuani-switch-wrap)[data-size='large'] {
+  --ys-height: 30px;
+  --ys-min: 52px;
+  --ys-text-size: 14px;
 }
+.yuani-switch {
+  background-color: var(--ys-off, var(--yuani-control-border));
+  border: 0;
+}
+.yuani-switch:checked { background-color: var(--ys-on, var(--yuani-primary)); }
+.yuani-switch-wrap:not([hidden]) {
+  display: inline-grid;
+  vertical-align: middle;
+  flex: none;
+  min-width: max-content;
+  align-items: center;
+  isolation: isolate;
+}
+.yuani-switch-wrap > .yuani-switch, .yuani-switch-art {
+  grid-area: 1 / 1;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+}
+.yuani-switch-art {
+  display: grid;
+  align-items: center;
+  position: relative;
+  pointer-events: none;
+  user-select: none;
+  font: 600 var(--ys-text-size)/1 var(--yuani-font, sans-serif);
+  color: #fff;
+}
+.yuani-switch-on, .yuani-switch-off {
+  grid-area: 1 / 1;
+  text-align: center;
+  white-space: nowrap;
+  padding-inline: 9px var(--ys-height);
+}
+.yuani-switch-off { padding-inline: var(--ys-height) 9px; }
+.yuani-switch:checked + .yuani-switch-art .yuani-switch-off,
+.yuani-switch:not(:checked) + .yuani-switch-art .yuani-switch-on { opacity: 0; visibility: hidden; }
+.yuani-switch::after, .yuani-switch-thumb {
+  content: '';
+  position: absolute;
+  display: grid;
+  place-items: center;
+  inset-block-start: 3px;
+  inset-inline-start: 3px;
+  width: var(--ys-thumb);
+  height: var(--ys-thumb);
+  box-sizing: border-box;
+  color: var(--ys-off, var(--yuani-muted));
+  background: #fff;
+  border-radius: 50%;
+  box-shadow: 0 1px 3px #172b5038, 0 0 0 1px #172b5008;
+}
+.yuani-switch-wrap > .yuani-switch::after { display: none; }
+.yuani-switch-thumb svg {
+  display: block;
+  height: 70%;
+  width: 70%;
+  color: inherit;
+}
+.yuani-switch:checked::after, .yuani-switch:checked + .yuani-switch-art .yuani-switch-thumb {
+  inset-inline-start: calc(100% - var(--ys-thumb) - 3px);
+  color: var(--ys-on, var(--yuani-primary));
+}
+.yuani-switch[aria-readonly='true'] { cursor: default; }
+.yuani-switch[aria-busy='true'] { cursor: progress; }
+.yuani-switch[aria-busy='true']::after,
+.yuani-switch[aria-busy='true'] + .yuani-switch-art .yuani-switch-thumb {
+  background: radial-gradient(circle, #fff 27%, transparent 30% 45%, #fff 48%),
+    conic-gradient(currentColor 65%, transparent 0) #fff;
+}
+.yuani-switch:disabled + .yuani-switch-art { opacity: .65; }
 @media (hover: hover) {
-  :is(.yuani-radio, .yuani-switch):enabled:hover {
+  :is(.yuani-radio, .yuani-switch):enabled:not([aria-readonly=true], [aria-disabled=true]):hover {
     box-shadow: 0 0 0 4px color-mix(in srgb, var(--yuani-primary) 9%, transparent);
   }
-  .yuani-radio:enabled:hover {
-    border-color: var(--yuani-primary);
+  .yuani-radio:enabled:not([aria-readonly='true']):hover {
+    border-color: var(--yuani-choice-color);
   }
 }
 :is(.yuani-radio, .yuani-switch):focus-visible {
@@ -84,24 +161,37 @@
     transition: var(--yuani-duration-base) var(--yuani-ease-out);
     transition-property: border-color, background-color, box-shadow, opacity, scale;
   }
-  .yuani-switch::after {
+  .yuani-switch::after, .yuani-switch-thumb {
     transition:
-      translate var(--yuani-duration-base) cubic-bezier(0.18, 0.88, 0.28, 1.08),
-      scale var(--yuani-duration-fast) var(--yuani-ease-out);
+      inset-inline-start var(--yuani-duration-base, 220ms) cubic-bezier(.23,.9,.25,1.08),
+      scale var(--yuani-duration-fast, 130ms) var(--yuani-ease-out, ease-out);
   }
-  .yuani-switch:enabled:active::after {
-    scale: 1.14 0.92;
+  .yuani-switch-on, .yuani-switch-off {
+    transition: opacity 150ms ease, visibility 150ms;
   }
+  .yuani-switch-thumb > svg { animation: yuani-switch-enter 210ms ease-out; }
+  .yuani-switch[aria-busy='true']::after,
+  .yuani-switch[aria-busy='true'] + .yuani-switch-art .yuani-switch-thumb {
+    animation: yuani-switch-spin .86s linear infinite;
+  }
+  .yuani-switch:enabled:not([aria-disabled=true],[aria-readonly=true]):active::after,
+  .yuani-switch:enabled:not([aria-disabled=true],[aria-readonly=true]):active + .yuani-switch-art .yuani-switch-thumb {
+    scale: 1.14 .92;
+  }
+  @keyframes yuani-switch-spin { to { rotate: 360deg; } }
+  @keyframes yuani-switch-enter { from { scale: .54; opacity: 0; } }
   .yuani-radio::after {
     transition:
       scale var(--yuani-duration-base) cubic-bezier(0.2, 0.82, 0.3, 1.45),
       opacity var(--yuani-duration-fast);
   }
-  .yuani-radio:enabled:active {
+  .yuani-radio:enabled:not([aria-readonly='true']):active {
     scale: 0.9;
   }
 }
 @media (forced-colors: active) {
+  .yuani-switch-art { display: none; }
+  .yuani-switch-wrap:not([hidden]) { width: 18px; min-width: 0; }
   :is(.yuani-radio, .yuani-switch) {
     appearance: auto;
     width: 18px;

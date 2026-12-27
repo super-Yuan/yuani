@@ -7,6 +7,7 @@ import {
   type ComponentPropsWithRef,
 } from 'react'
 import { Checkbox } from './Elements.tsx'
+import { useYuaniLocale } from './localeContext.ts'
 import { choices, type MultiSelectOption } from './MultiSelect.tsx'
 
 export type CheckboxGroupOption = MultiSelectOption
@@ -18,7 +19,11 @@ export type CheckboxGroupProps = Omit<
   value?: readonly string[]
   defaultValue?: readonly string[]
   onChange?: (values: string[]) => void
+  minCount?: number
   maxCount?: number
+  required?: boolean
+  readOnly?: boolean
+  size?: 'small' | 'medium' | 'large'
   checkAll?: boolean
   direction?: 'horizontal' | 'vertical'
   disabled?: boolean
@@ -31,7 +36,12 @@ export function CheckboxGroup({
   value,
   defaultValue = [],
   onChange,
+  minCount = 0,
   maxCount,
+  required,
+  readOnly,
+  color,
+  size,
   checkAll = false,
   direction = 'horizontal',
   disabled = false,
@@ -43,9 +53,10 @@ export function CheckboxGroup({
 }: CheckboxGroupProps) {
   const uid = useId()
   const group = useRef<HTMLDivElement>(null)
-  const master = useRef<HTMLInputElement>(null)
+  const { t } = useYuaniLocale()
   useImperativeHandle(ref, () => group.current!, [])
   const [local, update] = useState(defaultValue)
+  const [validated, setValidated] = useState(false)
   const rows = choices(options)
   const selected = new Set(value ?? local)
   const active = rows.filter((item) => selected.has(item.value))
@@ -55,22 +66,35 @@ export function CheckboxGroup({
   const maximum =
     maxCount !== undefined && Number.isFinite(maxCount) ? Math.max(0, Math.floor(maxCount)) : Infinity
   const full = active.length >= maximum
+  const minimum = Math.max(required ? 1 : 0, Number.isFinite(minCount) ? Math.floor(minCount) : 0)
+  const invalid = active.length < minimum || active.length > maximum
   const all = available.length > 0 && count === available.length
   const mixed = !all && count > 0
   const overLimit = available.length + fixed.length > maximum
 
   useLayoutEffect(() => {
-    if (master.current) master.current.indeterminate = mixed
-  })
+    // Attach one group-level validation error to a focusable choice, not
+    // required to every checkbox (which would force selection of all items).
+    const node = group.current?.querySelector<HTMLInputElement>('.yuani-check-item input[type="checkbox"]:enabled')
+    if (!node || disabled || readOnly || !invalid) return
+    node.setCustomValidity(active.length < minimum
+      ? t('请至少选择 {count} 项。', { count: minimum })
+      : t('请最多选择 {count} 项。', { count: maximum }))
+    return () => node.setCustomValidity('')
+  }, [minimum, maximum, active.length, invalid, options, disabled, readOnly, t])
   useLayoutEffect(() => {
     const owner = group.current?.querySelector('input')?.form
     function reset(event: Event) {
-      if (!event.defaultPrevented) update(defaultValue)
+      queueMicrotask(() => {
+        if (event.defaultPrevented || !group.current) return
+        setValidated(false)
+        if (value === undefined) update(defaultValue)
+      })
     }
     // The form's onReset may rerender and replace this listener before bubbling.
     owner?.addEventListener('reset', reset, true)
     return () => owner?.removeEventListener('reset', reset, true)
-  }, [form, defaultValue, rows.length])
+  }, [form, defaultValue, value, rows.length])
 
   function commit(next: Set<string>) {
     const values = rows.filter((item) => next.has(item.value)).map((item) => item.value)
@@ -83,22 +107,26 @@ export function CheckboxGroup({
       ref={group}
       role="group"
       aria-disabled={disabled || undefined}
+      aria-invalid={props['aria-invalid'] ?? (validated && invalid && !readOnly && !disabled || undefined)}
       className={['yuani-check-group', className].filter(Boolean).join(' ')}
       data-direction={direction}
+      data-readonly={readOnly || undefined}
     >
       {checkAll && (
         <div className="yuani-check-summary">
           <label>
             <Checkbox
-              ref={master}
+              indeterminate={mixed}
+              size={size}
+              color={color}
+              readOnly={readOnly}
               form={form}
               disabled={disabled || !available.length || (!all && overLimit)}
               aria-checked={mixed ? 'mixed' : all}
               aria-invalid={props['aria-invalid']}
               aria-describedby={props['aria-describedby']}
               checked={all}
-              onChange={(e) => {
-                e.currentTarget.indeterminate = mixed
+              onChange={() => {
                 const next = new Set(selected)
                 available.forEach((item) => {
                   if (all) next.delete(item.value)
@@ -128,10 +156,14 @@ export function CheckboxGroup({
             >
               <Checkbox
                 disabled={locked}
+                size={size}
+                color={color}
+                readOnly={readOnly}
                 name={name}
                 form={form}
                 value={item.value}
                 aria-label={item.label ?? item.value}
+                onInvalid={() => setValidated(true)}
                 aria-invalid={props['aria-invalid']}
                 aria-describedby={[hint, props['aria-describedby']].filter(Boolean).join(' ') || undefined}
                 checked={checked}

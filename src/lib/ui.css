@@ -2,6 +2,7 @@
 @import './config.css';
 @import './responsive.css';
 @import './primitives.css';
+@import './card.css';
 @import './choice.css';
 @import './date-picker.css';
 @import './overlay.css';
