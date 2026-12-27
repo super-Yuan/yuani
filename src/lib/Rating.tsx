@@ -3,6 +3,8 @@ import {
   useRef,
   useState,
   type ComponentPropsWithRef,
+  type CSSProperties,
+  type ReactNode,
   type KeyboardEvent,
   type MouseEvent,
 } from 'react'
@@ -35,6 +37,14 @@ type StarRatingProps = SharedRatingProps & {
   onChange?: (value: number) => void
   count?: number
   allowHalf?: boolean
+  precision?: 1 | 0.5 | 0.25
+  renderIcon?: (index: number, filled: boolean) => ReactNode
+  color?: string | ((score: number) => string)
+  size?: 'small' | 'medium' | 'large'
+  texts?: readonly string[]
+  showText?: boolean
+  showScore?: boolean
+  onHoverChange?: (score: number | null) => void
 }
 
 type SurveyRatingProps = SharedRatingProps & {
@@ -94,6 +104,15 @@ function StarRating({
   onChange,
   count = 5,
   allowHalf = false,
+  precision,
+  renderIcon,
+  color,
+  style,
+  size = 'medium',
+  texts = sentiments,
+  showText = false,
+  showScore = false,
+  onHoverChange,
   clearable = true,
   disabled = false,
   readOnly = false,
@@ -105,18 +124,26 @@ function StarRating({
 }: StarRatingProps) {
   const { field, raw, preview, highlight, change } = useRating(value, defaultValue, form, onChange)
   const total = Number.isFinite(count) ? Math.max(1, Math.min(10, Math.trunc(count))) : 5
-  const step = allowHalf ? 0.5 : 1
+  const step = precision ?? (allowHalf ? 0.5 : 1)
   const current = Number.isFinite(raw) ? Math.max(0, Math.min(total, Math.round(raw / step) * step)) : 0
   const locked = disabled || readOnly
   const amount = locked ? current : (preview ?? current)
+  const accent = typeof color === 'function' ? color(amount) : color
+  const caption = (score: number) => texts[Math.ceil(score) - 1] ?? ''
   const minimum = clearable || current === 0 ? 0 : step
 
   useLayoutEffect(() => {
     highlight(undefined)
-  }, [total, allowHalf, locked])
+  }, [total, step, locked])
+
+  function hover(next?: number) {
+    if (next === preview) return
+    highlight(next)
+    onHoverChange?.(next ?? null)
+  }
 
   function commit(next: number) {
-    highlight(undefined)
+    hover()
     if (locked || next === current) return
     change(next)
   }
@@ -155,17 +182,19 @@ function StarRating({
     commit(Math.min(total, Math.max(minimum, next)))
   }
   function fromPoint(e: MouseEvent<HTMLSpanElement>, index: number) {
-    if (!allowHalf) return index + 1
+    if (step === 1) return index + 1
     const star = e.currentTarget
     const bounds = star.getBoundingClientRect()
     const distance = star.matches(':dir(rtl)') ? bounds.right - e.clientX : e.clientX - bounds.left
-    return index + (distance < bounds.width / 2 ? 0.5 : 1)
+    return index + Math.min(1, Math.max(step, (Math.floor(distance / Math.max(1, bounds.width) / step) + 1) * step))
   }
 
   return (
     <span
       {...props}
       role="slider"
+      data-size={size}
+      style={accent ? ({ ...style, '--yr-accent': accent } as CSSProperties) : style}
       tabIndex={locked ? undefined : 0}
       className={['yuani-rating', className].filter(Boolean).join(' ')}
       aria-disabled={disabled || undefined}
@@ -174,12 +203,12 @@ function StarRating({
       aria-valuemax={total}
       aria-valuenow={current}
       aria-valuetext={
-        description ?? (current === 0 ? '未评分' : current + ' 星，满分 ' + total + ' 星')
+        description ?? (current === 0 ? '未评分' : current + ' 星，满分 ' + total + ' 星' + (showText ? ' ' + caption(current) : ''))
       }
       onKeyDown={navigate}
-      onPointerLeave={() => highlight(undefined)}
-      onPointerCancel={() => highlight(undefined)}
-      onBlur={() => highlight(undefined)}
+      onPointerLeave={() => hover()}
+      onPointerCancel={() => hover()}
+      onBlur={() => hover()}
     >
       {Array.from({ length: total }, (_, index) => {
         const fill = amount - index
@@ -188,10 +217,10 @@ function StarRating({
             key={index}
             aria-hidden
             className="yuani-rating-star"
-            data-fill={fill >= 1 ? 'full' : fill > 0 ? 'half' : 'none'}
+            data-fill={fill >= 1 ? 'full' : fill === 0.75 ? 'three-quarters' : fill === 0.5 ? 'half' : fill === 0.25 ? 'quarter' : 'none'}
             data-preview={(preview !== undefined && Math.ceil(preview) === index + 1) || undefined}
             onPointerMove={(e) => {
-              if (!locked && e.pointerType !== 'touch') highlight(fromPoint(e, index))
+              if (!locked && e.pointerType !== 'touch') hover(fromPoint(e, index))
             }}
             onClick={(e) => {
               if (locked) return
@@ -199,11 +228,17 @@ function StarRating({
               commit(clearable && current === next ? 0 : next)
             }}
           >
-            <Star aria-hidden />
-            <Star aria-hidden />
+            {renderIcon ? <span className="yuani-rating-glyph">{renderIcon(index, false)}</span> : <Star aria-hidden />}
+            {renderIcon ? <span className="yuani-rating-glyph">{renderIcon(index, true)}</span> : <Star aria-hidden />}
           </span>
         )
       })}
+      {(showScore || showText) && (
+        <span className="yuani-rating-caption" aria-hidden>
+          {showScore && <b>{amount}</b>}
+          {showText && caption(amount)}
+        </span>
+      )}
       <input ref={field} type="hidden" name={name} form={form} disabled={disabled} value={current} />
     </span>
   )

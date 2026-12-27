@@ -16,6 +16,48 @@
 .yuani-time-panel::before {
   content: none;
 }
+.yuani-time-panel[data-shortcuts] {
+  height: 334px;
+  grid-template-rows: auto minmax(44px, 1fr) auto auto;
+}
+.yuani-time-panel.yuani-time-range-panel[data-shortcuts] {
+  height: 380px;
+  grid-template-rows: auto minmax(44px, 1fr) auto auto auto;
+}
+.yuani-time-shortcuts {
+  display: flex;
+  align-items: center;
+  min-width: 0;
+  padding: 6px var(--yuani-space-2);
+  gap: 6px;
+  overflow-x: auto;
+  overscroll-behavior-inline: contain;
+  scrollbar-width: thin;
+  border-top: 1px solid var(--yuani-border);
+}
+.yuani-time-panel .yuani-time-shortcuts button {
+  flex: 1 0 auto;
+  height: 32px;
+  white-space: nowrap;
+  padding-inline: 10px;
+  font-size: var(--yuani-text-xs);
+  background: var(--yuani-canvas);
+  border: 1px solid var(--yuani-border);
+}
+.yuani-time-panel .yuani-time-shortcuts button:is(:enabled:hover, [aria-pressed='true']) {
+  border-color: color-mix(in srgb, var(--yuani-primary) 40%, transparent);
+  background: var(--yuani-primary-soft);
+  color: var(--yuani-primary);
+}
+@media (max-width: 410px) {
+  .yuani-time-range-panel .yuani-time-column {
+    padding-inline: 3px;
+    font-size: var(--yuani-text-xs);
+  }
+  .yuani-time-range-panel .yuani-time-column::before {
+    inset-inline: 3px;
+  }
+}
 .yuani-time-caption {
   display: grid;
   grid-template-columns: 1fr auto 1fr;

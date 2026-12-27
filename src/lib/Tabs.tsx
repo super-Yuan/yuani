@@ -9,7 +9,8 @@ import {
   type ReactNode,
 } from 'react'
 
-import { Ellipsis, Plus, X } from 'lucide-react'
+import { Ellipsis, LoaderCircle, Plus, X } from 'lucide-react'
+import { useYuaniLocale } from './localeContext.ts'
 import { anchorPopover } from './popover.ts'
 
 export type TabItem = {
@@ -18,6 +19,8 @@ export type TabItem = {
   panel: ReactNode
   disabled?: boolean
   closable?: boolean
+  lazy?: boolean
+  destroyOnHidden?: boolean
 }
 
 export type TabsProps = Omit<
@@ -33,6 +36,12 @@ export type TabsProps = Omit<
   overflow?: 'scroll' | 'menu'
   closable?: boolean
   reorderable?: boolean
+  lazy?: boolean
+  destroyOnHidden?: boolean
+  activationMode?: 'automatic' | 'manual'
+  beforeChange?: (next: string, previous: string) => boolean | Promise<boolean>
+  beforeClose?: (value: string) => boolean | Promise<boolean>
+  onActionError?: (error: unknown, action: 'change' | 'close', value: string) => void
   onClose?: (value: string) => void
   onAdd?: () => void
   onReorder?: (items: TabItem[]) => void
@@ -48,6 +57,12 @@ export function Tabs({
   overflow = 'scroll',
   closable,
   reorderable,
+  lazy = false,
+  destroyOnHidden = false,
+  activationMode = 'automatic',
+  beforeChange,
+  beforeClose,
+  onActionError,
   onClose,
   onAdd,
   onReorder,
@@ -56,6 +71,7 @@ export function Tabs({
   'aria-labelledby': labelledBy,
   ...props
 }: TabsProps) {
+  const { t } = useYuaniLocale()
   const uid = useId()
   const list = useRef<HTMLDivElement>(null)
   const vertical = orientation === 'vertical'
@@ -73,6 +89,18 @@ export function Tabs({
   const index = selected >= 0 ? selected : (enabled[0] ?? -1)
   const current = items[index]?.value
   const previous = useRef(index)
+  const visited = useRef(new Set<string>())
+  const ticket = useRef(0)
+  const [pending, waitFor] = useState<string>()
+  const identity = JSON.stringify(items.map(item => [item.value, !!item.disabled, item.closable]))
+  useLayoutEffect(() => {
+    const keys = new Set(items.map(item => item.value))
+    for (const key of visited.current) if (!keys.has(key)) visited.current.delete(key)
+    if (current !== undefined) visited.current.add(current)
+    waitFor(undefined)
+    // Invalidate unfinished checks when the current tab or a target changes.
+    return () => { ticket.current++ }
+  }, [identity, current, closable])
 
   // The accent follows the actual label width, including icon, counter and font changes.
   useLayoutEffect(() => {
@@ -111,6 +139,7 @@ export function Tabs({
       bar.dataset.ready = ''
     }
     align()
+    if (typeof ResizeObserver === 'undefined') return
     const observer = new ResizeObserver(align)
     observer.observe(bar)
     tabs.forEach((tab) => observer.observe(tab))
@@ -123,7 +152,8 @@ export function Tabs({
     vertical,
     closable,
     overflow,
-    items.map((t) => t.value).join('|'),
+    identity,
+    !!onClose,
   ])
 
   useLayoutEffect(() => {
@@ -147,24 +177,53 @@ export function Tabs({
     previous.current = index
   }, [index])
 
+  function guard(action: 'change' | 'close', key: string, commit: () => void) {
+    if (pending !== undefined) return
+    const id = ++ticket.current
+    function failed(error: unknown) {
+      if (id !== ticket.current) return
+      waitFor(undefined)
+      onActionError?.(error, action, key)
+    }
+    let result: boolean | Promise<boolean> | undefined
+    try {
+      result = action === 'change' ? beforeChange?.(key, current) : beforeClose?.(key)
+    } catch (error) {
+      failed(error)
+      return
+    }
+    if (result === false) return
+    if (result === undefined || result === true) return commit()
+    waitFor(key)
+    Promise.resolve(result).then(allowed => {
+      if (id !== ticket.current) return
+      waitFor(undefined)
+      if (allowed) commit()
+    }, failed)
+  }
+  function select(key: string) {
+    if (value === undefined) setLocal(key)
+    onChange?.(key)
+  }
   function activate(i: number) {
     const tab = items[i]
     if (!tab || tab.disabled || tab.value === current) return
-    if (value === undefined) setLocal(tab.value)
-    onChange?.(tab.value)
+    guard('change', tab.value, () => select(tab.value))
   }
 
   function close(i: number) {
     const item = items[i]
     if (!onClose || item.disabled || !(item.closable ?? closable)) return
     const next = enabled.find((n) => n > i) ?? enabled.filter((n) => n < i).at(-1)
-    if (i === index && next !== undefined) activate(next)
-    onClose(item.value)
-    if (next !== undefined)
-      list.current
-        ?.querySelectorAll<HTMLButtonElement>(':scope > [role=tab]')
-        [i === index ? next : index]?.focus({ preventScroll: true })
-    else (add.current ?? more.current)?.focus()
+    guard('close', item.value, () => {
+      if (i === index && next !== undefined) select(items[next].value)
+      onClose(item.value)
+      if (next !== undefined)
+        list.current
+          ?.querySelectorAll<HTMLButtonElement>(':scope > [role=tab]')
+          [i === index ? next : index]?.focus({ preventScroll: true })
+      else (add.current ?? more.current)?.focus()
+    })
   }
   function move(from: number, to: number) {
     drag.current = undefined
@@ -224,8 +283,8 @@ export function Tabs({
     e.preventDefault()
     list
       .current!.querySelectorAll<HTMLButtonElement>(':scope > [role="tab"]')
-      [target].focus({ preventScroll: true })
-    activate(target)
+      [target].focus({ preventScroll: activationMode !== 'manual' && !beforeChange })
+    if (activationMode === 'automatic') activate(target)
   }
 
   return (
@@ -238,6 +297,7 @@ export function Tabs({
     >
       <div
         role="tablist"
+        aria-busy={pending !== undefined || undefined}
         aria-orientation={orientation}
         ref={list}
         className="yuani-tab-list"
@@ -275,7 +335,10 @@ export function Tabs({
               }}
               type="button"
               role="tab"
-              aria-keyshortcuts={onClose && !item.disabled && (item.closable ?? closable) ? 'Delete' : undefined}
+              aria-keyshortcuts={item.disabled ? undefined : [
+                onClose && (item.closable ?? closable) ? 'Delete' : '',
+                reorderable && onReorder ? (vertical ? 'Alt+ArrowUp Alt+ArrowDown' : 'Alt+ArrowLeft Alt+ArrowRight') : '',
+              ].filter(Boolean).join(' ') || undefined}
               id={uid + '-tab-' + i}
               aria-controls={uid + '-panel-' + i}
               aria-selected={index === i}
@@ -285,13 +348,14 @@ export function Tabs({
               onKeyDown={(e) => navigate(e, i)}
             >
               {item.label}
+              {pending === item.value && <LoaderCircle className="yuani-tab-busy" size={15} aria-hidden />}
             </button>
             {onClose && !item.disabled && (item.closable ?? closable) && (
               <button
                 type="button"
                 className="yuani-tab-close"
                 tabIndex={-1}
-                aria-label={'关闭 ' + (typeof item.label === 'string' ? item.label : '标签 ' + (i + 1))}
+                aria-label={t('关闭 {label}', { label: typeof item.label === 'string' ? item.label : t('标签 {index}', { index: i + 1 }) })}
                 onClick={() => close(i)}
               >
                 <X size={14} />
@@ -303,7 +367,7 @@ export function Tabs({
       {(onAdd || hasMenu) && (
         <div className="yuani-tab-tools">
           {onAdd && (
-            <button type="button" ref={add} aria-label="新增标签" onClick={() => onAdd()}>
+            <button type="button" ref={add} aria-label={t('新增标签')} onClick={() => onAdd()}>
               <Plus size={17} />
             </button>
           )}
@@ -313,7 +377,7 @@ export function Tabs({
                 type="button"
                 ref={more}
                 aria-haspopup="menu"
-                aria-label="更多标签"
+                aria-label={t('更多标签')}
                 aria-expanded={show}
                 onClick={() => setShow(!show)}
               >
@@ -321,7 +385,7 @@ export function Tabs({
               </button>
               <div
                 role="menu"
-                aria-label="全部标签"
+                aria-label={t('全部标签')}
                 ref={menu}
                 popover="manual"
                 className="yuani-tab-menu"
@@ -380,7 +444,8 @@ export function Tabs({
           hidden={i !== index}
           className="yuani-tab-panel"
         >
-          {item.panel}
+          {(i === index || (!(item.destroyOnHidden ?? destroyOnHidden) &&
+            (!(item.lazy ?? lazy) || visited.current.has(item.value)))) && item.panel}
         </div>
       ))}
     </div>

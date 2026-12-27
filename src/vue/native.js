@@ -22,6 +22,8 @@ const inputNames = {
   onMousedown: 'onMouseDown',
 }
 const flags = new Set([
+  'allowBranch', 'previewable', 'destroyOnHidden', 'columnPinning', 'manualFiltering',
+  'showStops', 'showTooltip', 'allowHalf', 'showText', 'showScore',
   'allowCustom',
   'paused',
   'streaming',

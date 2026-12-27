@@ -17,7 +17,7 @@ jobs:
       - run: npm test
   release:
     needs: verify
-    if: github.event_name == 'push' && github.repository == 'super-Yuan/yuani' && github.ref == 'refs/tags/v1.13.1'
+    if: github.event_name == 'push' && github.repository == 'super-Yuan/yuani' && github.ref == 'refs/tags/v1.14.0'
     runs-on: ubuntu-latest
     timeout-minutes: 5
     permissions:
@@ -27,11 +27,11 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          curl -fsS --retry 4 --retry-all-errors https://registry.npmjs.org/yuani-react/-/yuani-react-1.13.1.tgz -o yuani.tgz
-          curl -fsS --retry 4 --retry-all-errors https://registry.npmjs.org/yuani-vue/-/yuani-vue-1.13.1.tgz -o yuani-vue.tgz
+          curl -fsS --retry 4 --retry-all-errors https://registry.npmjs.org/yuani-react/-/yuani-react-1.14.0.tgz -o yuani.tgz
+          curl -fsS --retry 4 --retry-all-errors https://registry.npmjs.org/yuani-vue/-/yuani-vue-1.14.0.tgz -o yuani-vue.tgz
           sha256sum -c <<'SUMS'
-          cd039dd416ebc368ceb78d893921321a62553578046cb3cfb85ed912b9ed19d4  yuani.tgz
-          d98fd76cbea06f338f682b94491da3658a14d6f30f8c4fefb594a346585f79eb  yuani-vue.tgz
+          9b9c9541fad1510d75a6071c280c47973d669ce842f5e432870d8c8aabf16110  yuani.tgz
+          ff31ef627e2bea2a32a32e32542fd4d3c722dd1fdc183c5187032229b975bbed  yuani-vue.tgz
           SUMS
           tar -xOf yuani.tgz package/dist/sdk/lib/base.css > yuani-base.css
           echo 'd9cbb8938e43b010345fed1d7a3aca364de12622ec4e8c0275aae9c169dd75f4  yuani-base.css' | sha256sum -c
@@ -40,5 +40,5 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           gh release create "$GITHUB_REF_NAME" yuani.tgz yuani-vue.tgz yuani-base.css \
-            --repo "$GITHUB_REPOSITORY" --verify-tag --title "yuani v1.13.1" \
-            --notes "包含 1.13.0 的八项组件扩展，修复 Vue 输入、选择、日期和弹窗各模式的 TypeScript 类型推断。可安装 yuani-react@1.13.1 或 yuani-vue@1.13.1，附件与 npm 发布包一致。"
+            --repo "$GITHUB_REPOSITORY" --verify-tag --title "yuani v1.14.0" \
+            --notes "React 和 Vue 同步升级树形控件、级联选择、上传、滑块、评分、时间选择、标签页和表格。可安装 yuani-react@1.14.0 或 yuani-vue@1.14.0，附件与 npm 发布包一致。"

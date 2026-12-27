@@ -81,6 +81,12 @@
 .yuani-tab-panel[hidden] {
   display: none;
 }
+.yuani-tab-list[aria-busy='true'] > [role='tab']:enabled { cursor: progress; }
+.yuani-tab-busy { color: var(--yuani-primary); }
+@media (prefers-reduced-motion: no-preference) {
+  .yuani-tab-busy { animation: yuani-tab-check .92s linear infinite; }
+  @keyframes yuani-tab-check { to { rotate: 360deg; } }
+}
 .yuani-tab-panel:focus-visible {
   outline: 2px solid var(--yuani-primary);
   outline-offset: 3px;

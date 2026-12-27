@@ -1,7 +1,7 @@
 import { useRef, useState } from 'react'
 import { useYuaniLocale } from './localeContext.ts'
 import { PlainButton as Button } from './Elements.tsx'
-import { Filter, GripVertical, Columns3 } from 'lucide-react'
+import { Filter, GripVertical, Columns3, PanelLeft, PanelRight } from 'lucide-react'
 import { Popover } from './PopoverCard.tsx'
 import type { useTableLayout } from './TableLayout.ts'
 import { widthRange } from './TableModel.ts'
@@ -10,24 +10,28 @@ export function ColumnSettings({
   columns,
   hidden,
   onChange,
+  onPin,
 }: {
-  columns: readonly { key: string; title: unknown }[]
+  columns: readonly { key: string; title: unknown; fixed?: 'left' | 'right' }[]
   hidden: readonly string[]
   onChange: (keys: string[]) => void
+  onPin?: (key: string, side: 'left' | 'right') => void
 }) {
   const { t } = useYuaniLocale()
   const [open, toggle] = useState(false)
   return (
     <Popover
       title={t('显示列')}
-      width={218}
+      width={onPin ? 290 : 218}
       open={open}
       onOpenChange={toggle}
       content={() => (
         <span className="yta-filter-panel">
           <span className="yta-options">
-            {columns.map((col) => (
-              <label key={col.key}>
+            {columns.map((col) => {
+              const label = typeof col.title === 'string' ? col.title : col.key
+              return <span className="yta-column-option" key={col.key}>
+              <label>
                 <input
                   className="yuani-checkbox"
                   type="checkbox"
@@ -41,9 +45,18 @@ export function ColumnSettings({
                     )
                   }
                 />
-                {typeof col.title === 'string' ? col.title : col.key}
+                {label}
               </label>
-            ))}
+              {onPin && (['left', 'right'] as const).map(side => {
+                const name = t(side === 'left' ? '固定{label}到左侧' : '固定{label}到右侧', { label })
+                return <button key={side} type="button" className="yta-icon yta-pin"
+                  aria-label={name} title={name} aria-pressed={col.fixed === side}
+                  onClick={() => onPin(col.key, side)}>
+                  {side === 'left' ? <PanelLeft size={16} aria-hidden /> : <PanelRight size={16} aria-hidden />}
+                </button>
+              })}
+              </span>
+            })}
           </span>
           <span className="yta-filter-tools">
             <button className="yta-link" type="button" onClick={() => onChange([])}>

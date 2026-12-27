@@ -194,7 +194,7 @@ export const families: Partial<Record<ControlId, ControlMode[]>> = {
     {
       value: 'range',
       label: '双滑块',
-      files: ['FareRangeSlider', 'DaylightRangeSlider', 'ClimateVerticalSlider'],
+      files: ['FocusRangeSlider', 'FareRangeSlider', 'DaylightRangeSlider', 'ClimateVerticalSlider'],
     },
   ],
   Badge: [

@@ -58,6 +58,7 @@ export type BaseTableProps<T> = Omit<ComponentPropsWithRef<'table'>, 'children'>
 
 export type TableView = {
   columnOrder: string[]
+  fixedColumns?: Record<string, 'left' | 'right'>
   columnWidths: Record<string, number>
   hiddenColumns: string[]
   filters: TableFilters
@@ -83,7 +84,14 @@ export type RegularTableProps<T> = Omit<BaseTableProps<T>, 'columns'> & {
   defaultHiddenColumns?: readonly string[]
   onHiddenColumnsChange?: (keys: string[]) => void
   columnSettings?: boolean
+  columnPinning?: boolean
+  fixedColumns?: Record<string, 'left' | 'right'>
+  defaultFixedColumns?: Record<string, 'left' | 'right'>
+  onFixedColumnsChange?: (fixed: Record<string, 'left' | 'right'>) => void
+  manualFiltering?: boolean
   renderExpanded?: (row: T) => ReactNode
+  rowExpandable?: (row: T) => boolean
+  expandMode?: 'single' | 'multiple'
   expandedKeys?: readonly Key[]
   defaultExpandedKeys?: readonly Key[]
   onExpandedKeysChange?: (keys: Key[]) => void
@@ -140,7 +148,7 @@ function useTableMotion(visible: readonly unknown[], layoutKey: string, reordera
 
 export function RegularTable<T>({
   rows,
-  columns,
+  columns: definitions,
   rowKey,
   density = 'regular',
   empty: emptyProp,
@@ -159,6 +167,11 @@ export function RegularTable<T>({
   columnWidths,
   onColumnWidthsChange,
   columnSettings = false,
+  columnPinning = false,
+  fixedColumns,
+  defaultFixedColumns,
+  onFixedColumnsChange,
+  manualFiltering = false,
   hiddenColumns,
   defaultHiddenColumns = [],
   onHiddenColumnsChange,
@@ -168,6 +181,8 @@ export function RegularTable<T>({
   defaultSortOrders = [],
   onSortOrdersChange,
   renderExpanded,
+  rowExpandable,
+  expandMode = 'multiple',
   expandedKeys,
   defaultExpandedKeys = [],
   onExpandedKeysChange,
@@ -183,7 +198,26 @@ export function RegularTable<T>({
   const [localHidden, setHidden] = useState(defaultHiddenColumns)
   const [localExpanded, setExpanded] = useState(defaultExpandedKeys)
   const [viewDensity, resizeRows] = useState<TableView['density']>()
-  const expanded = expandedKeys ?? localExpanded
+  const [localPins, setPins] = useState(defaultFixedColumns)
+  const pins = fixedColumns ?? localPins
+  const columns = !pins ? definitions : definitions.map(col => {
+    const side = Object.hasOwn(pins, col.key) ? pins[col.key] : undefined
+    return { ...col, fixed: side === 'left' || side === 'right' ? side : undefined }
+  })
+  const currentPins = Object.fromEntries(columns.flatMap(col =>
+    col.fixed ? [[col.key, col.fixed] as const] : []))
+  function applyPins(next: Record<string, 'left' | 'right'>) {
+    if (fixedColumns === undefined) setPins(next)
+    onFixedColumnsChange?.(next)
+  }
+  function changePin(key: string, side: 'left' | 'right') {
+    const next = { ...currentPins }
+    if (next[key] === side) delete next[key]
+    else return applyPins({ ...next, [key]: side })
+    applyPins(next)
+  }
+  const allExpanded = expandedKeys ?? localExpanded
+  const expanded = expandMode === 'single' ? allExpanded.slice(0, 1) : allExpanded
   const orders = (sortOrders ?? localOrders)
     .filter((o) => columns.some((col) => col.key === o.key && col.sort))
     .slice(0, multiSort ? columns.length : 1)
@@ -200,13 +234,14 @@ export function RegularTable<T>({
     onSortOrdersChange?.(next)
   }
   function expand(key: Key) {
-    const next = expanded.includes(key) ? expanded.filter((k) => k !== key) : [...expanded, key]
+    const next = expanded.includes(key) ? expanded.filter((k) => k !== key)
+      : expandMode === 'single' ? [key] : [...expanded, key]
     if (expandedKeys === undefined) setExpanded(next)
     onExpandedKeysChange?.(next)
   }
   const [localFilters, setFilters] = useState(defaultFilters)
   const active = filters ?? localFilters
-  const visible = tableView(rows, columns, active, manualSorting ? undefined : orders)
+  const visible = tableView(rows, columns, manualFiltering ? {} : active, manualSorting ? undefined : orders)
   const selection = useTableSelection(rowSelection, rows, visible, rowKey)
   const layout = useTableLayout({
     columns,
@@ -220,13 +255,14 @@ export function RegularTable<T>({
     onColumnWidthsChange,
   })
   const { tracks, pinned, pin, width } = layout
-  const body = useTableMotion(visible, layout.layoutKey, reorderable)
+  const body = useTableMotion(visible, layout.layoutKey, reorderable || columnPinning)
   const grid = useTableRange(cellSelection, visible, tracks, rowKey, onCellSelectionChange, onCellsPaste)
   const grouped = tracks.some((col) => col.group)
   const currentDensity = viewManager && viewDensity ? viewDensity : density
   function readView(): TableView {
     return {
       columnOrder: [...layout.order],
+      ...((columnPinning || pins) ? { fixedColumns: currentPins } : {}),
       columnWidths: { ...layout.widths },
       hiddenColumns: [...hidden],
       filters: Object.fromEntries(Object.entries(active).map(([key, values]) => [key, [...values]])),
@@ -241,11 +277,13 @@ export function RegularTable<T>({
     if (
       view.hiddenColumns.some((key) => !keyExists(key)) ||
       view.columnOrder.some((key) => !keyExists(key)) ||
+      (view.fixedColumns && Object.keys(view.fixedColumns).some((key) => !keyExists(key))) ||
       Object.keys(view.filters).some((key) => !columns.some((col) => col.key === key && col.filter)) ||
       view.sortOrders.some((o) => !columns.some((col) => col.key === o.key && col.sort))
     )
       throw Error(t('视图中的列或筛选方式已变化，请重新保存。'))
     layout.restore([...view.columnOrder], { ...view.columnWidths })
+    if (view.fixedColumns) applyPins({ ...view.fixedColumns })
     hide([...view.hiddenColumns])
     applyFilters({ ...view.filters })
     sort([...view.sortOrders])
@@ -401,7 +439,8 @@ export function RegularTable<T>({
           {visible.map((row, y) => {
             const key = rowKey(row)
             const checked = selection.keys.has(key)
-            const open = expanded.includes(key)
+            const expandable = !!renderExpanded && (!rowExpandable || rowExpandable(row))
+            const open = expandable && expanded.includes(key)
             return (
               <Fragment key={key}>
                 <tr data-row-key={String(key)} data-selected={(rowSelection && checked) || undefined}>
@@ -433,7 +472,7 @@ export function RegularTable<T>({
                         {...grid.cell(y, x)}
                         style={{ textAlign: col.align, ...pin(x, x + (span.colSpan ?? 1) - 1) }}
                       >
-                        {x === 0 && renderExpanded && (
+                        {x === 0 && expandable && (
                           <button
                             type="button"
                             className="yta-icon yta-expand"
@@ -495,6 +534,7 @@ export function RegularTable<T>({
     !reorderable &&
     !resizable &&
     !columnSettings &&
+    !columnPinning &&
     !viewManager &&
     !cellSelection &&
     !multiSort
@@ -502,7 +542,7 @@ export function RegularTable<T>({
     return table
   return (
     <div className="yta-wrap">
-      {(viewManager || columnSettings || (multiSort && orders.length > 0)) && (
+      {(viewManager || columnSettings || columnPinning || (multiSort && orders.length > 0)) && (
         <div className="yta-config">
           {viewManager && (
             <NamedViews
@@ -512,7 +552,10 @@ export function RegularTable<T>({
               reset={() => applyView(initial.current!)}
             />
           )}
-          {columnSettings && <ColumnSettings columns={columns} hidden={hidden} onChange={hide} />}
+          {(columnSettings || columnPinning) && (
+            <ColumnSettings columns={columns} hidden={hidden} onChange={hide}
+              onPin={columnPinning ? changePin : undefined} />
+          )}
           {viewManager && (
             <button
               type="button"

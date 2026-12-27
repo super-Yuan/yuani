@@ -237,7 +237,7 @@ const keywords: Record<string, string> = {
   "FilterBuilder": "字段对比 字段间比较 相对时间 相对日期 动态变量 命名视图 保存条件",
   "NumberInput": "区间 范围 单位 换算 科学计数法 指数 range unit scientific",
   "Select": "表格选择 弹窗选择 跨页多选 创建选项 table dialog allowCreate",
-  "Upload": "上传 网络 分片 断点 续传 取消 暂停 重试 粘贴 chunk resume paste",
+  "Upload": "上传 网络 分片 断点 续传 取消 暂停 重试 粘贴 队列 并发 预览 chunk resume paste queue preview",
   "Dropdown": "多级菜单 子菜单 可搜索 多选 筛选",
   "Tabs": "标签页 新增 关闭 拖拽排序 溢出收纳 垂直 vertical",
   "Table": "列显隐 列设置 展开行 多列排序 命名视图 单元格选区 矩形选择 工作区",
@@ -6809,6 +6809,31 @@ const records: Record<string, Documentation> = {
         "初始展开的节点标识。"
       ],
       [
+        "allowBranch / onPathChange",
+        "boolean / (path: string[]) => void",
+        "允许显式选择本级。浏览回调与最终选定的路径相互独立。"
+      ],
+      [
+        "loadChildren / onLoadError",
+        "(node, signal, path) => Promise<TreeNode[]> / (error, node) => void",
+        "为 lazy 分支加载下级，按完整路径缓存。切换分支时取消请求，失败后可重试。"
+      ],
+      [
+        "searchable / searchPlaceholder",
+        "boolean / string",
+        "在已加载的完整路径内搜索。用上下键浏览，Enter 确认，Esc 清除搜索。"
+      ],
+      [
+        "filterNode / onSearch",
+        "(node, query, path) => boolean / (query) => void",
+        "通过完整节点路径自定义匹配规则，输入时返回关键词。"
+      ],
+      [
+        "renderLabel",
+        "(node, level) => ReactNode",
+        "自定义各列的节点内容。层级从 0 开始。"
+      ],
+      [
         "disabled / clearable",
         "boolean",
         "禁用整个控件或隐藏清空操作，默认允许清空。"
@@ -6891,6 +6916,10 @@ const records: Record<string, Documentation> = {
       [
         "ArchiveCascader",
         "资料归档"
+      ],
+      [
+        "DispatchCascader",
+        "分仓配送"
       ]
     ]
   },
@@ -7128,6 +7157,26 @@ const records: Record<string, Documentation> = {
         "每小时从 00 分起，按 1 至 60 分钟的间隔生成选项。"
       ],
       [
+        "hourStep",
+        "number",
+        "从零点起每隔 1 至 24 小时生成选项。PageUp 和 PageDown 跨五个可选项。"
+      ],
+      [
+        "format",
+        "'HH:mm' | 'hh:mm A' | 'h:mm a'",
+        "仅改变显示。表单字段和回调始终使用 HH:mm。"
+      ],
+      [
+        "disabledTime",
+        "(hour, minute) => boolean",
+        "返回 true 禁用对应时分。键盘导航跳过禁用项，快捷时间也受相同限制。"
+      ],
+      [
+        "shortcuts",
+        "{label, value, disabled?}[]",
+        "点击只更新草稿，确定后提交。value 是 HH:mm 字符串。"
+      ],
+      [
         "clearable",
         "boolean",
         "默认允许清空。"
@@ -7141,6 +7190,11 @@ const records: Record<string, Documentation> = {
         "onChange",
         "(time: string) => void",
         "确认时返回时间，清空时返回空字符串。"
+      ],
+      [
+        "disabledRange",
+        "(start, end) => boolean",
+        "两个端点都可选时，返回 true 禁止跨越维护等不可预约时段。"
       ],
       [
         "allowOvernight",
@@ -7214,6 +7268,10 @@ const records: Record<string, Documentation> = {
       [
         "StudyRange",
         "自习时段"
+      ],
+      [
+        "FlightWindow",
+        "快捷预约与维护时段"
       ],
       [
         "NightRange",
@@ -7702,6 +7760,26 @@ const records: Record<string, Documentation> = {
         "默认 single。切换模式时请使用对应的值类型与事件。"
       ],
       [
+        "marks",
+        "Readonly<Record<number, string | number>>",
+        "按数值标注刻度，自动避开重叠文字。"
+      ],
+      [
+        "showStops",
+        "boolean",
+        "显示步长圆点，超过 100 步时隐藏。"
+      ],
+      [
+        "showTooltip",
+        "boolean | 'always'",
+        "悬停或聚焦显示数值，也可常显。"
+      ],
+      [
+        "formatTooltip",
+        "(value: number) => string",
+        "格式化数值气泡与读屏文本。"
+      ],
+      [
         "vertical",
         "boolean",
         "切换垂直方向，使用 style.height 调整轨道高度。"
@@ -7737,9 +7815,19 @@ const records: Record<string, Documentation> = {
         "拖动或按键调整时返回数值。"
       ],
       [
+        "onChangeEnd",
+        "(value: number) => void",
+        "拖动结束或按键调整后提交数值。"
+      ],
+      [
         "labels",
         "[string, string]",
         "分别设置两端的无障碍名称。"
+      ],
+      [
+        "minRange",
+        "number",
+        "两端的最小距离，向上对齐步长，不超过可选跨度。"
       ]
     ],
     "cases": [
@@ -7758,6 +7846,10 @@ const records: Record<string, Documentation> = {
       [
         "MixVerticalSlider",
         "分轨混音"
+      ],
+      [
+        "FocusRangeSlider",
+        "音频剪辑"
       ],
       [
         "FareRangeSlider",
@@ -7780,6 +7872,41 @@ const records: Record<string, Documentation> = {
         "mode",
         "stars | faces | scale",
         "默认 stars。切换模式时请使用对应的值类型与事件。"
+      ],
+      [
+        "precision",
+        "1 | 0.5 | 0.25",
+        "指定打分精度，优先于 allowHalf。"
+      ],
+      [
+        "renderIcon",
+        "(index: number, filled: boolean) => ReactNode",
+        "按从零开始的索引和填充状态自定义图标。"
+      ],
+      [
+        "size",
+        "'small' | 'medium' | 'large'",
+        "设置图标尺寸，默认 medium。"
+      ],
+      [
+        "color",
+        "string | ((score: number) => string)",
+        "固定填充色或根据预览分数返回颜色。"
+      ],
+      [
+        "texts",
+        "readonly string[]",
+        "按整分提供文案，小数向上取整。"
+      ],
+      [
+        "showText / showScore",
+        "boolean",
+        "显示分值说明或数字。"
+      ],
+      [
+        "onHoverChange",
+        "(score: number | null) => void",
+        "悬停时返回预览值，结束时返回 null。"
       ],
       [
         "value / defaultValue",
@@ -7828,6 +7955,10 @@ const records: Record<string, Documentation> = {
       ]
     ],
     "cases": [
+      [
+        "FlavorRating",
+        "风味评分"
+      ],
       [
         "CourseRating",
         "课程评价"
@@ -8047,6 +8178,36 @@ const records: Record<string, Documentation> = {
         "默认显示可移除的文件列表。传输期间可锁定选择区。"
       ],
       [
+        "beforeUpload",
+        "(file, signal) => boolean | string | Promise<boolean | string>",
+        "基础校验通过后逐个检查。返回 true 才加入列表，字符串作为拒绝原因。取消时中止 signal。"
+      ],
+      [
+        "concurrency",
+        "number",
+        "手动与自动上传共用队列。正整数限制并行文件数，默认不限。暂停或取消会让出位置。"
+      ],
+      [
+        "retries / retryDelay",
+        "number / number",
+        "每片自动重试 0 至 10 次，默认 0。等待从 600 ms 起逐次翻倍，上限 30 秒。服务端需支持幂等。"
+      ],
+      [
+        "request · reportProgress",
+        "(percent: number) => void",
+        "自定义请求可报告当前片的百分比。文件总进度仅在最后一片确认后达到 100%。"
+      ],
+      [
+        "onRetry / onCancel",
+        "(attempt, file) / (file)",
+        "开始等待重试时回传次数与文件。主动取消时回传文件。"
+      ],
+      [
+        "previewable / onPreview",
+        "boolean / (file) => void",
+        "启用本机图片与文本预览，文本仅读取前 64 KB。提供回调后由应用自行展示文件。"
+      ],
+      [
         "action / request",
         "string / (part) => Promise<unknown>",
         "只配置可信地址。未设置时仅选文件。自定义 request 优先，接收 file、chunk、uploadId、index、total、signal。"
@@ -8092,6 +8253,10 @@ const records: Record<string, Documentation> = {
       [
         "UploadClipboard",
         "粘贴与校验"
+      ],
+      [
+        "ProofUpload",
+        "脚本交付队列"
       ]
     ]
   },
@@ -8722,6 +8887,36 @@ const records: Record<string, Documentation> = {
         "为每一组标签页提供可读的名称。"
       ],
       [
+        "activationMode",
+        "automatic | manual",
+        "默认随焦点切换。手动模式下方向键只移动焦点，按 Enter 或空格激活。"
+      ],
+      [
+        "lazy / items[].lazy",
+        "boolean",
+        "首次激活才挂载面板内容，之后保留状态。可按项覆盖。"
+      ],
+      [
+        "destroyOnHidden / items[].destroyOnHidden",
+        "boolean",
+        "隐藏时卸载面板内容，重新打开时重建。默认关闭。"
+      ],
+      [
+        "beforeChange",
+        "(next, previous) => boolean | Promise<boolean>",
+        "切换前检查目标值和原值。返回 false 取消，等待期间保留当前面板。"
+      ],
+      [
+        "beforeClose",
+        "(value) => boolean | Promise<boolean>",
+        "关闭前检查，返回 false 保留标签。关闭当前项时自动选择相邻可用项。"
+      ],
+      [
+        "onActionError",
+        "(error, action, value) => void",
+        "检查抛错或异步失败时触发，action 为 change 或 close。"
+      ],
+      [
         "closable / items[].closable / onClose",
         "boolean / boolean / (value: string) => void",
         "逐项覆盖关闭权限，支持 Delete 关闭当前标签。"
@@ -8750,6 +8945,10 @@ const records: Record<string, Documentation> = {
       [
         "DraftTabs",
         "多份草稿"
+      ],
+      [
+        "LaunchTabs",
+        "周刊编辑台"
       ],
       [
         "CourseTabs",
@@ -11984,6 +12183,36 @@ const records: Record<string, Documentation> = {
         "为表格提供有意义的名称。"
       ],
       [
+        "columnPinning",
+        "boolean",
+        "在列设置中显示左右固定按钮，再次点击解除固定。窄屏空间不足时自动释放固定。"
+      ],
+      [
+        "fixedColumns / defaultFixedColumns",
+        "Record<string, \"left\" | \"right\">",
+        "按列键控制固定位置或设置初始映射。未传时使用 columns[].fixed。"
+      ],
+      [
+        "onFixedColumnsChange",
+        "(fixed) => void",
+        "返回完整的固定列映射。视图保存和恢复时同步固定位置。"
+      ],
+      [
+        "expandMode",
+        "multiple | single",
+        "默认允许多行展开。single 同时只展开一条详情。"
+      ],
+      [
+        "rowExpandable",
+        "(row: T) => boolean",
+        "仅为满足条件的行提供展开按钮，行数据变化后重新判断。"
+      ],
+      [
+        "manualFiltering",
+        "boolean",
+        "服务端筛选时只更新筛选条件，直接显示传入的行，避免本地重复过滤。"
+      ],
+      [
         "columnSettings / hiddenColumns / defaultHiddenColumns",
         "boolean / readonly string[]",
         "列设置即时切换可见列，至少保留一列。隐藏列保留原位置、宽度及筛选条件。"
@@ -12117,6 +12346,10 @@ const records: Record<string, Documentation> = {
       [
         "ProjectTable",
         "项目进度"
+      ],
+      [
+        "CargoTable",
+        "装车复核台"
       ],
       [
         "MemberTable",
@@ -12500,6 +12733,26 @@ const records: Record<string, Documentation> = {
         "展开状态变化时返回所有已展开的节点标识。"
       ],
       [
+        "searchable / searchPlaceholder",
+        "boolean / string",
+        "按名称搜索已加载的节点，保留祖先。按 ↓ 进入树，Esc 清空并回到搜索框。"
+      ],
+      [
+        "filterNode / onSearch",
+        "(node, query) => boolean / (query) => void",
+        "按编号或业务属性自定义过滤。输入时返回关键词。"
+      ],
+      [
+        "leafOnly / renderLabel",
+        "boolean / (node, open) => ReactNode",
+        "限制只能选叶子，或按展开状态自定义节点内容。"
+      ],
+      [
+        "onLoadError",
+        "(error, node) => void",
+        "收起分支时取消请求，加载失败时触发回调。点击重试或按 Enter。"
+      ],
+      [
         "disabled / aria-label",
         "boolean / string",
         "禁用整棵树，或为树指定可访问名称。"
@@ -12545,11 +12798,6 @@ const records: Record<string, Documentation> = {
         "默认 false。开启时父子节点独立选择，父节点不再显示半选。"
       ],
       [
-        "searchable / searchPlaceholder",
-        "boolean / string",
-        "默认支持按名称搜索。命中父节点时保留整个分支。按方向键进入结果，Esc 清除搜索。搜索时的展开操作只在当前搜索内生效。"
-      ],
-      [
         "name / form",
         "string / string",
         "为每个已勾选且可用的节点提交同名字段。表单重置时恢复非受控初值。"
@@ -12572,6 +12820,10 @@ const records: Record<string, Documentation> = {
       [
         "GuideTree",
         "课程目录"
+      ],
+      [
+        "AssetLibraryTree",
+        "异步素材索引"
       ],
       [
         "LazyLibrary",
@@ -15759,6 +16011,31 @@ const variants: Record<string, Record<string, Variant>> = {
           "选择末级后返回完整路径，清空时返回空数组。"
         ],
         [
+          "allowBranch / onPathChange",
+          "boolean / (path: string[]) => void",
+          "允许显式选择本级。浏览回调与最终选定的路径相互独立。"
+        ],
+        [
+          "loadChildren / onLoadError",
+          "(node, signal, path) => Promise<TreeNode[]> / (error, node) => void",
+          "为 lazy 分支加载下级，按完整路径缓存。切换分支时取消请求，失败后可重试。"
+        ],
+        [
+          "searchable / searchPlaceholder",
+          "boolean / string",
+          "在已加载的完整路径内搜索。用上下键浏览，Enter 确认，Esc 清除搜索。"
+        ],
+        [
+          "filterNode / onSearch",
+          "(node, query, path) => boolean / (query) => void",
+          "通过完整节点路径自定义匹配规则，输入时返回关键词。"
+        ],
+        [
+          "renderLabel",
+          "(node, level) => ReactNode",
+          "自定义各列的节点内容。层级从 0 开始。"
+        ],
+        [
           "disabled / clearable",
           "boolean",
           "禁用整个控件或隐藏清空操作，默认允许清空。"
@@ -15772,7 +16049,8 @@ const variants: Record<string, Record<string, Variant>> = {
       "keys": [
         "VenueCascader",
         "TopicCascader",
-        "ArchiveCascader"
+        "ArchiveCascader",
+        "DispatchCascader"
       ]
     }
   },
@@ -16521,6 +16799,26 @@ const variants: Record<string, Record<string, Variant>> = {
           "每小时从 00 分起，按 1 至 60 分钟的间隔生成选项。"
         ],
         [
+          "hourStep",
+          "number",
+          "从零点起每隔 1 至 24 小时生成选项。PageUp 和 PageDown 跨五个可选项。"
+        ],
+        [
+          "format",
+          "'HH:mm' | 'hh:mm A' | 'h:mm a'",
+          "仅改变显示。表单字段和回调始终使用 HH:mm。"
+        ],
+        [
+          "disabledTime",
+          "(hour, minute) => boolean",
+          "返回 true 禁用对应时分。键盘导航跳过禁用项，快捷时间也受相同限制。"
+        ],
+        [
+          "shortcuts",
+          "{label, value, disabled?}[]",
+          "点击只更新草稿，确定后提交。value 是 HH:mm 字符串。"
+        ],
+        [
           "clearable",
           "boolean",
           "默认允许清空。"
@@ -16570,6 +16868,31 @@ const variants: Record<string, Record<string, Variant>> = {
           "分钟步长，1 至 60，默认 1。"
         ],
         [
+          "hourStep",
+          "number",
+          "从零点起每隔 1 至 24 小时生成选项。PageUp 和 PageDown 跨五个可选项。"
+        ],
+        [
+          "format",
+          "'HH:mm' | 'hh:mm A' | 'h:mm a'",
+          "仅改变显示。表单字段和回调始终使用 HH:mm。"
+        ],
+        [
+          "disabledTime",
+          "(hour, minute) => boolean",
+          "返回 true 禁用对应时分。键盘导航跳过禁用项，快捷时间也受相同限制。"
+        ],
+        [
+          "shortcuts",
+          "{label, value, disabled?}[]",
+          "value 为一对 HH:mm 字符串。不可用的时间组合会自动禁用。"
+        ],
+        [
+          "disabledRange",
+          "(start, end) => boolean",
+          "两个端点都可选时，返回 true 禁止跨越维护等不可预约时段。"
+        ],
+        [
           "allowOvernight",
           "boolean",
           "默认关闭。打开后较早的结束时间视为次日，起止不能相同。"
@@ -16597,6 +16920,7 @@ const variants: Record<string, Record<string, Variant>> = {
       ],
       "keys": [
         "StudyRange",
+        "FlightWindow",
         "NightRange",
         "StudioRange"
       ]
@@ -17059,6 +17383,26 @@ const variants: Record<string, Record<string, Variant>> = {
           "默认 single。切换模式时请使用对应的值类型与事件。"
         ],
         [
+          "marks",
+          "Readonly<Record<number, string | number>>",
+          "按数值标注刻度，自动避开重叠文字。"
+        ],
+        [
+          "showStops",
+          "boolean",
+          "显示步长圆点，超过 100 步时隐藏。"
+        ],
+        [
+          "showTooltip",
+          "boolean | 'always'",
+          "悬停或聚焦显示数值，也可常显。"
+        ],
+        [
+          "formatTooltip",
+          "(value: number) => string",
+          "格式化数值气泡与读屏文本。"
+        ],
+        [
           "vertical",
           "boolean",
           "切换垂直方向，使用 style.height 调整轨道高度。"
@@ -17092,6 +17436,11 @@ const variants: Record<string, Record<string, Variant>> = {
           "onChange",
           "(value: number) => void",
           "拖动或按键调整时返回数值。"
+        ],
+        [
+          "onChangeEnd",
+          "(value: number) => void",
+          "拖动结束或按键调整后提交数值。"
         ]
       ],
       "keys": [
@@ -17107,6 +17456,26 @@ const variants: Record<string, Record<string, Variant>> = {
           "mode",
           "single | range",
           "默认 single。切换模式时请使用对应的值类型与事件。"
+        ],
+        [
+          "marks",
+          "Readonly<Record<number, string | number>>",
+          "按数值标注刻度，自动避开重叠文字。"
+        ],
+        [
+          "showStops",
+          "boolean",
+          "显示步长圆点，超过 100 步时隐藏。"
+        ],
+        [
+          "showTooltip",
+          "boolean | 'always'",
+          "悬停或聚焦显示数值，也可常显。"
+        ],
+        [
+          "formatTooltip",
+          "(value: number) => string",
+          "格式化数值气泡与读屏文本。"
         ],
         [
           "vertical",
@@ -17127,6 +17496,16 @@ const variants: Record<string, Record<string, Variant>> = {
           "labels",
           "[string, string]",
           "分别设置两端的无障碍名称。"
+        ],
+        [
+          "minRange",
+          "number",
+          "两端的最小距离，向上对齐步长，不超过可选跨度。"
+        ],
+        [
+          "onChangeEnd",
+          "(range: [number, number]) => void",
+          "结束调整时提交两个端点。"
         ],
         [
           "min / max",
@@ -17150,6 +17529,7 @@ const variants: Record<string, Record<string, Variant>> = {
         ]
       ],
       "keys": [
+        "FocusRangeSlider",
         "FareRangeSlider",
         "DaylightRangeSlider",
         "ClimateVerticalSlider"
@@ -17163,6 +17543,41 @@ const variants: Record<string, Record<string, Variant>> = {
           "mode",
           "stars | faces | scale",
           "默认 stars。切换模式时请使用对应的值类型与事件。"
+        ],
+        [
+          "precision",
+          "1 | 0.5 | 0.25",
+          "指定打分精度，优先于 allowHalf。"
+        ],
+        [
+          "renderIcon",
+          "(index: number, filled: boolean) => ReactNode",
+          "按从零开始的索引和填充状态自定义图标。"
+        ],
+        [
+          "size",
+          "'small' | 'medium' | 'large'",
+          "设置图标尺寸，默认 medium。"
+        ],
+        [
+          "color",
+          "string | ((score: number) => string)",
+          "固定填充色或根据预览分数返回颜色。"
+        ],
+        [
+          "texts",
+          "readonly string[]",
+          "按整分提供文案，小数向上取整。"
+        ],
+        [
+          "showText / showScore",
+          "boolean",
+          "显示分值说明或数字。"
+        ],
+        [
+          "onHoverChange",
+          "(score: number | null) => void",
+          "悬停时返回预览值，结束时返回 null。"
         ],
         [
           "value / defaultValue",
@@ -17196,6 +17611,7 @@ const variants: Record<string, Record<string, Variant>> = {
         ]
       ],
       "keys": [
+        "FlavorRating",
         "CourseRating",
         "MovieRating",
         "ServiceRating"
@@ -17913,6 +18329,36 @@ const variants: Record<string, Record<string, Variant>> = {
           "为表格提供有意义的名称。"
         ],
         [
+          "columnPinning",
+          "boolean",
+          "在列设置中显示左右固定按钮，再次点击解除固定。窄屏空间不足时自动释放固定。"
+        ],
+        [
+          "fixedColumns / defaultFixedColumns",
+          "Record<string, \"left\" | \"right\">",
+          "按列键控制固定位置或设置初始映射。未传时使用 columns[].fixed。"
+        ],
+        [
+          "onFixedColumnsChange",
+          "(fixed) => void",
+          "返回完整的固定列映射。视图保存和恢复时同步固定位置。"
+        ],
+        [
+          "expandMode",
+          "multiple | single",
+          "默认允许多行展开。single 同时只展开一条详情。"
+        ],
+        [
+          "rowExpandable",
+          "(row: T) => boolean",
+          "仅为满足条件的行提供展开按钮，行数据变化后重新判断。"
+        ],
+        [
+          "manualFiltering",
+          "boolean",
+          "服务端筛选时只更新筛选条件，直接显示传入的行，避免本地重复过滤。"
+        ],
+        [
           "columnSettings / hiddenColumns / defaultHiddenColumns",
           "boolean / readonly string[]",
           "列设置即时切换可见列，至少保留一列。隐藏列保留原位置、宽度及筛选条件。"
@@ -17961,6 +18407,7 @@ const variants: Record<string, Record<string, Variant>> = {
       "keys": [
         "FileLibrary",
         "ProjectTable",
+        "CargoTable",
         "MemberTable",
         "SearchTable",
         "DispatchTable",
@@ -18277,6 +18724,26 @@ const variants: Record<string, Record<string, Variant>> = {
           "展开状态变化时返回所有已展开的节点标识。"
         ],
         [
+          "searchable / searchPlaceholder",
+          "boolean / string",
+          "按名称搜索已加载的节点，保留祖先。按 ↓ 进入树，Esc 清空并回到搜索框。"
+        ],
+        [
+          "filterNode / onSearch",
+          "(node, query) => boolean / (query) => void",
+          "按编号或业务属性自定义过滤。输入时返回关键词。"
+        ],
+        [
+          "leafOnly / renderLabel",
+          "boolean / (node, open) => ReactNode",
+          "限制只能选叶子，或按展开状态自定义节点内容。"
+        ],
+        [
+          "onLoadError",
+          "(error, node) => void",
+          "收起分支时取消请求，加载失败时触发回调。点击重试或按 Enter。"
+        ],
+        [
           "disabled / aria-label",
           "boolean / string",
           "禁用整棵树，或为树指定可访问名称。"
@@ -18306,6 +18773,7 @@ const variants: Record<string, Record<string, Variant>> = {
         "FileTree",
         "TeamTree",
         "GuideTree",
+        "AssetLibraryTree",
         "LazyLibrary",
         "VirtualArchive",
         "EditDirectory"

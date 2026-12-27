@@ -115,6 +115,30 @@
   min-width: 0;
   overscroll-behavior: contain;
 }
+.yuani-tree-search {
+  display: grid;
+  gap: var(--yuani-space-2);
+  grid-template-columns: minmax(0, 1fr);
+  min-width: 0;
+  width: 100%;
+}
+.yuani-tree-search > [role='status'] {
+  padding: var(--yuani-space-3);
+  text-align: center;
+  color: var(--yuani-muted);
+  font: var(--yuani-text-sm) / 1.5 var(--yuani-font);
+}
+.yuani-tree-search .yuani-tree-editor:not(:has([role='treeitem'])) {
+  display: none;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .yuani-tree-search > [role='status'] {
+    animation: yuani-tree-message var(--yuani-duration-base) var(--yuani-ease-out);
+  }
+  @keyframes yuani-tree-message {
+    from { opacity: 0; translate: 0 4px; }
+  }
+}
 .yuani-tree-editor[data-virtual] .yuani-tree-row {
   min-height: 0;
   overflow: hidden;

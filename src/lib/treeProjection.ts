@@ -2,6 +2,33 @@ import type { TreeNode } from './Tree.tsx'
 
 export type TreeSearch = { text: string; at: number }
 
+// Include matching descendants and their ancestors without mutating the caller's
+// expansion keys. Searching never starts requests for undiscovered children.
+export function filterTree(
+  nodes: readonly TreeNode[],
+  loaded: ReadonlyMap<string, readonly TreeNode[]>,
+  query: string,
+  filter?: (node: TreeNode, query: string) => boolean,
+) {
+  const expanded = new Set<string>()
+  const needle = query.normalize('NFKC').toLowerCase()
+  function visit(items: readonly TreeNode[]): TreeNode[] {
+    const matches: TreeNode[] = []
+    for (const item of items) {
+      const children = item.children ?? (item.lazy ? loaded.get(item.value) : undefined)
+      const hits = children && !item.disabled ? visit(children) : []
+      if (hits.length) {
+        expanded.add(item.value)
+        matches.push({ ...item, children: hits })
+      } else if (filter ? filter(item, query) : item.label.normalize('NFKC').toLowerCase().includes(needle)) {
+        matches.push(item)
+      }
+    }
+    return matches
+  }
+  return { items: visit(nodes), expanded }
+}
+
 // Search the visible order without changing selection or opening hidden branches.
 // Repeated letters cycle. A continuing prefix tries the focused row first.
 export function matchTreeLabel(

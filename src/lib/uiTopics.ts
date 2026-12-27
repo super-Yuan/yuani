@@ -844,12 +844,12 @@ export const allTopics: { title: string; entries: UiTopic[] }[] = [
       {
         "id": "Slider",
         "label": "滑块",
-        "keywords": "滑动条 拖动 范围 音量 range"
+        "keywords": "滑动条 拖动 范围 音量 刻度 最小间距 提示 range marks minRange"
       },
       {
         "id": "Rating",
         "label": "评分",
-        "keywords": "星级 星星 半星 评价 打分 rate 满意度 表情评分 数字量表 NPS"
+        "keywords": "星级 星星 四分之一 自定义图标 precision 半星 评价 打分 rate 满意度 表情评分 数字量表 NPS"
       },
       {
         "id": "ColorPicker",
@@ -934,7 +934,7 @@ export const allTopics: { title: string; entries: UiTopic[] }[] = [
       {
         "id": "Tabs",
         "label": "标签页",
-        "keywords": "选项卡 页签 分段 导航 标签栏 tabs"
+        "keywords": "选项卡 页签 分段 导航 标签栏 tabs 懒加载 切换校验 关闭前检查 手动激活 销毁面板"
       },
       {
         "id": "Steps",
@@ -1204,7 +1204,7 @@ export const allTopics: { title: string; entries: UiTopic[] }[] = [
       {
         "id": "Table",
         "label": "表格",
-        "keywords": "数据表 列 行 排序 筛选 全选 选择 固定表头 固定列 合计 合并单元格 多级表头 列宽调整 批量操作"
+        "keywords": "数据表 列 行 排序 筛选 全选 选择 固定表头 固定列 合计 合并单元格 多级表头 列宽调整 批量操作 动态固定 单行展开 服务端筛选"
       },
       {
         "id": "VirtualTable",

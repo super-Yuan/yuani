@@ -65,7 +65,7 @@ function declarations(code, file) {
         const props = node.parameters[0]?.type?.getText() ?? '{}'
         // DefineComponent infers defaults by mapping all native attributes.
         // For mode unions that loses variant-only keys and overflows h() inference.
-        const modes = ['InputProps', 'SelectProps', 'DialogProps', 'DatePickerProps']
+        const modes = ['InputProps', 'SelectProps', 'DialogProps', 'DatePickerProps', 'SliderProps', 'RatingProps', 'TimePickerProps', 'TreeProps']
         const signature = modes.includes(props)
           ? 'new () => import("vue").ComponentPublicInstance<' + props + '>'
           : generics

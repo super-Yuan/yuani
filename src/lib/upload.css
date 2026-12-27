@@ -123,8 +123,7 @@
   .yuani-upload button,
   .yuani-upload-icon {
     transition: var(--yuani-duration-base) var(--yuani-ease-out);
-    transition-property:
-      color, background-color, border-color, box-shadow, opacity, scale, translate, rotate;
+    transition-property: color, background-color, border-color, box-shadow, opacity, scale, translate, rotate;
   }
   .yuani-upload-target:enabled:hover .yuani-upload-icon {
     translate: 0 -2px;
@@ -210,7 +209,73 @@
   color: var(--yuani-danger-text);
   overflow-wrap: anywhere;
 }
+.yuani-upload-item .yuani-upload-preview-button,
+.yuani-upload .yuani-upload-stop {
+  color: var(--yuani-primary);
+  background: var(--yuani-primary-soft);
+  border-radius: var(--yuani-radius-md);
+}
+.yuani-upload .yuani-upload-stop {
+  margin-top: 6px;
+  padding: 6px 12px;
+  border: 0;
+  font: inherit;
+  cursor: pointer;
+}
+.yuani-upload-item .yuani-upload-preview-button:is(:enabled:hover, [aria-expanded='true']) {
+  color: var(--yuani-on-primary);
+  background: var(--yuani-primary);
+}
+.yuani-upload-preview {
+  grid-column: 1/-1;
+  min-width: 0;
+  max-height: 180px;
+  overflow: auto;
+  padding: 12px;
+  border: 1px solid var(--yuani-border);
+  border-radius: var(--yuani-radius-md);
+  background: var(--yuani-canvas);
+}
+.yuani-upload-preview pre {
+  margin: 0;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  color: var(--yuani-text);
+  line-height: 1.7;
+}
+.yuani-upload-preview img {
+  display: block;
+  width: 100%;
+  max-height: 150px;
+  object-fit: contain;
+}
+.yuani-upload-transfer:is([data-status='queued'], [data-status='retrying']) {
+  --yuani-upload-tone: var(--yuani-muted);
+}
 @media (prefers-reduced-motion: no-preference) {
+  .yuani-upload-preview,
+  .yuani-upload-stop {
+    animation: yuani-file-in var(--yuani-duration-base) var(--yuani-ease-out);
+  }
+  .yuani-upload-transfer[data-status='uploading'] .yuani-upload-track > div,
+  .yuani-upload[aria-busy='true'] .yuani-upload-target {
+    background-image: linear-gradient(
+      105deg,
+      transparent 30%,
+      color-mix(in srgb, var(--yuani-surface) 50%, transparent),
+      transparent 70%
+    );
+    background-size: 220% 100%;
+    animation: yuani-upload-sheen 1.5s linear infinite;
+  }
+  @keyframes yuani-upload-sheen {
+    from {
+      background-position: 120% 0;
+    }
+    to {
+      background-position: -100% 0;
+    }
+  }
   .yuani-upload-track > div {
     transition:
       transform var(--yuani-duration-base) var(--yuani-ease-out),

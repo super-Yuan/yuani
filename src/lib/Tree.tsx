@@ -29,6 +29,13 @@ type BasicTreeProps = Pick<
 
 export type TreeProps = BasicTreeProps & {
   loadChildren?: (node: TreeNode, signal: AbortSignal) => Promise<readonly TreeNode[]>
+  onLoadError?: (error: unknown, node: TreeNode) => void
+  searchable?: boolean
+  searchPlaceholder?: string
+  filterNode?: (node: TreeNode, query: string) => boolean
+  onSearch?: (query: string) => void
+  renderLabel?: (node: TreeNode, open: boolean) => ReactNode
+  leafOnly?: boolean
   virtual?: boolean
   height?: number
   editable?: boolean
@@ -39,6 +46,12 @@ export type TreeProps = BasicTreeProps & {
 export function Tree(props: TreeProps) {
   const {
     loadChildren,
+    onLoadError: _error,
+    searchable,
+    searchPlaceholder: _placeholder,
+    onSearch: _search,
+    filterNode: _filter,
+    leafOnly,
     virtual,
     height: _height,
     editable,
@@ -46,7 +59,8 @@ export function Tree(props: TreeProps) {
     onItemsChange: _change,
     ...basic
   } = props
-  if (loadChildren || virtual || editable || copyable) return <TreeEditor {...props} />
+  if (loadChildren || virtual || editable || copyable || searchable || leafOnly || basic.renderLabel)
+    return <TreeEditor {...props} />
   return <TreeSurface {...basic} />
 }
 

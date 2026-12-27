@@ -243,6 +243,31 @@
 .yta-options label:hover {
   background: var(--yuani-canvas);
 }
+.yta-column-option {
+  display: flex;
+  align-items: center;
+  gap: var(--yuani-space-1);
+  padding-block: 2px;
+}
+.yta-column-option > label { flex: 1; min-width: 0; }
+.yta-column-option .yta-pin {
+  width: 32px;
+  min-height: 32px;
+  flex-shrink: 0;
+}
+.yta-pin[aria-pressed='true'] {
+  color: var(--yuani-primary);
+  background: var(--yuani-primary-soft);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, currentColor 22%, transparent);
+}
+@media (pointer: coarse) {
+  .yta-column-option .yta-pin { width: 40px; min-height: 40px; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .yta-pin:enabled:active { scale: .92; }
+  .yta-pin[aria-pressed='true'] > svg { animation: yta-pin-in var(--yuani-duration-slow) var(--yuani-ease-out); }
+  @keyframes yta-pin-in { from { scale: .78; opacity: .55; } }
+}
 .yta-options small {
   margin-left: auto;
   color: var(--yuani-muted);

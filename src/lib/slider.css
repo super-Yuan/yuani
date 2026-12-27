@@ -129,3 +129,81 @@
     outline-color: CanvasText;
   }
 }
+
+.yuani-slider[data-marks]:not([data-vertical]) { margin-block-end: 18px; }
+.yuani-slider[data-tooltip]:not([data-vertical]) { margin-block-start: 27px; }
+.yuani-slider-stop {
+  position: absolute;
+  top: 50%;
+  margin: -2px;
+  width: 4px;
+  height: 4px;
+  border-radius: 50%;
+  background: var(--yuani-surface);
+}
+.yuani-slider-marks {
+  position: absolute;
+  inset: 0;
+}
+.yuani-slider-marks > span, .yuani-slider-tip {
+  position: absolute;
+  translate: calc(0% - var(--ys-anchor)) 0;
+  width: max-content;
+  max-width: 100%;
+  color: var(--yuani-muted);
+  line-height: 18px;
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+}
+.yuani-slider-marks > span:dir(rtl), .yuani-slider-tip:dir(rtl) {
+  translate: var(--ys-anchor) 0;
+}
+.yuani-slider-marks > span { top: 19px; }
+.yuani-slider-marks small {
+  display: block;
+  font: inherit;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  overflow: hidden;
+}
+.yuani-slider-marks > [data-active] { color: var(--yuani-primary); }
+.yuani-slider-tip {
+  box-sizing: border-box;
+  bottom: 19px;
+  padding: 3px 9px;
+  border-radius: var(--yuani-radius-md);
+  background: var(--yuani-text);
+  color: var(--yuani-surface);
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  overflow: hidden;
+  opacity: 0;
+  scale: .94;
+  transform-origin: center bottom;
+}
+.yuani-slider[data-tooltip='always'] .yuani-slider-tip,
+.yuani-slider:has(> input:enabled:is(:hover, :focus-visible, :active)) .yuani-slider-tip {
+  opacity: 1;
+  scale: 1;
+}
+.yuani-slider[data-vertical][data-marks] { margin-inline-end: 5em; }
+.yuani-slider[data-vertical][data-tooltip] { margin-inline-start: 7em; }
+.yuani-slider[data-vertical] .yuani-slider-stop { top: auto; inset-inline-start: 50%; }
+.yuani-slider[data-vertical] .yuani-slider-marks > span {
+  inset-inline-start: 19px;
+  top: auto;
+  translate: 0 50%;
+  max-width: 5em;
+}
+.yuani-slider[data-vertical] .yuani-slider-tip {
+  inset-inline-end: 19px;
+  translate: 0 50%;
+  max-width: 8em;
+  transform-origin: right center;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .yuani-slider-tip {
+    transition: opacity var(--yuani-duration-fast), scale var(--yuani-duration-base) var(--yuani-ease-out);
+  }
+  .yuani-slider-marks > span { transition: color var(--yuani-duration-fast); }
+}

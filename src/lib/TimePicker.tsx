@@ -4,6 +4,7 @@ import {
   useId,
   useImperativeHandle,
   useLayoutEffect,
+  useMemo,
   useRef,
   useState,
   type ComponentPropsWithRef,
@@ -11,6 +12,15 @@ import {
 } from 'react'
 import { ChevronDown, Clock3 } from 'lucide-react'
 import { anchorPopover } from './popover.ts'
+import {
+  clock,
+  nearest,
+  pad,
+  parse,
+  timeOptions,
+  type ClockFormat,
+  type TimeShortcut,
+} from './timePickerOptions.ts'
 
 export type TimePickerProps = Pick<
   ComponentPropsWithRef<'button'>,
@@ -32,20 +42,15 @@ export type TimePickerProps = Pick<
   min?: string
   max?: string
   minuteStep?: number
+  hourStep?: number
+  disabledTime?: (hour: number, minute: number) => boolean
+  format?: ClockFormat
+  shortcuts?: readonly TimeShortcut<string>[]
   clearable?: boolean
   placeholder?: string
 }
 
 type Part = 'hour' | 'minute'
-const hours = Array.from({ length: 24 }, (_, i) => i)
-const pad = (n: number) => String(n).padStart(2, '0')
-function parse(text?: string) {
-  if (!text || !/^([01]\d|2[0-3]):[0-5]\d$/.test(text)) return
-  return Number(text.slice(0, 2)) * 60 + Number(text.slice(-2))
-}
-function nearest(values: number[], n: number) {
-  return values.reduce((a, b) => (Math.abs(n - b) < Math.abs(n - a) ? b : a), values[0] ?? 0)
-}
 
 export function TimePicker({
   id,
@@ -60,6 +65,10 @@ export function TimePicker({
   min,
   max,
   minuteStep = 1,
+  hourStep = 1,
+  disabledTime,
+  format = 'HH:mm',
+  shortcuts,
   disabled,
   clearable = true,
   placeholder,
@@ -83,18 +92,19 @@ export function TimePicker({
   const selected = parse(text)
   const low = parse(min) ?? 0
   const high = parse(max) ?? 1439
-  const step = Number.isInteger(minuteStep) && minuteStep > 0 && minuteStep <= 60 ? minuteStep : 1
-  const minutes = Array.from({ length: Math.ceil(60 / step) }, (_, i) => i * step)
-  const allowed = (n: number) => n >= low && n <= high
-  const enabledHours = hours.filter((h) => minutes.some((m) => allowed(h * 60 + m)))
+  const { hours, minutes, enabledHours, byHour, slots } = useMemo(
+    () => timeOptions(low, high, hourStep, minuteStep, disabledTime),
+    [low, high, hourStep, minuteStep, disabledTime],
+  )
+  const quick = !!shortcuts?.length
   const blocked = disabled || !enabledHours.length
   const open = visible && !blocked
-  const stale = !!text && (selected === undefined || !allowed(selected) || (selected % 60) % step !== 0)
+  const stale = !!text && (selected === undefined || !slots.includes(selected))
 
   // The draft is independent of the submitted field until the user confirms.
   const cursor = Math.max(low, Math.min(high, draft ?? selected ?? low))
   const hour = nearest(enabledHours, Math.floor(cursor / 60))
-  const enabledMinutes = minutes.filter((m) => allowed(hour * 60 + m))
+  const enabledMinutes = byHour[hour]
   const minute = nearest(enabledMinutes, cursor % 60)
   const time = pad(hour) + ':' + pad(minute)
 
@@ -119,8 +129,11 @@ export function TimePicker({
       return
     }
     el.style.removeProperty('max-height')
-    return anchorPopover(trigger.current!, el, () => setVisible(false), { width: 244, minHeight: 200 })
-  }, [open])
+    return anchorPopover(trigger.current!, el, () => setVisible(false), {
+      width: quick ? 288 : 244,
+      minHeight: 200,
+    })
+  }, [open, quick])
 
   useLayoutEffect(() => {
     if (!open) return
@@ -141,7 +154,7 @@ export function TimePicker({
       else if (top < rail.scrollTop) rail.scrollTop = top
       else if (bottom > rail.scrollTop + rail.clientHeight) rail.scrollTop = bottom - rail.clientHeight
     }
-  }, [open, part, hour, minute])
+  }, [open, part, hour, minute, quick, hourStep, minuteStep])
 
   function show() {
     setDraft(selected ?? clockParts(timeZone).minute)
@@ -182,6 +195,10 @@ export function TimePicker({
       case 'ArrowUp':
         move(field, values[index - 1] ?? values.at(-1)!)
         break
+      case 'PageUp':
+      case 'PageDown':
+        move(field, values[Math.max(0, Math.min(values.length - 1, index + (e.key === 'PageUp' ? -5 : 5)))])
+        break
       case 'Home':
         move(field, values[0])
         break
@@ -217,14 +234,14 @@ export function TimePicker({
               type="button"
               role="option"
               aria-selected={active}
-              aria-label={pad(n) + ' ' + unit}
+              aria-label={isHour && format !== 'HH:mm' ? clock(n * 60, format) : pad(n) + ' ' + unit}
               disabled={!enabled.includes(n)}
               tabIndex={active ? 0 : -1}
               ref={active ? (isHour ? activeHour : activeMinute) : undefined}
               onFocus={() => setPart(field)}
               onClick={() => move(field, n)}
             >
-              {pad(n)}
+              {isHour && format !== 'HH:mm' ? clock(n * 60, format).replace(':00', '') : pad(n)}
             </button>
           )
         })}
@@ -268,7 +285,7 @@ export function TimePicker({
       >
         <Clock3 size={16} aria-hidden />
         <span className="yuani-select-value" data-empty={!text || undefined} key={text} id={uid + '-value'}>
-          {text || (placeholder ?? t('选择时间'))}
+          {selected !== undefined ? clock(selected, format) : text || (placeholder ?? t('选择时间'))}
         </span>
         <ChevronDown size={16} aria-hidden className="yuani-select-arrow" />
       </button>
@@ -280,6 +297,7 @@ export function TimePicker({
         aria-label={t('选择时间')}
         popover="manual"
         className="yuani-select-popup yuani-time-panel"
+        data-shortcuts={quick || undefined}
         data-open={open || undefined}
         inert={!open}
         onMouseDown={(e) => e.preventDefault()}
@@ -292,13 +310,35 @@ export function TimePicker({
           <>
             <span className="yuani-time-caption">
               <span>{t('小时')}</span>
-              <strong key={time}>{time}</strong>
+              <strong key={time}>{clock(hour * 60 + minute, format)}</strong>
               <span>{t('分钟')}</span>
             </span>
             <span className="yuani-time-columns">
               {column('hour')}
               {column('minute')}
             </span>
+            {quick && (
+              <span className="yuani-time-shortcuts" role="group" aria-label={t('快捷时间')}>
+                {shortcuts?.map((item, i) => {
+                  const n = parse(item.value)
+                  return (
+                    <button
+                      type="button"
+                      key={i}
+                      disabled={item.disabled || n === undefined || !slots.includes(n)}
+                      title={item.value}
+                      aria-pressed={time === item.value}
+                      onClick={() => {
+                        setPart('hour')
+                        setDraft(n)
+                      }}
+                    >
+                      {item.label}
+                    </button>
+                  )
+                })}
+              </span>
+            )}
             <span className="yuani-time-actions">
               {clearable && (
                 <button type="button" disabled={!text} onClick={() => commit('')}>

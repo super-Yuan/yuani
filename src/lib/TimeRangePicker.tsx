@@ -12,9 +12,15 @@ import {
 import { ChevronDown, Clock3 } from 'lucide-react'
 import { anchorPopover } from './popover.ts'
 import type { TimePickerProps } from './TimePicker.tsx'
+import { clock, nearest, pad, parse, timeOptions, type TimeShortcut } from './timePickerOptions.ts'
 
 export type TimeRange = [string, string]
-export type TimeRangePickerProps = Omit<TimePickerProps, 'name' | 'value' | 'defaultValue' | 'onChange'> & {
+export type TimeRangePickerProps = Omit<
+  TimePickerProps,
+  'name' | 'value' | 'defaultValue' | 'onChange' | 'shortcuts'
+> & {
+  shortcuts?: readonly TimeShortcut<readonly [string, string]>[]
+  disabledRange?: (start: string, end: string) => boolean
   name?: string | readonly [string, string]
   value?: readonly [string, string] | null
   defaultValue?: readonly [string, string] | null
@@ -22,16 +28,6 @@ export type TimeRangePickerProps = Omit<TimePickerProps, 'name' | 'value' | 'def
   allowOvernight?: boolean
 }
 
-const hours = Array.from({ length: 24 }, (_, i) => i)
-const pad = (n: number) => String(n).padStart(2, '0')
-const clock = (n: number) => pad(Math.floor(n / 60)) + ':' + pad(n % 60)
-function parse(text?: string) {
-  if (!text || !/^([01]\d|2[0-3]):[0-5]\d$/.test(text)) return
-  return Number(text.slice(0, 2)) * 60 + Number(text.slice(-2))
-}
-function nearest(values: number[], n: number) {
-  return values.reduce((a, b) => (Math.abs(n - b) < Math.abs(n - a) ? b : a), values[0] ?? 0)
-}
 function duration(minutes: number, t: (key: string) => string) {
   return [
     minutes >= 60 && Math.floor(minutes / 60) + ' ' + t('小时'),
@@ -54,6 +50,11 @@ export function TimeRangePicker({
   min,
   max,
   minuteStep = 1,
+  hourStep = 1,
+  format = 'HH:mm',
+  disabledTime,
+  disabledRange,
+  shortcuts,
   allowOvernight = false,
   disabled,
   clearable = true,
@@ -72,40 +73,48 @@ export function TimeRangePicker({
   const [visible, setVisible] = useState(false)
   const [part, setPart] = useState(0)
   const [draft, setDraft] = useState<[number, number]>()
-  const step = Number.isInteger(minuteStep) && minuteStep > 0 && minuteStep <= 60 ? minuteStep : 1
+  const quick = !!shortcuts?.length
   const low = parse(min) ?? 0
   const high = parse(max) ?? 1439
-  const { minutes, byHour, enabledHours, slots } = useMemo(() => {
-    const minutes = Array.from({ length: Math.ceil(60 / step) }, (_, i) => i * step)
-    const byHour = hours.map((h) => minutes.filter((m) => h * 60 + m >= low && h * 60 + m <= high))
-    const enabledHours = hours.filter((h) => byHour[h].length)
-    const slots = enabledHours.flatMap((h) => byHour[h].map((m) => h * 60 + m))
-    return { minutes, byHour, enabledHours, slots }
-  }, [step, low, high])
+  const { hours, minutes, enabledHours, byHour, slots } = useMemo(
+    () => timeOptions(low, high, hourStep, minuteStep, disabledTime),
+    [low, high, hourStep, minuteStep, disabledTime],
+  )
   const blocked = disabled || slots.length < 2
   const open = visible && !blocked
   const range = value === undefined ? local : value
   const first = parse(range?.[0])
   const last = parse(range?.[1])
-  const valid =
-    first !== undefined &&
-    last !== undefined &&
-    slots.includes(first) &&
-    slots.includes(last) &&
-    (last > first || (allowOvernight && last < first))
-  const text = range ? range[0] + (valid && last < first ? ' – ' + t('次日') + ' ' : ' – ') + range[1] : ''
+  function available(first?: number, last?: number) {
+    return (
+      first !== undefined &&
+      last !== undefined &&
+      slots.includes(first) &&
+      slots.includes(last) &&
+      (last > first || (allowOvernight && last < first)) &&
+      !disabledRange?.(clock(first), clock(last))
+    )
+  }
+  const valid = available(first, last)
+  const text =
+    range && first !== undefined && last !== undefined
+      ? clock(first, format) + (valid && last < first ? ' – ' + t('次日') + ' ' : ' – ') + clock(last, format)
+      : (range?.join(' – ') ?? '')
 
   // Keep both endpoints editable, including temporarily reversed or equal drafts.
   const start = nearest(slots, draft?.[0] ?? first ?? low)
   const end = nearest(slots, draft?.[1] ?? last ?? high)
   const overnight = allowOvernight && end < start
   const total = end - start + (overnight ? 1440 : 0)
+  const permitted = available(start, end)
   const message =
-    total > 0
-      ? t('时长') + ' ' + duration(total, t)
-      : end === start
-        ? t('开始与结束时间不能相同')
-        : t('结束时间须晚于开始时间')
+    total > 0 && !permitted
+      ? t('该时段不可用')
+      : total > 0
+        ? t('时长') + ' ' + duration(total, t)
+        : end === start
+          ? t('开始与结束时间不能相同')
+          : t('结束时间须晚于开始时间')
 
   useLayoutEffect(() => {
     const owner = trigger.current!.form
@@ -125,8 +134,11 @@ export function TimeRangePicker({
       for (const rail of el.querySelectorAll<HTMLElement>('.yuani-time-column')) delete rail.dataset.row
       return
     }
-    return anchorPopover(trigger.current!, el, () => setVisible(false), { width: 344, fixedHeight: 332 })
-  }, [open])
+    return anchorPopover(trigger.current!, el, () => setVisible(false), {
+      width: format === 'HH:mm' ? 344 : 376,
+      fixedHeight: quick ? 380 : 332,
+    })
+  }, [open, quick, format])
 
   useLayoutEffect(() => {
     if (!open) return
@@ -146,7 +158,7 @@ export function TimeRangePicker({
       else if (top < rail.scrollTop) rail.scrollTop = top
       else if (bottom > rail.scrollTop + rail.clientHeight) rail.scrollTop = bottom - rail.clientHeight
     })
-  }, [open, part, start, end])
+  }, [open, part, start, end, quick, hourStep, minuteStep])
 
   function show() {
     const from = nearest(slots, first ?? clockParts(timeZone).minute)
@@ -161,7 +173,7 @@ export function TimeRangePicker({
     trigger.current?.focus({ preventScroll: true })
   }
   function commit(next: TimeRange | null) {
-    if (!open || (next && total <= 0)) return
+    if (!open || (next && !permitted)) return
     close()
     if (next?.[0] === range?.[0] && next?.[1] === range?.[1]) return
     if (value === undefined) setLocal(next)
@@ -197,6 +209,10 @@ export function TimeRangePicker({
         case 'ArrowUp':
           move(enabled[at - 1] ?? enabled.at(-1)!)
           break
+        case 'PageUp':
+        case 'PageDown':
+          move(enabled[Math.max(0, Math.min(enabled.length - 1, at + (e.key === 'PageUp' ? -5 : 5)))])
+          break
         case 'Home':
           move(enabled[0])
           break
@@ -225,13 +241,15 @@ export function TimeRangePicker({
             type="button"
             role="option"
             aria-selected={n === current}
-            aria-label={pad(n) + ' ' + t(isHour ? '时' : '分')}
+            aria-label={
+              isHour && format !== 'HH:mm' ? clock(n * 60, format) : pad(n) + ' ' + t(isHour ? '时' : '分')
+            }
             disabled={!enabled.includes(n)}
             tabIndex={n === current ? 0 : -1}
             onFocus={() => setPart(index)}
             onClick={() => move(n)}
           >
-            {pad(n)}
+            {isHour && format !== 'HH:mm' ? clock(n * 60, format).replace(':00', '') : pad(n)}
           </button>
         ))}
       </span>
@@ -291,6 +309,7 @@ export function TimeRangePicker({
         aria-label={t('选择时间范围')}
         popover="manual"
         className="yuani-select-popup yuani-time-panel yuani-time-range-panel"
+        data-shortcuts={quick || undefined}
         data-open={open || undefined}
         inert={!open}
         onMouseDown={(e) => e.preventDefault()}
@@ -304,11 +323,11 @@ export function TimeRangePicker({
             <span className="yuani-time-caption">
               <span>
                 {t('开始')}
-                <strong key={start}>{clock(start)}</strong>
+                <strong key={start}>{clock(start, format)}</strong>
               </span>
               <span>
                 {t(overnight ? '次日结束' : '结束')}
-                <strong key={end}>{clock(end)}</strong>
+                <strong key={end}>{clock(end, format)}</strong>
               </span>
             </span>
             <span className="yuani-time-columns">
@@ -317,7 +336,32 @@ export function TimeRangePicker({
               {column(2)}
               {column(3)}
             </span>
-            <span role="status" className="yuani-time-summary" data-invalid={total <= 0 || undefined}>
+            {quick && (
+              <span className="yuani-time-shortcuts" role="group" aria-label={t('快捷时间')}>
+                {shortcuts?.map((item, i) => {
+                  const a = parse(item.value[0])
+                  const b = parse(item.value[1])
+                  return (
+                    <button
+                      type="button"
+                      key={i}
+                      disabled={item.disabled || !available(a, b)}
+                      title={item.value.join(' – ')}
+                      aria-pressed={a === start && b === end}
+                      onClick={() => {
+                        if (a !== undefined && b !== undefined) {
+                          setPart(0)
+                          setDraft([a, b])
+                        }
+                      }}
+                    >
+                      {item.label}
+                    </button>
+                  )
+                })}
+              </span>
+            )}
+            <span role="status" className="yuani-time-summary" data-invalid={!permitted || undefined}>
               <span key={message}>{message}</span>
             </span>
             <span className="yuani-time-actions">
@@ -329,7 +373,7 @@ export function TimeRangePicker({
               <button type="button" onClick={close}>
                 {t('取消')}
               </button>
-              <button type="button" disabled={total <= 0} onClick={() => commit([clock(start), clock(end)])}>
+              <button type="button" disabled={!permitted} onClick={() => commit([clock(start), clock(end)])}>
                 {t('确定')}
               </button>
             </span>

@@ -10,7 +10,8 @@ import {
   RotateCw,
 } from 'lucide-react'
 import type { TreeNode, TreeProps } from './Tree.tsx'
-import { editBranch, matchTreeLabel, projectTree, type TreeRow } from './treeProjection.ts'
+import { editBranch, filterTree, matchTreeLabel, projectTree, type TreeRow } from './treeProjection.ts'
+import { useYuaniLocale } from './localeContext.ts'
 
 const rowHeight = 40
 export function TreeEditor({
@@ -22,6 +23,13 @@ export function TreeEditor({
   defaultExpanded = [],
   onExpandedChange,
   loadChildren,
+  onLoadError,
+  searchable,
+  searchPlaceholder,
+  onSearch,
+  filterNode,
+  renderLabel,
+  leafOnly,
   virtual,
   height = 280,
   editable,
@@ -33,6 +41,11 @@ export function TreeEditor({
   ...props
 }: TreeProps) {
   const host = useRef<HTMLDivElement>(null)
+  const finder = useRef<HTMLInputElement>(null)
+  const { t } = useYuaniLocale()
+  const [query, searchFor] = useState('')
+  const [collapsed, collapse] = useState(new Set<string>())
+  const term = searchable ? query.trim() : ''
   const search = useRef({ text: '', at: 0 })
   const field = useRef<HTMLInputElement>(null)
   const requests = useRef(new Map<string, AbortController>())
@@ -49,8 +62,14 @@ export function TreeEditor({
     next: TreeNode[]
   }>()
   const source = changes?.source === items ? changes.next : items
-  const open = useMemo(() => new Set(expanded ?? branches), [expanded, branches])
-  const rows = useMemo(() => projectTree(source, open, loaded), [source, open, loaded])
+  const filtered = useMemo(() => term ? filterTree(source, loaded, term, filterNode) : undefined,
+    [term, source, loaded, filterNode])
+  const open = useMemo(() => {
+    const keys = new Set(expanded ?? branches)
+    filtered?.expanded.forEach((key) => collapsed.has(key) ? keys.delete(key) : keys.add(key))
+    return keys
+  }, [expanded, branches, filtered, collapsed])
+  const rows = useMemo(() => projectTree(filtered?.items ?? source, open, loaded), [source, open, loaded, filtered])
   const selected = value ?? local
   const viewport = Math.max(rowHeight, Number(height) || 280)
   const top = virtual ? Math.max(0, Math.min(scroll, rows.length * rowHeight - viewport)) : 0
@@ -70,7 +89,7 @@ export function TreeEditor({
       for (const controller of pending.values()) controller.abort()
       pending.clear()
     }
-  }, [loadChildren === undefined])
+  }, [loadChildren === undefined, disabled])
   useLayoutEffect(() => {
     if (!loadChildren || disabled) return
     const wanted = new Set<string>()
@@ -86,8 +105,11 @@ export function TreeEditor({
         .then((children) => {
           if (!controller.signal.aborted) setLoaded((previous) => new Map(previous).set(key, children))
         })
-        .catch(() => {
-          if (!controller.signal.aborted) setFailed((previous) => new Set(previous).add(key))
+        .catch((error) => {
+          if (!controller.signal.aborted) {
+            setFailed((previous) => new Set(previous).add(key))
+            onLoadError?.(error, node)
+          }
         })
         .finally(() => {
           if (requests.current.get(key) === controller) requests.current.delete(key)
@@ -98,7 +120,7 @@ export function TreeEditor({
         controller.abort()
         requests.current.delete(key)
       }
-  }, [rows, loadChildren, open, failed, disabled])
+  }, [rows, loadChildren, open, failed, disabled, onLoadError])
   useLayoutEffect(() => {
     if (editing !== undefined) {
       field.current?.focus()
@@ -113,6 +135,14 @@ export function TreeEditor({
     active.focus({ preventScroll: true })
     if (!virtual) active.scrollIntoView({ block: 'nearest' })
   }, [focus, start, editing, tab, virtual])
+  function updateSearch(text: string) {
+    searchFor(text)
+    onSearch?.(text)
+    collapse(new Set())
+    if (host.current) host.current.scrollTop = 0
+    setScroll(0)
+    setFocus(undefined)
+  }
   function reveal(index: number) {
     const key = rows[index]?.node.value
     if (key === undefined || rows[index].node.disabled) return
@@ -122,6 +152,10 @@ export function TreeEditor({
       setScroll(offset)
     }
     focusTarget.current = key
+    if (focus === key && visible.some((r) => r.node.value === key)) {
+      host.current?.querySelector<HTMLElement>('[role=treeitem][tabindex="0"]')?.focus({ preventScroll: true })
+      focusTarget.current = undefined
+    }
     setFocus(key)
   }
   function retry(key: string) {
@@ -131,7 +165,14 @@ export function TreeEditor({
   }
   function toggle(node: TreeNode) {
     if (!(node.children?.length || (!node.children && node.lazy && loadChildren))) return
-    const next = new Set(open)
+    if (filtered?.expanded.has(node.value)) {
+      const next = new Set(collapsed)
+      if (next.has(node.value)) next.delete(node.value)
+      else next.add(node.value)
+      collapse(next)
+      return
+    }
+    const next = new Set(expanded ?? branches)
     if (next.has(node.value)) next.delete(node.value)
     else {
       next.add(node.value)
@@ -141,6 +182,7 @@ export function TreeEditor({
     onExpandedChange?.([...next])
   }
   function select(node: TreeNode) {
+    if (leafOnly && (node.children?.length || (node.lazy && !node.children && loadChildren))) return
     if (selected === node.value) return
     if (value === undefined) setLocal(node.value)
     onChange?.(node.value)
@@ -185,7 +227,7 @@ export function TreeEditor({
         break
       }
       case 'ArrowRight':
-        if (failed.has(node.value)) retry(node.value)
+        if (failed.has(node.value) && open.has(node.value)) retry(node.value)
         else if (!open.has(node.value)) toggle(node)
         else reveal(rows.findIndex((r) => r.parent === node.value && !r.node.disabled))
         break
@@ -198,8 +240,17 @@ export function TreeEditor({
         rename(node)
         break
       case 'Enter':
+        if (failed.has(node.value) && open.has(node.value)) {
+          retry(node.value)
+          break
+        }
         toggle(node)
         select(node)
+        break
+      case 'Escape':
+        if (!searchable) return
+        updateSearch('')
+        finder.current?.focus()
         break
       case ' ':
         select(node)
@@ -213,7 +264,7 @@ export function TreeEditor({
     e.preventDefault()
     e.stopPropagation()
   }
-  return (
+  const tree = (
     <div
       {...props}
       role="tree"
@@ -256,7 +307,7 @@ export function TreeEditor({
               aria-posinset={row.position}
               aria-setsize={row.size}
               aria-expanded={branch ? active : undefined}
-              aria-selected={selected === key}
+              aria-selected={leafOnly && branch ? undefined : selected === key}
               aria-disabled={blocked || undefined}
               aria-busy={loading || undefined}
               tabIndex={blocked ? undefined : tab === key ? 0 : -1}
@@ -275,7 +326,7 @@ export function TreeEditor({
                   if (blocked || (e.target as Element).closest('button,input')) return
                   e.currentTarget.parentElement?.focus({ preventScroll: true })
                   const arrow = (e.target as Element).closest('.yuani-tree-arrow')
-                  if (arrow || !editable) toggle(node)
+                  if (arrow || !editable || leafOnly) toggle(node)
                   if (!arrow) select(node)
                 }}
               >
@@ -291,7 +342,7 @@ export function TreeEditor({
                 {node.icon ?? <Icon size={16} aria-hidden />}
                 {editing === key && !blocked ? (
                   <input
-                    aria-label="节点名称"
+                    aria-label={t('节点名称')}
                     ref={field}
                     value={draft}
                     onChange={(e) => setDraft(e.target.value)}
@@ -314,24 +365,24 @@ export function TreeEditor({
                       if (editable && !blocked) rename(node)
                     }}
                   >
-                    {node.label}
+                    {renderLabel ? renderLabel(node, active) : node.label}
                   </span>
                 )}
                 {active && failed.has(key) && (
                   <button
                     type="button"
-                    aria-label="加载失败，重试"
+                    aria-label={t('加载失败，重试')}
                     disabled={blocked}
-                    onClick={() => retry(key)}
+                    onClick={() => { retry(key); reveal(start + i) }}
                   >
                     <RotateCw size={14} />
-                    重试
+                    {t('重试')}
                   </button>
                 )}
                 {editable && !blocked && editing !== key && (
                   <button
                     type="button"
-                    aria-label={'编辑 ' + node.label}
+                    aria-label={t('编辑 {name}', { name: node.label })}
                     tabIndex={-1}
                     onClick={() => rename(node)}
                   >
@@ -341,7 +392,7 @@ export function TreeEditor({
                 {copyable && !blocked && editing !== key && (
                   <button
                     type="button"
-                    aria-label={'复制 ' + node.label}
+                    aria-label={t('复制 {name}', { name: node.label })}
                     tabIndex={-1}
                     onClick={() => change(node)}
                   >
@@ -353,6 +404,25 @@ export function TreeEditor({
           )
         })}
       </div>
+    </div>
+  )
+  if (!searchable) return tree
+  return (
+    <div className="yuani-tree-search">
+      <input type="search" className="yuani-input" ref={finder}
+        placeholder={searchPlaceholder ?? t('搜索节点')} aria-label={searchPlaceholder ?? t('搜索节点')}
+        value={query} disabled={disabled} aria-controls={props.id}
+        onChange={(e) => updateSearch(e.currentTarget.value)}
+        onKeyDown={(e) => {
+          if (e.nativeEvent.isComposing || e.keyCode === 229) return
+          if (e.key === 'Escape' && query) updateSearch('')
+          else if (e.key === 'ArrowDown' || e.key === 'Enter') reveal(rows.findIndex((r) => !r.node.disabled))
+          else return
+          e.preventDefault()
+          e.stopPropagation()
+        }} />
+      {tree}
+      {!rows.length && <span role="status">{t('没有匹配的选项')}</span>}
     </div>
   )
 }

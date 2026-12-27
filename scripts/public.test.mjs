@@ -16,7 +16,7 @@ const vue = JSON.parse(read('dist/vue-sdk/yuani.catalog.json'))
 const paths = docs => docs.flatMap(c => c.cases.map(d => d.path))
 const leaves = dir => readdirSync(dir).filter(x => x.endsWith('.js')).sort()
 
-test('Vue render functions preserve mode-specific input, select, date and drawer props', () => {
+test('Vue render functions preserve mode-specific form, tree and drawer props', () => {
   const dir = mkdtempSync(join('dist', 'vue-types-'))
   try {
     const file = join(dir, 'consumer.ts')
@@ -26,6 +26,20 @@ test('Vue render functions preserve mode-specific input, select, date and drawer
       import Select from '../vue-sdk/ui/Select.js'
       import DatePicker from '../vue-sdk/ui/DatePicker.js'
       import Dialog from '../vue-sdk/ui/Dialog.js'
+      import Tree from '../vue-sdk/ui/Tree.js'
+      const tree: InstanceType<typeof Tree>['$props'] = { items:[], searchable:true, leafOnly:true, renderLabel: n => n.label }
+      h(Tree, tree)
+      import Slider from '../vue-sdk/ui/Slider.js'
+      import Rating from '../vue-sdk/ui/Rating.js'
+      import TimePicker from '../vue-sdk/ui/TimePicker.js'
+      const range: InstanceType<typeof Slider>['$props'] = { mode:'range', value:[1,6], minRange:2, onChangeEnd: v => v[0] }
+      const rating: InstanceType<typeof Rating>['$props'] = { precision:.25, showScore:true, renderIcon: i => h('span', String(i)) }
+      const time: InstanceType<typeof TimePicker>['$props'] = { hourStep:2, disabledTime:(h,m)=> h===8 && m<30 }
+      h(Slider, range)
+      h(Rating, rating)
+      h(TimePicker, time)
+      // @ts-expect-error range constraints cannot be applied to single sliders
+      const badSlider: InstanceType<typeof Slider>['$props'] = { mode:'single', minRange:5 }
       const input: InstanceType<typeof Input>['$props'] = { mode:'mask', mask:'@@-####', prefix:'REF' }
       const search: InstanceType<typeof Select>['$props'] = { mode:'search', options:[], allowCreate:true, virtual:true }
       const date: InstanceType<typeof DatePicker>['$props'] = { type:'datetime', minuteStep:15 }
@@ -54,6 +68,22 @@ test('React and Vue render the same basic control states without a browser', asy
     const render = (key, attrs) => target === 'sdk'
       ? renderToStaticMarkup(createElement(components[key], attrs))
       : renderToString(h(components[key], attrs))
+    const items = [{ value:'draft', label:'Draft', children:[{ value:'edit', label:'Edit' }] }]
+    assert.match(await render('Tree', { items, searchable:true, searchPlaceholder:'Find assets' }), /Find assets/)
+    assert.match(await render('Select', { mode:'cascader', options:items, allowBranch:true, defaultValue:['draft'] }), /Draft/)
+    assert.match(await render('Upload', { multiple:true, concurrency:2, label:'Add proofs' }), /Add proofs/)
+    const range = await render('Slider', { mode:'range', minRange:10, defaultValue:[25,30], marks:{25:'Start'}, showTooltip:'always' })
+    assert.match(range, /25 – 35/)
+    assert.match(range, /Start/)
+    const rating = await render('Rating', { defaultValue:2.75, precision:0.25, showText:true, texts:['Low','Fair','Good'] })
+    assert.match(rating, /data-fill="three-quarters"/)
+    assert.match(rating, /Good/)
+    assert.match(await render('TimePicker', { defaultValue:'14:30', hourStep:2, format:'hh:mm A' }), /02:30 PM/)
+    const tabs = await render('Tabs', { lazy:true, items:[{value:'a',label:'A',panel:'Mounted'}, {value:'b',label:'B',panel:'Deferred'}] })
+    assert.match(tabs, /Mounted/)
+    assert.doesNotMatch(tabs, /Deferred/)
+    assert.match(await render('Table', { rows:[{id:'Record'}], rowKey:r=>r.id, columns:[{key:'id',title:'ID',render:r=>r.id}],
+      manualFiltering:true, columnPinning:true, defaultFixedColumns:{id:'left'} }), /Record/)
     const masked = await render('Input', { mode: 'mask', mask: '@@-####-**', defaultValue: 'AB1234C9', prefix: 'Asset', suffix: 'ID' })
     assert.match(masked, /AB-1234-C9/)
     assert.match(masked, /Asset/)

@@ -1,6 +1,7 @@
 import { useLayoutEffect, useRef, useState, type CSSProperties, type PointerEvent } from 'react'
 import type { RegularTableProps, TableColumn } from './RegularTable.tsx'
 import { arrangeColumns, widthRange } from './TableModel.ts'
+import { useYuaniLocale } from './localeContext.ts'
 
 type LayoutProps<T> = Pick<
   RegularTableProps<T>,
@@ -66,6 +67,7 @@ export function useTableLayout<T>({
   resizable,
   reorderable,
 }: LayoutProps<T>) {
+  const { t } = useYuaniLocale()
   const frame = useRef<HTMLDivElement>(null)
   const [order, setOrder] = useState<string[]>([])
   const [sizes, setSizes] = useState<Widths>({})
@@ -125,7 +127,8 @@ export function useTableLayout<T>({
     onColumnWidthsChange?.(next)
     announce(
       typeof column.title === 'string'
-        ? column.title + (size === undefined ? '已恢复默认宽度' : '列宽 ' + next[column.key] + ' 像素')
+        ? size === undefined ? t('{label}已恢复默认宽度', { label: column.title })
+          : t('{label}列宽 {width} 像素', { label: column.title, width: next[column.key] })
         : '',
     )
   }
@@ -142,7 +145,7 @@ export function useTableLayout<T>({
     if (columnOrder === undefined) setOrder(next)
     onColumnOrderChange?.(next)
     const col = tracks[from]
-    announce((typeof col.title === 'string' ? col.title : col.key) + '已移至第 ' + (to + 1) + ' 列')
+    announce(t('{label}已移至第 {index} 列', { label: typeof col.title === 'string' ? col.title : col.key, index: to + 1 }))
     requestAnimationFrame(() => {
       const table = frame.current?.querySelector('table')
       if (!table) return
