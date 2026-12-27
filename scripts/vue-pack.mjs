@@ -63,7 +63,12 @@ function declarations(code, file) {
           ? '<' + node.typeParameters.map((p) => p.getText()).join(', ') + '>'
           : ''
         const props = node.parameters[0]?.type?.getText() ?? '{}'
-        const signature = generics
+        // DefineComponent infers defaults by mapping all native attributes.
+        // For mode unions that loses variant-only keys and overflows h() inference.
+        const modes = ['InputProps', 'SelectProps', 'DialogProps', 'DatePickerProps']
+        const signature = modes.includes(props)
+          ? 'new () => import("vue").ComponentPublicInstance<' + props + '>'
+          : generics
           ? generics + '(props: ' + props + ') => import("vue").VNode'
           : 'import("vue").DefineComponent<' + props + '>'
         return 'export declare const ' + node.name.text + ': ' + signature + ';'

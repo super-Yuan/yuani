@@ -16,6 +16,34 @@ const vue = JSON.parse(read('dist/vue-sdk/yuani.catalog.json'))
 const paths = docs => docs.flatMap(c => c.cases.map(d => d.path))
 const leaves = dir => readdirSync(dir).filter(x => x.endsWith('.js')).sort()
 
+test('Vue render functions preserve mode-specific input, select, date and drawer props', () => {
+  const dir = mkdtempSync(join('dist', 'vue-types-'))
+  try {
+    const file = join(dir, 'consumer.ts')
+    writeFileSync(file, `
+      import { h } from 'vue'
+      import Input from '../vue-sdk/ui/Input.js'
+      import Select from '../vue-sdk/ui/Select.js'
+      import DatePicker from '../vue-sdk/ui/DatePicker.js'
+      import Dialog from '../vue-sdk/ui/Dialog.js'
+      const input: InstanceType<typeof Input>['$props'] = { mode:'mask', mask:'@@-####', prefix:'REF' }
+      const search: InstanceType<typeof Select>['$props'] = { mode:'search', options:[], allowCreate:true, virtual:true }
+      const date: InstanceType<typeof DatePicker>['$props'] = { type:'datetime', minuteStep:15 }
+      const drawer: InstanceType<typeof Dialog>['$props'] = { mode:'drawer', title:'Details', side:'bottom', open:false, resizable:true }
+      h(Input, { mode:'mask', mask:'@@-####', prefix:'REF' })
+      h(Select, { mode:'search', options:[], allowCreate:true })
+      h(DatePicker, date)
+      h(Dialog, drawer)
+      // @ts-expect-error invalid input mode
+      const invalid: InstanceType<typeof Input>['$props'] = {mode:'unknown'}
+    `)
+    execFileSync(process.execPath, ['node_modules/typescript/bin/tsc', '--strict', '--noEmit', '--skipLibCheck',
+      '--target', 'ES2022', '--module', 'ESNext', '--moduleResolution', 'bundler', file], { stdio: 'inherit' })
+  } finally {
+    rmSync(dir, { recursive: true, force: true })
+  }
+})
+
 test('React and Vue render the same basic control states without a browser', async () => {
   const { createElement } = await import('react')
   const { renderToStaticMarkup } = await import('react-dom/server')
