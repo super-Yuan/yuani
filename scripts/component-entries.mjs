@@ -26,6 +26,7 @@ export function baseStyles() {
     'ai-motion.css',
   ]
   const css = [
+    '/*!\n' + read('LICENSE').trimEnd() + '\n*/',
     '/* yuani · Base CSS | .yuani-button .yuani-input .yuani-card .yuani-badge | .yuani-config[data-yuani-scheme="dark"] */',
     ...files.map((file) => read('src/lib/' + file)),
   ].join('\n')

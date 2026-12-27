@@ -164,7 +164,7 @@ await writeComponentEntries('dist/sdk')
 // Stage an installable SDK, keeping the website's build scripts, tests and
 // per-demo sources out of npm's archive. Preserve existing SDK paths.
 const stage = 'dist/react-package'
-const { name, version, type, exports, dependencies, peerDependencies } = JSON.parse(
+const { name, version, license, type, exports, dependencies, peerDependencies } = JSON.parse(
   readFileSync('package.json', 'utf8'),
 )
 cpSync('dist/sdk', stage + '/dist/sdk', { recursive: true, filter: (path) => basename(path) !== 'examples' })
@@ -175,6 +175,7 @@ writeFileSync(
     {
       name,
       version,
+      license,
       type,
       exports,
       dependencies: Object.fromEntries(

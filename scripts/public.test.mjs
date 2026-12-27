@@ -11,6 +11,29 @@ const vue = JSON.parse(read('dist/vue-sdk/yuani.catalog.json'))
 const paths = docs => docs.flatMap(c => c.cases.map(d => d.path))
 const leaves = dir => readdirSync(dir).filter(x => x.endsWith('.js')).sort()
 
+test('both distributions and the standalone stylesheet carry the UI license', () => {
+  const license = read('LICENSE').trim()
+  assert.match(license, /^MIT License\r?\n/)
+  assert.match(license, /Permission is hereby granted, free of charge/)
+  assert.equal(JSON.parse(read('package.json')).license, 'MIT')
+  assert.equal(JSON.parse(read('package-lock.json')).packages[''].license, 'MIT')
+  assert.ok(read('README.md').includes('blob/main/LICENSE'))
+  const css = read('dist/downloads/yuani-base.css')
+  assert.ok(css.includes('/*!\n' + license + '\n*/'))
+  for (const pkg of ['yuani', 'yuani-vue']) {
+    const file = 'dist/downloads/' + pkg + '.tgz'
+    const extract = path => execFileSync('tar', ['-xOf',file,'package/' + path], {encoding:'utf8'})
+    const manifest = JSON.parse(extract('package.json'))
+    assert.equal(manifest.name, pkg)
+    assert.equal(manifest.license, 'MIT')
+    assert.equal(extract('LICENSE').trim(), license)
+    assert.equal(extract('README.md'), read('README.md'))
+    assert.equal(extract(manifest.exports['./base.css'].slice(2)), css)
+    assert.ok(manifest.exports['./ai-motion.css'])
+    assert.ok(!manifest.exports['./business'] && !manifest.exports['./templates'])
+  }
+})
+
 test('React and Vue keep the same UI catalog and host registry keys', () => {
   const ai = react.filter(c => c.chapter.startsWith('AI'))
   assert.equal(ai.length, 66)
@@ -25,12 +48,18 @@ test('React and Vue keep the same UI catalog and host registry keys', () => {
 })
 test('source tree and installable packages exclude gallery code and demo assets', () => {
   const forbidden = /(^|\/)(?:examples|demo|vue-examples|vueBasics|importDocs|BindingPreview)(?:\.|\/|$)|\.(?:vue|tsx|mp3|mp4|wav)$/i
+  const privateModule = /\/(?:RecordPage|BusinessDashboard|BoardView|PageWidgets|business|workflows|planner|templates|ApprovalFlow|LeaveManager|ExpenseReport|AttendanceBoard|CustomerFollowUp|InventoryManager|BatchReview|ContactDirectory|AgendaList|StatusSummary|RankBoard|TargetProgress|PivotTable)\./
   assert.deepEqual(readdirSync('src/studio').sort(), ['controlDocs.ts', 'vueDocs.ts'])
   assert.equal(existsSync('src/demo'), false)
   assert.equal(existsSync('dist/sdk/examples'), false)
   for (const file of ['yuani.tgz','yuani-vue.tgz']) {
     const entries = execFileSync('tar', ['-tf', 'dist/downloads/' + file], { encoding:'utf8' }).split(/\r?\n/)
     assert.deepEqual(entries.filter(path => forbidden.test(path)), [])
+    assert.deepEqual(entries.filter(path => privateModule.test(path)), [])
+    const ai = entries.find(path => path.endsWith('/lib/ai.js'))
+    assert.ok(ai)
+    assert.doesNotMatch(execFileSync('tar', ['-xOf','dist/downloads/' + file,ai], {encoding:'utf8'}),
+      /planForIntent|reviseUiPlan|suggestExamples/)
     assert.ok(entries.some(path => path.endsWith('/ui/Sender.js')))
     assert.ok(entries.some(path => path.endsWith('/ui/Input.js')))
     const notices = entries.find(path => path.endsWith('/THIRD_PARTY_NOTICES.txt'))

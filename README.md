@@ -8,11 +8,12 @@
 
 [![GitHub Stars](https://img.shields.io/github/stars/super-Yuan/yuani?style=flat&color=285dea)](https://github.com/super-Yuan/yuani/stargazers)
 [![CI](https://github.com/super-Yuan/yuani/actions/workflows/verify.yml/badge.svg)](https://github.com/super-Yuan/yuani/actions/workflows/verify.yml)
+[![MIT License](https://img.shields.io/badge/License-MIT-158765)](https://github.com/super-Yuan/yuani/blob/main/LICENSE)
 ![React 19](https://img.shields.io/badge/React-19-087ea4)
 ![Vue 3.5](https://img.shields.io/badge/Vue-3.5-158765)
 ![TypeScript](https://img.shields.io/badge/TypeScript-5.9-3178c6)
 
-[构建组件库](#构建组件库) · [安装](#安装) · [React](#react) · [Vue](#vue) · [AI 交互](#ai-交互) · [开发与验证](#开发与验证)
+[构建组件库](#构建组件库) · [安装](#安装) · [React](#react) · [Vue](#vue) · [AI 交互](#ai-交互) · [开发与验证](#开发与验证) · [许可范围](#许可范围)
 
 </div>
 
@@ -21,12 +22,14 @@
 
 yuani 提供 **197 个主组件**。React 和 Vue 两套 SDK 共享组件名、设计变量和布局约定。Vue 包使用 Vue 3 运行时，应用端无需安装 React。
 
+从 [GitHub Releases](https://github.com/super-Yuan/yuani/releases) 下载已构建的 [React 安装包](https://github.com/super-Yuan/yuani/releases/latest/download/yuani.tgz)、[Vue 安装包](https://github.com/super-Yuan/yuani/releases/latest/download/yuani-vue.tgz) 或 [独立 CSS](https://github.com/super-Yuan/yuani/releases/latest/download/yuani-base.css)，可直接跳到[安装](#安装)。
+
 | 分类 | 主组件 | 可以用来做什么 |
 | --- | ---: | --- |
 | 普通 UI | 131 | 表单校验、表格编辑、嵌套筛选、数据清洗、可视化、编辑器与动效 |
 | AI UI | 66 | 消息流、工具调用、协作审阅、智能体进度、评测、工作空间布局与交互调试 |
 
-同一主组件的不同模式只计一次，例如标签输入属于 `Input`。交互用例可在官网的组件文档中体验。公开仓库和安装包均不包含演示源码。业务组件、行业模板、在线组装工作台、模型代理、账户与运营后台由网站独立维护。
+同一主组件的不同模式只计一次，例如标签输入属于 `Input`。交互用例可在官网的组件文档中体验。公开仓库和安装包均不包含演示源码。
 
 ## 构建组件库
 
@@ -41,7 +44,7 @@ npm run build
 
 ## 安装
 
-构建完成后，把所需文件从 `dist/downloads/` 复制到你的应用根目录，再按下表操作。
+将下载的文件放入应用根目录。如果从源码构建，文件位于 `dist/downloads/`。
 
 | 使用场景 | 文件 | 在应用目录中执行 |
 | --- | --- | --- |
@@ -161,6 +164,12 @@ const status = ref('全部')
 
 维护组件时修改 `src/` 中的公共源码。Vue 构建会从共享源码生成 Vue 组件，优先使用已有 Vue 专用实现。生成后检查两个框架的行为，避免直接改写 `dist/` 和 `output/`。修改 SDK 后重新构建，并在使用它的应用中重新安装本地包。
 
-### 反馈与许可
+### 反馈
 
-在 [Issues](https://github.com/super-Yuan/yuani/issues) 提交问题时，请提供组件名、框架版本、浏览器、最小复现步骤与预期表现，使用脱敏样本。第三方依赖声明见安装包中的 `THIRD_PARTY_NOTICES.txt`。本仓库暂未指定项目开源许可证。
+在 [Issues](https://github.com/super-Yuan/yuani/issues) 提交问题时，请提供组件名、框架版本、浏览器、最小复现步骤与预期表现，使用脱敏样本。
+
+## 许可范围
+
+[MIT 许可证](https://github.com/super-Yuan/yuani/blob/main/LICENSE) 仅适用于公开组件库中 yuani 自有的**普通 UI 和 AI UI 组件**（含 React、Vue 的随附实现及必要的运行时代码）、**基础 CSS 样式和动效**。React 和 Vue 安装包均附带 `LICENSE`。
+
+官网及其交互用例、品牌图标、业务组件与功能、模板、在线组装工作台、模型代理、运营后台和服务端代码均不在授权范围内。第三方依赖沿用各自的许可证，声明见安装包中的 `THIRD_PARTY_NOTICES.txt`。

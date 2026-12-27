@@ -138,6 +138,7 @@ save(
     {
       name: 'yuani-vue',
       version: pkg.version,
+      license: pkg.license,
       type: 'module',
       exports,
       peerDependencies: { vue: '^3.5.0' },
