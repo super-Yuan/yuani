@@ -15,6 +15,8 @@ import {
   PenLine,
 } from 'lucide-react'
 import { Textarea } from './Textarea.tsx'
+import { readSenderDraft, saveSenderDraft, shiftMentions, type SenderMention } from './senderDraft.ts'
+export type { SenderMention } from './senderDraft.ts'
 
 export type PromptItem = {
   id: string
@@ -96,6 +98,11 @@ type Dictation = {
   stop: () => void
   abort: () => void
 }
+export type SenderRequest = {
+  mentions: readonly SenderMention[]
+  signal: AbortSignal
+  setUploadProgress: (file: File, percent: number) => void
+}
 export type SenderProps = {
   voice?: boolean
   voiceLang?: string
@@ -109,7 +116,10 @@ export type SenderProps = {
   defaultValue?: string
   onValueChange?: (value: string) => void
   onChange?: (value: string) => void
-  onSend?: (value: string, files: File[]) => void
+  /** Return false, throw or reject to keep the draft. Legacy handlers may return any other value. */
+  onSend?: (value: string, files: File[], request: SenderRequest) => unknown
+  onSendError?: (error: unknown) => void
+  draftKey?: string
   busy?: boolean
   onStop?: () => void
   placeholder?: string
@@ -144,7 +154,9 @@ export function Sender({
   onValueChange,
   onChange,
   onSend,
-  busy = false,
+  onSendError,
+  draftKey,
+  busy: externalBusy = false,
   onStop,
   disabled = false,
   placeholder = '输入你的问题…',
@@ -166,6 +178,14 @@ export function Sender({
 }: SenderProps) {
   const [local, edit] = useState(defaultValue)
   const text = value ?? local
+  const [sending, pending] = useState(false)
+  const [progress, report] = useState<Map<File, number>>(() => new Map())
+  const busy = externalBusy || sending
+  const request = useRef<AbortController | null>(null)
+  const refs = useRef<{ text: string; refs: readonly SenderMention[] }>({ text, refs: [] })
+  const storage = value === undefined ? draftKey : undefined
+  const previousKey = useRef(draftKey)
+  const restoring = useRef(false)
   const fallback = useRef<HTMLTextAreaElement>(null)
   const input = inputRef ?? fallback
   const composing = useRef(false)
@@ -198,9 +218,37 @@ export function Sender({
     if (open) menu.current?.children[highlighted]?.scrollIntoView({ block: 'nearest' })
   }, [open, highlighted])
   const ready = !locked && !over && (allowEmpty || !!text.trim() || attached.length > 0)
-  const fresh = useRef({ text, write })
+  const fresh = useRef({ text, write, attached })
   useLayoutEffect(() => {
-    fresh.current = { text, write }
+    const changed = previousKey.current !== draftKey
+    previousKey.current = draftKey
+    if (changed) {
+      pending(false)
+      report(new Map())
+      storeFiles([])
+      stopSpeech()
+      listen(false)
+      show('')
+      locate(undefined)
+    }
+    const draft = storage ? readSenderDraft(storage) : undefined
+    if (changed || draft) {
+      const next = draft?.text ?? value ?? defaultValue
+      restoring.current = next !== text
+      edit(next)
+      refs.current = { text: next, refs: draft?.refs ?? [] }
+    }
+    return () => {
+      const job = request.current
+      request.current = null
+      job?.abort()
+    }
+  }, [draftKey, storage])
+  useLayoutEffect(() => {
+    fresh.current = { text, write, attached }
+    if (!restoring.current && refs.current.text !== text)
+      refs.current = { text, refs: shiftMentions(refs.current.text, text, refs.current.refs) }
+    restoring.current = false
   })
   function updateFiles(next: File[]) {
     if (files === undefined) storeFiles(next)
@@ -211,14 +259,14 @@ export function Sender({
     updateFiles([...attached, ...incoming])
     show('')
   }
-  function insert(piece: string, start: number, end: number) {
+  function insert(piece: string, start: number, end: number, mention?: PromptItem) {
     const next = text.slice(0, start) + piece + text.slice(end)
     if (next.length > limit) {
       show('内容超出字数限制，请缩短后重试。')
       return
     }
-    write(next)
     const pos = start + piece.length
+    write(next, pos, mention && { id: mention.id, label: mention.label, start, end: pos - 1 })
     locate(pos)
     navigate(0)
     show('')
@@ -235,7 +283,7 @@ export function Sender({
     if (!token || caret === undefined || locked) return
     const piece = prefix === '@' ? '@' + item.label : (item.text ?? '/' + item.label)
     const from = caret - token[1].length - token[2].length
-    insert(piece + ' ', from, caret)
+    insert(piece + ' ', from, caret, prefix === '@' ? item : undefined)
     if (prefix === '/' && text.length + piece.length + 1 - (caret - from) <= limit) onCommand?.(item.id)
   }
   function stopSpeech() {
@@ -320,6 +368,9 @@ export function Sender({
   useLayoutEffect(() => {
     const form = input.current?.form
     const reset = () => {
+      cancel()
+      refs.current = { text: defaultValue, refs: [] }
+      if (storage) saveSenderDraft(storage, '', [])
       edit(defaultValue)
       storeFiles([])
       stopSpeech()
@@ -329,22 +380,75 @@ export function Sender({
     }
     form?.addEventListener('reset', reset)
     return () => form?.removeEventListener('reset', reset)
-  }, [defaultValue, input])
-  function write(next: string) {
+  }, [defaultValue, input, storage])
+  function write(next: string, caret?: number, mention?: SenderMention) {
+    const remaining = shiftMentions(refs.current.text, next, refs.current.refs, caret)
+    const list = mention
+      ? [...remaining.filter((ref) => ref.end <= mention.start || ref.start >= mention.end), mention]
+          .sort((a, b) => a.start - b.start)
+      : remaining
+    refs.current = { text: next, refs: list }
+    if (storage) saveSenderDraft(storage, next, list)
     if (value === undefined) edit(next)
     onValueChange?.(next)
     onChange?.(next)
   }
-  function send() {
-    if (!ready || composing.current) return
-    if (clearOnSend && onSend) {
-      write('')
-      if (attached.length) updateFiles([])
-      locate(undefined)
-      show('')
-    }
-    onSend?.(text.trim(), [...attached])
+  function cancel() {
+    const job = request.current
+    request.current = null
+    job?.abort()
+    pending(false)
+    report(new Map())
+  }
+  function stop() {
+    if (request.current) cancel()
+    onStop?.()
     input.current?.focus()
+  }
+  async function send() {
+    if (!ready || composing.current || !onSend || request.current) return
+    const job = new AbortController()
+    request.current = job
+    const offset = text.length - text.trimStart().length
+    const snapshot = [...attached]
+    const selected = refs.current.refs.map((ref) => ({
+      ...ref, start: ref.start - offset, end: ref.end - offset,
+    }))
+    show('')
+    locate(undefined)
+    input.current?.focus()
+    try {
+      const result = onSend(text.trim(), [...snapshot], {
+        mentions: selected,
+        signal: job.signal,
+        setUploadProgress(file, percent) {
+          if (request.current !== job || !snapshot.includes(file) || !Number.isFinite(percent)) return
+          report((previous) => new Map(previous).set(file, Math.max(0, Math.min(100, Math.round(percent)))))
+        },
+      })
+      let accepted = result
+      if (result && typeof (result as PromiseLike<unknown>).then === 'function') {
+        pending(true)
+        accepted = await result
+      }
+      if (request.current !== job) return
+      if (accepted === false) throw new Error('发送失败，请重试。')
+      if (clearOnSend && fresh.current.text === text && snapshot.length === fresh.current.attached.length &&
+          snapshot.every((file, index) => file === fresh.current.attached[index])) {
+        write('')
+        if (snapshot.length) updateFiles([])
+      }
+    } catch (error) {
+      if (request.current !== job) return
+      show('发送失败，草稿已保留。请重新发送。')
+      onSendError?.(error)
+    } finally {
+      if (request.current === job) {
+        request.current = null
+        pending(false)
+        report(new Map())
+      }
+    }
   }
   return (
     <div
@@ -376,7 +480,7 @@ export function Sender({
         placeholder={placeholder}
         value={text}
         onChange={(next) => {
-          write(next)
+          write(next, input.current?.selectionStart)
           locate(input.current?.selectionStart)
           navigate(0)
           show('')
@@ -430,10 +534,10 @@ export function Sender({
               return
             }
           }
-          if (busy && onStop && event.key === 'Escape') {
+          if (busy && (sending || onStop) && event.key === 'Escape') {
             event.preventDefault()
             event.stopPropagation()
-            if (!event.repeat) onStop()
+            if (!event.repeat) stop()
             return
           }
           if (event.key !== 'Enter' || event.shiftKey || event.altKey) return
@@ -449,6 +553,7 @@ export function Sender({
               type="button"
               key={i}
               aria-label={'移除 ' + file.name}
+              data-uploading={progress.has(file) || undefined}
               disabled={locked}
               onClick={() => updateFiles(attached.filter((_, n) => n !== i))}
             >
@@ -456,7 +561,12 @@ export function Sender({
               <span>
                 {file.name || '截图'} · {Math.ceil(file.size / 1024)} KB
               </span>
-              <X size={13} aria-hidden />
+              {progress.has(file) ? (
+                <span role="progressbar" aria-label={file.name} aria-valuenow={progress.get(file)}>
+                  {progress.get(file)}%
+                  <i style={{ width: progress.get(file) + '%' }} />
+                </span>
+              ) : <X size={13} aria-hidden />}
             </button>
           ))}
         </div>
@@ -550,7 +660,7 @@ export function Sender({
           data-caption={caption ? 'yes' : undefined}
         >
           {busy && busyCaption == null && <i aria-hidden />}
-          {busy ? (busyCaption ?? '生成中') : over ? '请缩短内容' : (caption ?? shortcut)}
+          {busy ? (busyCaption ?? (sending ? '发送中' : '生成中')) : over ? '请缩短内容' : (caption ?? shortcut)}
         </span>
         <span className="yuani-sender-count">
           {text.length} / {limit}
@@ -558,8 +668,8 @@ export function Sender({
         <button
           type="button"
           className="yuani-sender-action"
-          disabled={busy ? disabled || !onStop : !ready}
-          onClick={busy ? () => onStop?.() : send}
+          disabled={busy ? disabled || (!sending && !onStop) : !ready}
+          onClick={busy ? stop : send}
         >
           {busy ? (
             <Square key="stop" size={12} fill="currentColor" aria-hidden />

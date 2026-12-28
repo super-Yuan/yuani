@@ -17,7 +17,7 @@ jobs:
       - run: npm test
   release:
     needs: verify
-    if: github.event_name == 'push' && github.repository == 'super-Yuan/yuani' && github.ref == 'refs/tags/v1.14.0'
+    if: github.event_name == 'push' && github.repository == 'super-Yuan/yuani' && github.ref == 'refs/tags/v1.15.0'
     runs-on: ubuntu-latest
     timeout-minutes: 5
     permissions:
@@ -27,11 +27,11 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          curl -fsS --retry 4 --retry-all-errors https://registry.npmjs.org/yuani-react/-/yuani-react-1.14.0.tgz -o yuani.tgz
-          curl -fsS --retry 4 --retry-all-errors https://registry.npmjs.org/yuani-vue/-/yuani-vue-1.14.0.tgz -o yuani-vue.tgz
+          curl -fsS --retry 4 --retry-all-errors https://registry.npmjs.org/yuani-react/-/yuani-react-1.15.0.tgz -o yuani.tgz
+          curl -fsS --retry 4 --retry-all-errors https://registry.npmjs.org/yuani-vue/-/yuani-vue-1.15.0.tgz -o yuani-vue.tgz
           sha256sum -c <<'SUMS'
-          9b9c9541fad1510d75a6071c280c47973d669ce842f5e432870d8c8aabf16110  yuani.tgz
-          ff31ef627e2bea2a32a32e32542fd4d3c722dd1fdc183c5187032229b975bbed  yuani-vue.tgz
+          9ad72e117135a3371e226ef652ce1a10b5cc02d25f895438825db023213cceb6  yuani.tgz
+          5746585c0b701a6af3521fc1de7559c8f3b61628820b6ab80f4a2e1fbf5e3e5c  yuani-vue.tgz
           SUMS
           tar -xOf yuani.tgz package/dist/sdk/lib/base.css > yuani-base.css
           echo 'd9cbb8938e43b010345fed1d7a3aca364de12622ec4e8c0275aae9c169dd75f4  yuani-base.css' | sha256sum -c
@@ -40,5 +40,5 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           gh release create "$GITHUB_REF_NAME" yuani.tgz yuani-vue.tgz yuani-base.css \
-            --repo "$GITHUB_REPOSITORY" --verify-tag --title "yuani v1.14.0" \
-            --notes "React 和 Vue 同步升级树形控件、级联选择、上传、滑块、评分、时间选择、标签页和表格。可安装 yuani-react@1.14.0 或 yuani-vue@1.14.0，附件与 npm 发布包一致。"
+            --repo "$GITHUB_REPOSITORY" --verify-tag --title "yuani v1.15.0" \
+            --notes "React 和 Vue 同步升级 8 个 AI 组件，支持失败保稿、带 ID 的提及、分支与版本搜索、多处引用、断点续接和异步工具授权。修复远程知识检索。可安装 yuani-react@1.15.0 或 yuani-vue@1.15.0，附件与 npm 发布包一致。"

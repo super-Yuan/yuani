@@ -352,6 +352,7 @@ export const aliasWords: Partial<Record<ControlId, string[]>> = {
     '生成过程',
   ],
   ToolCall: [
+    '异步授权', '执行超时', '参数校验', '工具重试',
     '参数编辑',
     '工具批量授权',
     '批量授权',
@@ -409,6 +410,7 @@ export const aliasWords: Partial<Record<ControlId, string[]>> = {
   ],
   Think: ['分阶段公开进度', '分阶段进度', '执行摘要', '思考过程', '推理摘要', '思考状态', '进度摘要'],
   StreamText: [
+    '异常续接', '增量 Markdown', '中断恢复', '继续生成',
     '流式表格',
     '局部重新生成',
     '流式公式',

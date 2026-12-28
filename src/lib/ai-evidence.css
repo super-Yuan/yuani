@@ -385,3 +385,24 @@
     outline-offset: 2px;
   }
 }
+
+.yuani-evidence .ye-failure {
+  flex-direction: row;
+  flex-wrap: wrap;
+  padding: var(--yuani-space-3);
+  text-align: start;
+}
+.ye-failure > span { flex: 1 1 10em; }
+.ye-skeleton { display: grid; gap: var(--yuani-space-2); }
+.ye-skeleton > span {
+  height: 70px;
+  border-radius: var(--yuani-radius-md);
+  background:
+    linear-gradient(105deg, transparent 30%, var(--yuani-surface) 50%, transparent 70%)
+    100% 0 / 260% 100% no-repeat, var(--ye-tint);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .ye-skeleton > span { animation: ye-search-scan 1.35s ease-in-out infinite; }
+  .ye-skeleton > span + span { animation-delay: .1s; }
+  @keyframes ye-search-scan { to { background-position: -70% 0; } }
+}

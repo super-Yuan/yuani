@@ -209,22 +209,22 @@ export const allTopics: { title: string; entries: UiTopic[] }[] = [
       {
         "id": "MessageList",
         "label": "消息列表",
-        "keywords": "对话记录 消息流 聊天列表 气泡列表 跟随滚动 历史消息"
+        "keywords": "对话记录 消息流 聊天列表 气泡列表 跟随滚动 历史消息 分支树 版本搜索 未读回复"
       },
       {
         "id": "Bubble",
         "label": "对话气泡",
-        "keywords": "消息气泡 流式回答 聊天消息 AI回复"
+        "keywords": "消息气泡 流式回答 聊天消息 AI回复 局部重新生成 版本回答"
       },
       {
         "id": "MessageActions",
         "label": "消息操作",
-        "keywords": "消息工具栏 消息反馈 回答操作 重新生成 复制回复 点赞 点踩"
+        "keywords": "消息工具栏 消息反馈 回答操作 重新生成 复制回复 点赞 点踩 分享收藏 编辑重发 复制片段"
       },
       {
         "id": "Sources",
         "label": "引用来源",
-        "keywords": "资料引用 引用溯源 参考资料 引用列表"
+        "keywords": "资料引用 引用溯源 参考资料 引用列表 摘录范围 稳定编号"
       }
     ]
   },

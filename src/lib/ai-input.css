@@ -350,3 +350,28 @@
     transform: translateY(5px);
   }
 }
+
+.yain-files button[data-uploading] {
+  position: relative;
+  overflow: hidden;
+  opacity: 1;
+  cursor: progress;
+}
+.yain-files [role='progressbar'] {
+  font-variant-numeric: tabular-nums;
+  flex-shrink: 0;
+  min-width: 4ch;
+}
+.yain-files [role='progressbar'] i {
+  position: absolute;
+  inset-inline-start: 0;
+  bottom: 0;
+  height: 3px;
+  border-radius: 99px;
+  background: var(--yuani-primary);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .yain-files [role='progressbar'] i {
+    transition: width var(--yuani-duration-fast) var(--yuani-ease-out);
+  }
+}

@@ -24,7 +24,7 @@ const inputNames = {
 const flags = new Set([
   'allowBranch', 'previewable', 'destroyOnHidden', 'columnPinning', 'manualFiltering',
   'showStops', 'showTooltip', 'allowHalf', 'showText', 'showScore',
-  'allowCustom',
+  'remote', 'copySelection', 'bookmarked', 'menu', 'allowCustom',
   'paused',
   'streaming',
   'disabled',

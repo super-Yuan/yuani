@@ -16,7 +16,7 @@ const vue = JSON.parse(read('dist/vue-sdk/yuani.catalog.json'))
 const paths = docs => docs.flatMap(c => c.cases.map(d => d.path))
 const leaves = dir => readdirSync(dir).filter(x => x.endsWith('.js')).sort()
 
-test('Vue render functions preserve mode-specific form, tree and drawer props', () => {
+test('Vue render functions preserve mode-specific and AI component props', () => {
   const dir = mkdtempSync(join('dist', 'vue-types-'))
   try {
     const file = join(dir, 'consumer.ts')
@@ -27,6 +27,32 @@ test('Vue render functions preserve mode-specific form, tree and drawer props', 
       import DatePicker from '../vue-sdk/ui/DatePicker.js'
       import Dialog from '../vue-sdk/ui/Dialog.js'
       import Tree from '../vue-sdk/ui/Tree.js'
+      import Sender from '../vue-sdk/ui/Sender.js'
+      import Conversations from '../vue-sdk/ui/Conversations.js'
+      import Bubble from '../vue-sdk/ui/Bubble.js'
+      import MessageList from '../vue-sdk/ui/MessageList.js'
+      import MessageActions from '../vue-sdk/ui/MessageActions.js'
+      import Sources from '../vue-sdk/ui/Sources.js'
+      import StreamText from '../vue-sdk/ui/StreamText.js'
+      import ToolCall from '../vue-sdk/ui/ToolCall.js'
+      import KnowledgeSearch from '../vue-sdk/ui/KnowledgeSearch.js'
+      type Props<T extends abstract new(...args: any[])=>any>=InstanceType<T>['$props']
+      const inputAI:Props<typeof Sender>={draftKey:'topic',attachments:true,onSend:async(text,files,req)=>{
+        const recipient:string|undefined=req.mentions[0]?.id
+        if(files[0]) req.setUploadProgress(files[0],50)
+        return !req.signal.aborted && !!text && !!recipient
+      }}
+      const sessions:Props<typeof Conversations>={items:[],groups:['team'],pagination:{page:1,pageSize:5,total:50},onRename:async(id,name)=>{},onMove:(ids,g)=>ids.length}
+      const bubbleAI:Props<typeof Bubble>={content:'hi',versions:['original',{content:'updated',embedded:'Card'}],onRegenerate:r=>{console.log(r.text)}}
+      const listAI:Props<typeof MessageList>={items:[],positionKey:'k',branchParents:{draft:'base'},onUnreadChange:n=>n}
+      const actionsAI:Props<typeof MessageActions>={content:'review',menu:true,copySelection:true,onBookmarkChange:s=>s}
+      const evidence:Props<typeof Sources>={items:[{id:'a',title:'A',reference:8,ranges:[{start:0,end:3}]}],onRangeLocate:(id,start,end)=>console.log(id,start,end)}
+      const streamAI:Props<typeof StreamText>={content:'go',interruption:'error',onResume:async({content,signal,offset})=>{if(!signal.aborted) console.log(content.slice(offset))}}
+      const toolAI:Props<typeof ToolCall>={name:'grant',status:'confirm',timeoutMs:500,validateParams:async(p,signal)=>{if(!p.id)return 'id'},onConfirm:async s=>!s.aborted}
+      const remoteAI:Props<typeof KnowledgeSearch>={items:[],remote:true,total:1,page:1,onPageChange:(p,q)=>q}
+      h(Sender, inputAI)
+      h(MessageList, listAI)
+      h(ToolCall, toolAI)
       const tree: InstanceType<typeof Tree>['$props'] = { items:[], searchable:true, leafOnly:true, renderLabel: n => n.label }
       h(Tree, tree)
       import Slider from '../vue-sdk/ui/Slider.js'
@@ -68,6 +94,19 @@ test('React and Vue render the same basic control states without a browser', asy
     const render = (key, attrs) => target === 'sdk'
       ? renderToStaticMarkup(createElement(components[key], attrs))
       : renderToString(h(components[key], attrs))
+    const refs = [{id:'doc',title:'Guidance',reference:7,content:'first and first',excerpt:'first'}]
+    assert.match(await render('Sources',{items:refs,mode:'inline',text:'Note [7]'}), /\[7\] Guidance/)
+    const results = {items:[{id:'r',title:'Refund policy',content:'Returns'}],defaultQuery:'money back'}
+    assert.doesNotMatch(await render('KnowledgeSearch',results),/Refund policy/)
+    assert.match(await render('KnowledgeSearch',{...results,remote:true}),/Refund policy/)
+    assert.doesNotMatch(await render('KnowledgeSearch',{...results,remote:true,loading:true}),/Refund policy/)
+    assert.match(await render('Sender',{defaultValue:'draft',draftKey:'compose'}),/draft/)
+    assert.match(await render('Conversations',{items:[{id:'1',title:'Team review',group:'Product'}]}),/Team review/)
+    assert.match(await render('Bubble',{content:'Old',versions:['Old',{content:'Revised',embedded:'Agenda'}]}), /Agenda/)
+    assert.match(await render('MessageActions',{content:'Hi',onBookmarkChange(){}}), /aria-pressed/)
+    assert.match(await render('MessageList',{searchable:true,items:[{id:'1',content:'Hello'}]}),/yait-search/)
+    assert.match(await render('StreamText',{content:'Partial',interruption:'error',errorMessage:'Signal interrupted',onResume(){}}), /Signal interrupted/)
+    assert.match(await render('ToolCall',{name:'Notify',status:'confirm',confirmLabel:'Proceed',onConfirm:async()=>{}}),/Proceed/)
     const items = [{ value:'draft', label:'Draft', children:[{ value:'edit', label:'Edit' }] }]
     assert.match(await render('Tree', { items, searchable:true, searchPlaceholder:'Find assets' }), /Find assets/)
     assert.match(await render('Select', { mode:'cascader', options:items, allowBranch:true, defaultValue:['draft'] }), /Draft/)

@@ -23,6 +23,15 @@ export type KnowledgeSearchProps = Base & {
   onSelect?: (id: string) => void
   defaultQuery?: string
   pageSize?: number
+  /** Preserve the server's relevance order and include semantic matches. */
+  remote?: boolean
+  /** With remote, total and onPageChange, items represents the current page. */
+  page?: number
+  total?: number
+  onPageChange?: (page: number, query: string) => void
+  loading?: boolean
+  error?: string
+  onRetry?: (query: string, page: number) => void
   onQueryChange?: (query: string) => void
   filter?: string
   onFilter?: (query: string, ids: string[]) => void
@@ -84,6 +93,13 @@ export function KnowledgeSearch({
   onSelect,
   defaultQuery = '',
   pageSize = 4,
+  remote = false,
+  page: requestedPage = 1,
+  total,
+  onPageChange,
+  loading = false,
+  error,
+  onRetry,
   onQueryChange,
   filter,
   onFilter,
@@ -118,14 +134,26 @@ export function KnowledgeSearch({
       ),
     [query],
   )
-  const found = useMemo(() => retrieve(items, terms, ranked), [items, terms, ranked])
+  // A server may deliberately return passages without any literal query terms.
+  const found = useMemo(
+    () => loading || error ? [] : remote ? items : retrieve(items, terms, ranked),
+    [items, terms, ranked, remote, loading, error],
+  )
   const selected = activeId ?? chosen
   const active = selected ? found.findIndex((item) => item.id === selected) : -1
   const size = Number.isFinite(pageSize) ? Math.min(12, Math.max(1, Math.floor(pageSize))) : 4
-  const position = Math.min(Math.max(0, cursor ?? active), found.length - 1)
-  const page = Math.floor(Math.max(0, position) / size)
-  const count = Math.ceil(found.length / size)
-  const start = page * size
+  const paged = remote && total != null && Number.isSafeInteger(total) && total >= 0 && !!onPageChange
+  const resultCount = paged ? Math.max(total, found.length) : found.length
+  const count = Math.ceil(resultCount / size)
+  const position = Math.min(Math.max(0, cursor ?? active), (paged ? Math.min(found.length, size) : found.length) - 1)
+  const page = paged
+    ? Math.max(0, Math.min(count - 1, Number.isSafeInteger(requestedPage) ? requestedPage - 1 : 0))
+    : Math.floor(Math.max(0, position) / size)
+  const start = paged ? 0 : page * size
+  const offset = paged ? page * size : 0
+  useLayoutEffect(() => {
+    if (paged) point(undefined)
+  }, [paged, requestedPage])
   const idFor = (i: number) => popup + '-' + i
   function update(value: string) {
     edit(value)
@@ -134,7 +162,10 @@ export function KnowledgeSearch({
   }
   function move(next: number) {
     if (disabled || !found.length) return
-    point(Math.max(0, Math.min(next, found.length - 1)))
+    if (paged && (next < 0 || next >= size)) {
+      const to = page + (next < 0 ? -1 : 1)
+      if (to >= 0 && to < count) onPageChange?.(to + 1, query)
+    } else point(Math.max(0, Math.min(next, found.length - 1)))
     search.current?.focus({ preventScroll: true })
   }
   function activate(index: number) {
@@ -157,10 +188,12 @@ export function KnowledgeSearch({
         <div className="ye-summary">
           <strong>{label}</strong>
           <small role="status">
-            {found.length} / {items.length} 条资料
+            {loading ? '正在检索…' : error ? '检索失败' : (
+              <>{remote ? resultCount : found.length + ' / ' + items.length} 条资料</>
+            )}
           </small>
         </div>
-        <button
+        {!remote && <button
           type="button"
           className="ye-sort"
           aria-pressed={ranked}
@@ -173,7 +206,7 @@ export function KnowledgeSearch({
         >
           <ArrowDownWideNarrow size={16} aria-hidden />
           {ranked ? '相关优先' : '原始顺序'}
-        </button>
+        </button>}
       </div>
       <div className="ye-search">
         <Search size={17} aria-hidden />
@@ -221,7 +254,7 @@ export function KnowledgeSearch({
           </button>
         )}
       </div>
-      <div role="listbox" id={popup} aria-label="检索结果" className="ye-list">
+      <div role="listbox" aria-busy={loading} id={popup} aria-label="检索结果" className="ye-list">
         {found.slice(start, start + size).map((item, i) => {
           const n = start + i
           return (
@@ -231,8 +264,8 @@ export function KnowledgeSearch({
               role="option"
               type="button"
               tabIndex={-1}
-              aria-posinset={n + 1}
-              aria-setsize={found.length}
+              aria-posinset={offset + n + 1}
+              aria-setsize={resultCount}
               aria-selected={selected === item.id}
               data-pointed={n === position ? 'yes' : undefined}
               disabled={disabled}
@@ -243,7 +276,7 @@ export function KnowledgeSearch({
                 {selected === item.id ? (
                   <Check size={15} aria-hidden />
                 ) : (
-                  String(n + 1).padStart(2, '0')
+                  String(offset + n + 1).padStart(2, '0')
                 )}
               </span>
               <span className="ye-info">
@@ -257,15 +290,27 @@ export function KnowledgeSearch({
           )
         })}
       </div>
-      {!found.length && (
+      {loading && (
+        <div className="ye-skeleton" aria-hidden>
+          <span /><span />
+        </div>
+      )}
+      {!loading && error && (
+        <div className="ye-none ye-failure" role="alert">
+          <CircleAlert size={18} aria-hidden />
+          <span>{error}</span>
+          {onRetry && <button type="button" disabled={disabled} onClick={() => onRetry(query, page + 1)}>重试</button>}
+        </div>
+      )}
+      {!loading && !error && !found.length && (
         <div className="ye-none" role="status">
           <BookOpenText size={22} aria-hidden />
-          {items.length ? '没有匹配的资料，请换个关键词。' : '暂无可检索的资料'}
+          {(items.length || (remote && query)) ? '没有匹配的资料，请换个关键词。' : '暂无可检索的资料'}
         </div>
       )}
       <div className="ye-bar">
         <small id={hint}>↑ ↓ 切换 · 回车选中 · Esc 清空</small>
-        {count > 1 && (
+        {!loading && !error && count > 1 && (
           <div className="ye-step">
             <button
               type="button"

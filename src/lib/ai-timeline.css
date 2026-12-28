@@ -286,3 +286,39 @@
     transform: scale(0.965);
   }
 }
+
+.yait-branches[data-tree] {
+  display:grid;
+  gap:4px;
+  grid-template-columns:minmax(0,1fr);
+  border-inline-start:1px solid var(--yuani-border);
+  padding-inline-start:var(--yuani-space-2);
+}
+.yait-branches[data-tree] button {
+  display:flex;
+  align-items:center;
+  text-align:start;
+  gap:var(--yuani-space-2);
+  border-color:transparent;
+  background:transparent;
+}
+.yait-branches[data-tree] button:is(:hover,[aria-pressed=true]) {
+  background:var(--yuani-primary-soft);
+}
+.yait-branches[data-tree] svg {flex:none; opacity:.7;}
+.yait-unread {
+  display:inline-grid;
+  min-width:18px;
+  padding-inline:4px;
+  box-sizing:border-box;
+  margin-inline-start:6px;
+  background:var(--yuani-primary);
+  color:var(--yuani-on-primary);
+  border-radius:999px;
+  font-variant-numeric:tabular-nums;
+}
+@media (prefers-reduced-motion:no-preference) {
+  .yait-unread,.yait-branches[data-tree] button[aria-pressed=true] svg {
+    animation:yait-rise var(--yuani-duration-base) var(--yuani-ai-ease);
+  }
+}

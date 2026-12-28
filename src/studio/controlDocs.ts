@@ -1068,6 +1068,46 @@ const records: Record<string, Documentation> = {
         "每项提供唯一字符串 id 和标题 title，可选摘要 summary、时间文本 time、置顶标记 pinned。置顶项优先，组内顺序与传入顺序一致。"
       ],
       [
+        "items[].group / items[].archived",
+        "string / boolean",
+        "按分组名称组织会话。传入 onArchive 后可以切换已归档列表。"
+      ],
+      [
+        "groups",
+        "readonly string[]",
+        "可移动到的分组列表，空字符串代表未分组。"
+      ],
+      [
+        "onRename",
+        "(id: string, title: string) => unknown",
+        "启用行内改名，回车保存、Esc 取消。所有管理操作由宿主更新 items，支持返回 Promise，失败时抛错或返回 false。"
+      ],
+      [
+        "onMove / onArchive",
+        "(ids: string[], group: string) => unknown / (ids: string[], archived: boolean) => unknown",
+        "移动所选会话或批量切换归档状态，按会话 ID 提交。"
+      ],
+      [
+        "onDelete",
+        "(ids: string[]) => unknown",
+        "用户确认后提交当前页选中的会话 ID。"
+      ],
+      [
+        "pagination",
+        "{ page: number, pageSize: number, total: number }",
+        "传入分页信息后直接显示服务端返回的当前页，页码从 1 开始，宿主负责搜索、归档筛选和排序。"
+      ],
+      [
+        "onPageChange",
+        "(page: number, query: string, archived: boolean) => void",
+        "翻页、搜索及切换归档视图触发，后两者回到第一页。可在调用方对请求防抖。"
+      ],
+      [
+        "loading",
+        "boolean",
+        "远程加载期间暂停行操作，保留搜索输入。"
+      ],
+      [
         "selectedId / defaultSelectedId",
         "string",
         "受控选中 ID 或非受控的初始选中 ID。搜索仅改变可见范围。"
@@ -1103,6 +1143,10 @@ const records: Record<string, Documentation> = {
         "草稿保留"
       ],
       [
+        "SessionOrganizer",
+        "会话整理与远程分页"
+      ],
+      [
         "SearchConversations",
         "分组检索"
       ]
@@ -1111,6 +1155,26 @@ const records: Record<string, Documentation> = {
   "MessageList": {
     "intro": "用消息数组拼接多轮对话，复用 Bubble 的文本、Markdown、生成状态和消息操作。默认跟随新回复，向上阅读时保留位置，支持追加历史与外部选中定位。",
     "props": [
+      [
+        "branchParents",
+        "Readonly<Record<string, string>>",
+        "按子分支名映射到父分支名，生成分支树，子分支同时显示祖先的消息。"
+      ],
+      [
+        "positionKey",
+        "string",
+        "指定会话键，在当前标签页保存各分支的滚动位置。省略时仅在当前组件内保留。"
+      ],
+      [
+        "onUnreadChange",
+        "(count: number) => void",
+        "远离底部时统计新回复，滚动到底部或切换分支时归零。"
+      ],
+      [
+        "items[].versions / items[].version / items[].onVersionChange",
+        "readonly (string | MessageVersion)[] / number / (index: number) => void",
+        "搜索包含历史版本，定位时切换到匹配版本。受控消息须在回调中更新版本。"
+      ],
       [
         "virtual / searchable",
         "boolean / boolean",
@@ -1174,6 +1238,10 @@ const records: Record<string, Documentation> = {
     ],
     "cases": [
       [
+        "BranchHistory",
+        "分支树与版本搜索"
+      ],
+      [
         "BranchArchive",
         "分支与虚拟滚动"
       ],
@@ -1195,8 +1263,48 @@ const records: Record<string, Documentation> = {
     "intro": "展示用户、助手与系统消息。接收增量内容，支持 Markdown、复制原文、重新生成与可撤销的回答评价。",
     "props": [
       [
+        "items / onAction",
+        "readonly MessageAction[] / (id: string) => void",
+        "配置带唯一 id 和 label 的自定义消息操作，通过 id 响应点击。"
+      ],
+      [
+        "onEdit",
+        "(text: string, version: number) => void | Promise<void>",
+        "编辑当前版本原文并重发，等待期间锁定操作，请求失败保留草稿。"
+      ],
+      [
+        "onRegenerate",
+        "(part: {start: number, end: number, text: string, version: number}) => void | Promise<void>",
+        "选择片段并提交原文、版本和左闭右开的 UTF-16 偏移量，由调用方更新回答。"
+      ],
+      [
+        "copySelection",
+        "boolean",
+        "在片段面板复制选区，授权失败时可手动复制。"
+      ],
+      [
+        "onShare",
+        "(text: string, version: number) => void | Promise<void>",
+        "获取当前版本原文并由调用方处理分享。"
+      ],
+      [
+        "bookmarked / onBookmarkChange",
+        "boolean / (saved: boolean, version: number) => void",
+        "提供回调启用收藏，传入 bookmarked 可按版本控制收藏状态。"
+      ],
+      [
+        "menu",
+        "boolean",
+        "将自定义操作收起到更多按钮，Esc 收起并恢复焦点。"
+      ],
+      [
+        "versions[].content / versions[].media / versions[].embedded / versions[].format",
+        "string / readonly BubbleMedia[] / ReactNode / text | markdown",
+        "版本可用纯文本，也可分别指定文本、媒体、界面组件和格式，索引从 0 开始。"
+      ],
+      [
         "versions / version / onVersionChange",
-        "readonly string[] / number / (index: number) => void",
+        "readonly (string | MessageVersion)[] / number / (index: number) => void",
         "完整回答列表。索引从 0 开始，默认最新一条。切换回传目标索引，复制和评价跟随当前版本。"
       ],
       [
@@ -1252,6 +1360,10 @@ const records: Record<string, Documentation> = {
     ],
     "cases": [
       [
+        "RevisionBubble",
+        "路线提案与编辑"
+      ],
+      [
         "MediaResponse",
         "多版本放映提案"
       ],
@@ -1273,8 +1385,43 @@ const records: Record<string, Documentation> = {
     "intro": "把复制、评价、重试和自定义操作放在任意消息下方。可与 Bubble、Sender 或自己的内容区组合，业务操作由调用方处理。",
     "props": [
       [
+        "onEdit",
+        "(text: string, version: number) => void | Promise<void>",
+        "编辑当前版本原文并重发，等待期间锁定操作，请求失败保留草稿。"
+      ],
+      [
+        "onRegenerate",
+        "(part: {start: number, end: number, text: string, version: number}) => void | Promise<void>",
+        "选择片段并提交原文、版本和左闭右开的 UTF-16 偏移量，由调用方更新回答。"
+      ],
+      [
+        "copySelection",
+        "boolean",
+        "在片段面板复制选区，授权失败时可手动复制。"
+      ],
+      [
+        "onShare",
+        "(text: string, version: number) => void | Promise<void>",
+        "获取当前版本原文并由调用方处理分享。"
+      ],
+      [
+        "bookmarked / onBookmarkChange",
+        "boolean / (saved: boolean, version: number) => void",
+        "提供回调启用收藏，传入 bookmarked 可按版本控制收藏状态。"
+      ],
+      [
+        "menu",
+        "boolean",
+        "将自定义操作收起到更多按钮，Esc 收起并恢复焦点。"
+      ],
+      [
+        "versions[].content / versions[].media / versions[].embedded / versions[].format",
+        "string / readonly BubbleMedia[] / ReactNode / text | markdown",
+        "版本可用纯文本，也可分别指定文本、媒体、界面组件和格式，索引从 0 开始。"
+      ],
+      [
         "versions / version / onVersionChange",
-        "readonly string[] / number / (index: number) => void",
+        "readonly (string | MessageVersion)[] / number / (index: number) => void",
         "完整回答列表。索引从 0 开始，默认最新一条。切换回传目标索引，复制和评价跟随当前版本。"
       ],
       [
@@ -1330,6 +1477,10 @@ const records: Record<string, Documentation> = {
     ],
     "cases": [
       [
+        "EditorialActions",
+        "编辑与摘录"
+      ],
+      [
         "VersionFeedback",
         "多版本与详细反馈"
       ],
@@ -1351,6 +1502,21 @@ const records: Record<string, Documentation> = {
     "intro": "将回答关联到报告、知识库或业务记录。通过稳定 ID 同步选中项，展开摘录查看上下文，也可跳转原始网页。",
     "props": [
       [
+        "items[].reference",
+        "number",
+        "为来源指定唯一正整数编号，行内引用按该编号匹配，重排不影响引用。"
+      ],
+      [
+        "items[].ranges",
+        "readonly {start: number, end: number}[]",
+        "指定 UTF-16 起止偏移，结束位置不包含在选区中。忽略越界值并合并重叠区间，省略时匹配所有摘录。"
+      ],
+      [
+        "onRangeLocate",
+        "(id: string, start: number, end: number) => void",
+        "切换或定位摘录时返回来源标识和起止偏移量。"
+      ],
+      [
         "mode / text",
         "'list' | 'inline' / string",
         "默认列表。行内模式将正文里的 [1]、[2] 关联到来源，缺省时仅显示引用序号。"
@@ -1358,7 +1524,7 @@ const records: Record<string, Documentation> = {
       [
         "items[].content / items[].page",
         "string / number",
-        "在原文中精确高亮首处摘录。页码从 1 开始，提供外链时用 #page= 参数指向对应页。"
+        "在原文中高亮所有匹配摘录。页码从 1 开始，提供外链时用 #page= 参数指向对应页。"
       ],
       [
         "onLocate",
@@ -1388,6 +1554,10 @@ const records: Record<string, Documentation> = {
     ],
     "cases": [
       [
+        "PreciseSources",
+        "多处摘录与稳定编号"
+      ],
+      [
         "PageCitations",
         "行内引用与定位"
       ],
@@ -1416,12 +1586,12 @@ const records: Record<string, Documentation> = {
       [
         "attachments / files / onFilesChange",
         "boolean / readonly File[] / (files: File[]) => void",
-        "启用本地多附件与截图粘贴。可逐个移除，支持仅提交附件。组件不上传文件。"
+        "支持多附件和粘贴截图。宿主负责上传，调用 request.setUploadProgress(file, percent) 回报 0 到 100 的进度，并传入 request.signal 支持取消。"
       ],
       [
         "mentions / commands / onCommand",
         "PromptItem[] / (PromptItem & {text?: string})[] / (id: string) => void",
-        "输入 @ 或 / 调出匹配项，用方向键和回车填入草稿，Esc 取消。命令仅通知宿主，不自动发送。"
+        "输入 @ 或 / 选择引用与命令。request.mentions 含引用 id、label 和相对于提交文本的 UTF-16 起止偏移 start、end，结束位置不包含在内。"
       ],
       [
         "value / defaultValue",
@@ -1435,8 +1605,18 @@ const records: Record<string, Documentation> = {
       ],
       [
         "onSend",
-        "(value: string, files: File[]) => void",
-        "确认发送后接收去掉首尾空白的文本和所选附件，上传与持久化由宿主处理。"
+        "(value: string, files: File[], request: SenderRequest) => unknown",
+        "接收去掉首尾空白的文本、附件和请求上下文。可返回 Promise，返回 false 或抛错会保留草稿和附件。等待期间按 Esc 中止。"
+      ],
+      [
+        "draftKey",
+        "string",
+        "非受控模式下显式启用会话草稿，按键保存到当前标签页的 sessionStorage。仅保存文本与引用，不保存附件。不同用户和会话请使用不同的键。"
+      ],
+      [
+        "onSendError",
+        "(error: unknown) => void",
+        "提交失败通知，可用于错误记录。中止不会触发失败通知。"
       ],
       [
         "busy / onStop",
@@ -1451,7 +1631,7 @@ const records: Record<string, Documentation> = {
       [
         "allowEmpty / clearOnSend",
         "boolean",
-        "默认不允许空白发送，提交时默认清空。异步失败后需要重试时可关闭清空并自行处理成功状态。"
+        "默认不允许空白发送，成功后清空。设为 false 可在成功后继续保留。"
       ],
       [
         "suggestions",
@@ -1488,6 +1668,10 @@ const records: Record<string, Documentation> = {
       [
         "RichComposer",
         "语音、附件与指令"
+      ],
+      [
+        "ReliableSender",
+        "可靠发送与草稿"
       ],
       [
         "BriefSender",
@@ -1767,8 +1951,23 @@ const records: Record<string, Documentation> = {
     ]
   },
   "StreamText": {
-    "intro": "把已有内容或服务端累计返回的文本逐步显示出来，可独立放入回答、报告和文档预览。支持暂停、继续和跳过打字动画，兼容纯文本与安全 Markdown。接收数据与播放动画分开控制。",
+    "intro": "以增量方式渲染 Markdown，支持暂停播放、停止生成和中断续接。调用方管理网络连接并传入累计文本。",
     "props": [
+      [
+        "interruption / errorMessage",
+        "'stopped' | 'error' / string",
+        "设置中断原因和自定义说明。中断期间保留正文且不触发完成事件，恢复时清除中断标记。"
+      ],
+      [
+        "onResume",
+        "(checkpoint: StreamCheckpoint) => void | Promise<void>",
+        "从收到的累计正文 content 与 UTF-16 偏移 offset 继续请求，卸载会取消 signal。失败可抛出错误重试。"
+      ],
+      [
+        "onStop",
+        "() => void",
+        "接收中可主动停止。应用应取消数据源并设置 stopped，暂停播放仍会继续接收数据。"
+      ],
       [
         "content",
         "string",
@@ -1826,6 +2025,10 @@ const records: Record<string, Documentation> = {
       ]
     ],
     "cases": [
+      [
+        "ResumeStream",
+        "中断恢复"
+      ],
       [
         "TypingStream",
         "打字效果"
@@ -1986,8 +2189,18 @@ const records: Record<string, Documentation> = {
     ]
   },
   "ToolCall": {
-    "intro": "在执行工具前展示操作范围和参数，由用户确认或拒绝。应用负责权限校验、执行和更新状态，组件只触发对应事件。仅传入可公开的参数和结果。",
+    "intro": "核对参数与风险后授权工具。支持异步校验、提交锁定、超时和重试。应用负责服务端权限检查、执行和结果核实。仅传入可公开的信息。",
     "props": [
+      [
+        "timeoutMs / onTimeout",
+        "number / () => void",
+        "默认不设超时。异步提交超时会取消 signal，受控运行超时会通知宿主。重试前请核实上次执行结果。"
+      ],
+      [
+        "validateParams",
+        "(params, signal) => string | void | Promise<string | void>",
+        "保存参数、单项执行和重试前校验。返回提示或抛出错误会阻止操作并保留输入。"
+      ],
       [
         "name / description",
         "string / string",
@@ -2010,7 +2223,7 @@ const records: Record<string, Documentation> = {
       ],
       [
         "onParamsChange",
-        "(params: Record<string,unknown>) => string | void",
+        "(params, signal) => string | void | Promise<string | void>",
         "待确认时允许修改 JSON 对象。宿主检查字段和值，返回错误提示或更新 params。保存本身不触发授权。"
       ],
       [
@@ -2020,17 +2233,17 @@ const records: Record<string, Documentation> = {
       ],
       [
         "batch / onAuthorize",
-        "readonly ToolAuthorization[] / (ids: string[]) => string | void",
+        "readonly ToolAuthorization[] / (ids: string[], signal: AbortSignal) => string | void | Promise<string | void>",
         "每项含唯一 id 和 name，可传 params 与 risk。待确认状态下先选择，再核对并提交授权范围，返回文字可阻止确认。批量模式替换单项确认。"
       ],
       [
         "onConfirm / onReject",
-        "() => void",
-        "待确认时分别触发执行请求和拒绝请求。仅显示提供了回调的操作。"
+        "(signal: AbortSignal) => unknown",
+        "支持同步或异步确认与拒绝。提交中锁定按钮，返回非空错误文字或抛出错误后可重新操作。"
       ],
       [
         "onCancel / onRetry",
-        "() => void",
+        "(signal: AbortSignal) => unknown",
         "执行时请求停止，失败后请求重试。实际取消操作由调用方完成。"
       ],
       [
@@ -2050,6 +2263,10 @@ const records: Record<string, Documentation> = {
       ]
     ],
     "cases": [
+      [
+        "SecureTool",
+        "异步权限申请"
+      ],
       [
         "ScheduleTool",
         "日程确认"
@@ -2768,6 +2985,21 @@ const records: Record<string, Documentation> = {
     "intro": "按标题、正文与分类检索已授权的资料。键盘定位记录，按相关性排序，将所有命中项作为筛选范围传给其他组件。",
     "props": [
       [
+        "remote",
+        "boolean",
+        "保留传入结果及顺序，跳过本地字面过滤。请求由调用方处理。"
+      ],
+      [
+        "loading / error / onRetry",
+        "boolean / string / (query: string, page: number) => void",
+        "加载时屏蔽旧结果。失败时显示错误信息，重试返回检索词及当前页。"
+      ],
+      [
+        "page / total / onPageChange",
+        "number / number / (page: number, query: string) => void",
+        "远程模式下传入总数和翻页回调后，items 仅提供当前页。页码从 1 开始，换词时由调用方重置。应用筛选仅返回当前页的编号。"
+      ],
+      [
         "items",
         "readonly KnowledgeItem[]",
         "每条传唯一非空 id、标题 title、正文 content，可选分类 category，均为字符串。仅检索传入数据，不调用外部服务。空格分词，全部词都要命中，忽略大小写。"
@@ -2804,6 +3036,10 @@ const records: Record<string, Documentation> = {
       ]
     ],
     "cases": [
+      [
+        "RemoteKnowledge",
+        "远程语义检索"
+      ],
       [
         "KnowledgeDesk",
         "检索客服手册"

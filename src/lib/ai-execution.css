@@ -553,3 +553,24 @@ button.yae-step:focus-visible,
     animation: yae-in var(--yuani-ai-suggest-duration) var(--yuani-ai-ease);
   }
 }
+
+.yae-issue {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  padding: 10px 12px;
+  border-radius: var(--yuani-radius-md);
+  font-size: var(--yuani-text-sm);
+  color: var(--yuani-warning-text);
+  background: color-mix(in srgb, var(--yuani-warning) 9%, var(--yuani-surface));
+  overflow-wrap: anywhere;
+}
+.yae-issue svg { flex: none; margin-top: 2px; }
+.yuani-tool-call[data-pending] .yae-icon { color: var(--yuani-primary); }
+@media (prefers-reduced-motion: no-preference) {
+  .yae-issue { animation: yae-issue-in var(--yuani-duration-base) var(--yuani-ease-out); }
+  @keyframes yae-issue-in {
+    from { opacity: 0; transform: translateY(-3px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+}

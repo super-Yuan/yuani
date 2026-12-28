@@ -1,5 +1,7 @@
-import { useId, useRef, useState, type CSSProperties } from 'react'
+import { useId, useLayoutEffect, useRef, useState, type CSSProperties } from 'react'
 import { Check, ChevronDown, CircleAlert, LoaderCircle, RefreshCw, Wrench, X } from 'lucide-react'
+import { runToolOperation, ToolTimeout } from './aiOperations.ts'
+import { useYuaniLocale } from './localeContext.ts'
 import { Button } from './Elements.tsx'
 
 export type AgentStep = {
@@ -145,8 +147,7 @@ export function AgentSteps({
             )}
             {status === 'error' && (error || onRetry) && (
               <div className="yae-links yae-problem">
-                {error && <span role="alert">{error}</span>}
-                {onRetry && (
+                          {onRetry && (
                   <button
                     type="button"
                     className="yae-link"
@@ -167,20 +168,27 @@ export function AgentSteps({
   )
 }
 
+type ToolResponse = string | void | Promise<string | void>
+type ToolOperation = (signal: AbortSignal) => unknown
+type SubmitTool = (task: ToolOperation, done?: () => void) => Promise<void>
+
 export type ToolCallProps = ExecutionStyle & {
+  timeoutMs?: number
+  onTimeout?: () => void
+  validateParams?: (params: Record<string, unknown>, signal: AbortSignal) => ToolResponse
   name: string
   description?: string
   status: 'confirm' | 'running' | 'done' | 'error' | 'rejected'
   params?: Record<string, unknown>
   result?: string | Record<string, unknown> | readonly unknown[]
   risk?: string
-  onParamsChange?: (params: Record<string, unknown>) => string | void
+  onParamsChange?: (params: Record<string, unknown>, signal: AbortSignal) => ToolResponse
   batch?: readonly ToolAuthorization[]
-  onAuthorize?: (ids: string[]) => string | void
-  onConfirm?: () => void
-  onReject?: () => void
-  onRetry?: () => void
-  onCancel?: () => void
+  onAuthorize?: (ids: string[], signal: AbortSignal) => ToolResponse
+  onConfirm?: ToolOperation
+  onReject?: ToolOperation
+  onRetry?: ToolOperation
+  onCancel?: ToolOperation
   confirmLabel?: string
   defaultExpanded?: boolean
   disabled?: boolean
@@ -200,21 +208,24 @@ function ToolQueue({
   batch,
   disabled,
   onAuthorize,
+  submit,
+  reset,
 }: {
+  submit: SubmitTool
+  reset: () => void
   batch: readonly ToolAuthorization[]
   disabled?: boolean
   onAuthorize?: ToolCallProps['onAuthorize']
 }) {
   const [selected, set] = useState<string[]>([])
   const [checking, check] = useState(false)
-  const [error, fail] = useState('')
   const invalid =
     batch.some((item) => !item.id.trim()) || new Set(batch.map((item) => item.id)).size !== batch.length
   const locked = disabled || invalid || !onAuthorize
   const chosen = batch.filter((item) => selected.includes(item.id))
   function change(next: string[]) {
     set(next)
-    fail('')
+    reset()
   }
   return (
     <div className="yae-queue">
@@ -262,7 +273,7 @@ function ToolQueue({
           </button>
         ))
       )}
-      {error && <span role="alert">{error}</span>}
+
       {onAuthorize && !!batch.length && (
         <div className="yae-actions">
           {checking && (
@@ -272,7 +283,7 @@ function ToolQueue({
               disabled={disabled}
               onClick={() => {
                 check(false)
-                fail('')
+                reset()
               }}
             >
               返回修改
@@ -286,13 +297,11 @@ function ToolQueue({
                 check(true)
                 return
               }
-              const message = onAuthorize(chosen.map((item) => item.id))
-              if (message) {
-                fail(message)
-                return
-              }
-              check(false)
-              change([])
+              const ids = chosen.map(item => item.id)
+              void submit(signal => onAuthorize(ids, signal), () => {
+                check(false)
+                change([])
+              })
             }}
           >
             {checking ? '确认授权' : '核对授权'} · {chosen.length} 项
@@ -312,7 +321,7 @@ function parameterJson(value: unknown) {
 }
 
 export function ToolCall(props: ToolCallProps) {
-  const scope = parameterJson([props.name, props.status, props.params, props.risk, props.batch])
+  const scope = parameterJson([props.name, props.status === 'running' ? 'confirm' : props.status, props.params, props.risk, props.batch])
   return <ToolUnit {...props} key={scope} />
 }
 
@@ -326,13 +335,16 @@ function ToolUnit({
   batch,
   onAuthorize,
   onParamsChange,
+  validateParams,
+  timeoutMs = 0,
+  onTimeout,
   onConfirm,
   onReject,
   onRetry,
   onCancel,
   confirmLabel = '确认执行',
   defaultExpanded = true,
-  disabled,
+  disabled: blocked,
   className,
   style,
   'aria-label': label,
@@ -343,6 +355,67 @@ function ToolUnit({
   const [draft, edit] = useState<string | null>(null)
   const [validation, fail] = useState('')
   const [approved, accept] = useState(false)
+  const { t } = useYuaniLocale()
+  const job = useRef<AbortController | null>(null)
+  const [submitting, lock] = useState(false)
+  const [issue, report] = useState('')
+  const disabled = blocked || submitting
+  const timeout = useRef(onTimeout)
+  useLayoutEffect(() => { timeout.current = onTimeout }, [onTimeout])
+  useLayoutEffect(() => () => {
+    const previous = job.current
+    job.current = null
+    previous?.abort()
+  }, [])
+  // A host may instead switch status to running and finish the operation externally.
+  useLayoutEffect(() => {
+    if (status !== 'running' || submitting || issue || !(timeoutMs > 0) || !Number.isFinite(timeoutMs)) return
+    const timer = setTimeout(() => {
+      report(t('操作超时，请核对执行结果'))
+      timeout.current?.()
+    }, Math.min(timeoutMs, 2147483647))
+    return () => clearTimeout(timer)
+  }, [status, submitting, issue, timeoutMs])
+  async function submit(task: ToolOperation, done?: () => void) {
+    if (job.current || blocked) return
+    const controller = new AbortController()
+    job.current = controller
+    report('')
+    lock(true)
+    try {
+      const message = await runToolOperation(controller, timeoutMs, task)
+      if (job.current !== controller) return
+      if (typeof message === 'string' && message) report(message)
+      else done?.()
+    } catch (error) {
+      if (job.current !== controller) return
+      if (error instanceof ToolTimeout) {
+        report(t('操作超时，请核对执行结果'))
+        timeout.current?.()
+      } else report((error instanceof Error && error.message) || t('操作失败，请重试'))
+    } finally {
+      if (job.current === controller) {
+        job.current = null
+        lock(false)
+      }
+    }
+  }
+  function cancel() {
+    const pendingJob = job.current
+    job.current = null
+    pendingJob?.abort()
+    lock(false)
+    if (onCancel) void submit(onCancel)
+  }
+  function checked(values: Record<string, unknown>, action: ToolOperation): ToolOperation {
+    return async signal => {
+      if (validateParams) {
+        const message = await validateParams(values, signal)
+        if (message || signal.aborted) return message
+      }
+      return action(signal)
+    }
+  }
   function save() {
     let parsed
     try {
@@ -359,14 +432,11 @@ function ToolUnit({
       fail('请输入有效的 JSON 对象，检查字段名称和数值。')
       return
     }
-    const message = onParamsChange?.(parsed)
-    if (message) {
-      fail(message)
-      return
-    }
-    edit(null)
-    fail('')
-    accept(false)
+    void submit(checked(parsed, signal => onParamsChange?.(parsed, signal)), () => {
+      edit(null)
+      fail('')
+      accept(false)
+    })
   }
   const pending = status === 'confirm'
   const busy = status === 'running'
@@ -375,13 +445,15 @@ function ToolUnit({
     <section
       className={['yuani-tool-call', className].filter(Boolean).join(' ')}
       aria-label={label ?? '工具调用 · ' + name}
+      aria-busy={submitting}
+      data-pending={submitting || undefined}
       data-status={status}
-      data-yuani-ai={pending ? 'confirm' : busy ? 'scan' : undefined}
+      data-yuani-ai={submitting || busy ? 'scan' : pending ? 'confirm' : undefined}
       style={style}
     >
       <div className="yae-heading">
         <span className="yae-icon" key={status} aria-hidden="true">
-          {busy ? (
+          {busy || submitting ? (
             <LoaderCircle size={18} className="yae-spin" />
           ) : failed ? (
             <CircleAlert size={18} />
@@ -395,7 +467,7 @@ function ToolUnit({
         </span>
         <strong>{name}</strong>
         <span className="yae-state" role="status">
-          {statuses[status]}
+          {submitting ? t('正在提交') : statuses[status]}
         </span>
       </div>
       {description && <div className="yae-desc">{description}</div>}
@@ -415,6 +487,7 @@ function ToolUnit({
               className="yae-link"
               disabled={disabled}
               onClick={() => {
+                report('')
                 edit(parameterJson(params ?? {}))
                 accept(false)
               }}
@@ -430,6 +503,7 @@ function ToolUnit({
               spellCheck={false}
               value={draft}
               onChange={(e) => {
+                report('')
                 edit(e.currentTarget.value)
                 fail('')
               }}
@@ -441,6 +515,7 @@ function ToolUnit({
                 disabled={disabled}
                 variant="secondary"
                 onClick={() => {
+                  report('')
                   edit(null)
                   fail('')
                 }}
@@ -453,7 +528,7 @@ function ToolUnit({
             </div>
           </div>
         ))}
-      {pending && batch && <ToolQueue batch={batch} onAuthorize={onAuthorize} disabled={disabled} />}
+      {pending && batch && <ToolQueue submit={submit} reset={() => report('')} batch={batch} onAuthorize={onAuthorize} disabled={disabled} />}
       {fields.length > 0 && draft === null && (
         <div className="yae-params">
           <button
@@ -495,12 +570,13 @@ function ToolUnit({
           )}
         </div>
       )}
+      {issue && <div className="yae-issue" role="alert"><CircleAlert size={15} aria-hidden />{issue}</div>}
       {((pending && draft === null && ((onConfirm && !batch) || onReject)) ||
         (busy && onCancel) ||
         (failed && onRetry)) && (
         <div className="yae-actions">
           {pending && onReject && (
-            <Button type="button" variant="secondary" disabled={disabled} onClick={() => onReject()}>
+            <Button type="button" variant="secondary" disabled={disabled} onClick={() => void submit(onReject)}>
               拒绝
             </Button>
           )}
@@ -514,19 +590,19 @@ function ToolUnit({
                   return
                 }
                 accept(false)
-                onConfirm()
+                void submit(checked(params ?? {}, onConfirm))
               }}
             >
-              {risk && approved ? '已知风险，确认执行' : confirmLabel}
+              {risk && approved ? '已知风险，确认执行' : issue && !risk ? '重试' : confirmLabel}
             </Button>
           )}
           {busy && onCancel && (
-            <Button type="button" variant="secondary" disabled={disabled} onClick={() => onCancel()}>
+            <Button type="button" variant="secondary" disabled={blocked} onClick={cancel}>
               停止执行
             </Button>
           )}
           {failed && onRetry && (
-            <Button type="button" disabled={disabled} onClick={() => onRetry()}>
+            <Button type="button" disabled={disabled} onClick={() => void submit(checked(params ?? {}, onRetry))}>
               <RefreshCw size={14} aria-hidden />
               重试
             </Button>

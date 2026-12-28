@@ -20,6 +20,8 @@ import {
   Sparkles,
   Square,
 } from 'lucide-react'
+import { useYuaniLocale } from './localeContext.ts'
+import { streamPrefix } from './aiOperations.ts'
 import { highlight } from './codeHighlight.tsx'
 import { MarkdownView } from './MarkdownView.tsx'
 import { motionQuery, reducedMotion } from './motion.ts'
@@ -409,7 +411,12 @@ function StreamEdit({
   )
 }
 
+export type StreamCheckpoint = { content: string; offset: number; signal: AbortSignal }
 export type StreamTextProps = StreamStyle & {
+  interruption?: 'stopped' | 'error'
+  errorMessage?: string
+  onResume?: (checkpoint: StreamCheckpoint) => void | Promise<void>
+  onStop?: () => void
   content: string
   format?: 'text' | 'markdown'
   streaming?: boolean
@@ -438,6 +445,10 @@ function advance(text: string, offset: number, count: number) {
 
 export function StreamText({
   content,
+  interruption,
+  errorMessage,
+  onResume,
+  onStop,
   format = 'text',
   streaming = false,
   speed = 32,
@@ -455,6 +466,41 @@ export function StreamText({
   'aria-label': label = '流式文本',
 }: StreamTextProps) {
   const host = useRef<HTMLDivElement>(null)
+  const { t } = useYuaniLocale()
+  const job = useRef<AbortController | null>(null)
+  const [resuming, reconnect] = useState(false)
+  const [failure, report] = useState('')
+  useLayoutEffect(() => () => {
+    const previous = job.current
+    job.current = null
+    previous?.abort()
+  }, [])
+  useLayoutEffect(() => { report('') }, [interruption, content])
+  async function resume() {
+    if (!onResume || job.current || disabled || !interruption) return
+    const controller = new AbortController()
+    job.current = controller
+    reconnect(true)
+    report('')
+    try {
+      await onResume({ content, offset: content.length, signal: controller.signal })
+    } catch (error) {
+      if (controller === job.current)
+        report((error instanceof Error && error.message) || t('续接失败，请重试'))
+    } finally {
+      if (controller === job.current) {
+        job.current = null
+        reconnect(false)
+      }
+    }
+  }
+  function stop() {
+    const controller = job.current
+    job.current = null
+    controller?.abort()
+    reconnect(false)
+    onStop?.()
+  }
   const [reduce, setReduced] = useState(false)
   const [local, hold] = useState(defaultPaused)
   const [skip, jump] = useState(false)
@@ -466,7 +512,10 @@ export function StreamText({
   const stopped = (paused ?? local) && !skip
   const visible = content.startsWith(shown) ? shown : ''
   const waiting = visible !== content
-  const busy = waiting || streaming
+  const busy = waiting || (streaming && !interruption)
+  // Keep the completed prefix in a memoized MarkdownView. During a stream only
+  // the unfinished tail needs tokenization. Always parse the final answer as one document.
+  const split = format === 'markdown' && busy && visible.length < 64000 ? streamPrefix(visible) : 0
   const instant = skip || rate === 0 || reduce
   useLayoutEffect(() => {
     const media = window.matchMedia?.(motionQuery)
@@ -522,23 +571,23 @@ export function StreamText({
   }, [playing, rate])
 
   useEffect(() => {
-    if (busy || !content) finished.current = undefined
+    if (interruption || busy || !content) finished.current = undefined
     else if (finished.current !== content) {
       finished.current = content
       onFinish?.(content)
     }
-  }, [busy, content, onFinish])
+  }, [busy, content, onFinish, interruption])
   function pause(value: boolean) {
     if (paused === undefined) hold(value)
     onPausedChange?.(value)
   }
   const description =
-    stopped && busy ? '已暂停' : streaming ? '接收中' : waiting ? '播放中' : content ? '已完成' : '等待文本'
+    interruption ? (interruption === 'error' ? t('连接中断') : t('已停止')) : stopped && busy ? '已暂停' : streaming ? '接收中' : waiting ? '播放中' : content ? '已完成' : '等待文本'
   return (
     <div
       ref={host}
       className={['yuani-stream-text', className].filter(Boolean).join(' ')}
-      data-status={stopped && busy ? 'paused' : busy ? 'streaming' : 'done'}
+      data-status={interruption ?? (stopped && busy ? 'paused' : busy ? 'streaming' : 'done')}
       role="group"
       aria-label={label}
       style={style}
@@ -557,13 +606,28 @@ export function StreamText({
           </span>
         ) : format === 'markdown' && visible ? (
           <div className="ym-reader">
-            <MarkdownView text={visible} renderFormula={renderFormula} renderCode={richCode} />
+            {split > 0 && <MarkdownView key="stable" text={visible.slice(0, split)} renderFormula={renderFormula} renderCode={richCode} />}
+            {split < visible.length && <MarkdownView key="tail" text={visible.slice(split)} renderFormula={renderFormula} renderCode={richCode} />}
           </div>
         ) : (
           <div className="yast-plain">{visible}</div>
         )}
       </div>
-      {onRegenerate && content && !busy && (
+      {interruption && (
+        <div className="yast-recovery" data-error={interruption === 'error' || undefined}>
+          <span role={interruption === 'error' || failure ? 'alert' : 'status'}>
+            {failure || errorMessage || description}
+          </span>
+          {onResume && (
+            <button type="button" className="yast-action" disabled={disabled || resuming}
+              aria-busy={resuming} onClick={resume}>
+              <RefreshCw size={14} aria-hidden />
+              {resuming ? '正在续接' : interruption === 'error' ? '重试并续接' : '继续生成'}
+            </button>
+          )}
+        </div>
+      )}
+      {onRegenerate && content && !busy && !interruption && (
         <StreamEdit
           key={content}
           source={content}
@@ -575,10 +639,15 @@ export function StreamText({
           }}
         />
       )}
-      {controls && (
+      {((controls && (!interruption || waiting)) || (streaming && onStop && !interruption)) && (
         <div className="yast-controls">
-          <span role="status">{description}</span>
-          {busy && !skip && (
+          {!interruption && <span role="status">{description}</span>}
+          {streaming && onStop && !interruption && (
+            <button type="button" className="yast-action" disabled={disabled} onClick={stop}>
+              <Square size={13} aria-hidden />停止生成
+            </button>
+          )}
+          {controls && busy && !skip && (
             <>
               <button
                 type="button"

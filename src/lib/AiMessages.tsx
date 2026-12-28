@@ -1,4 +1,4 @@
-import { useEffect, useId, useState, type CSSProperties, type ReactNode } from 'react'
+import { useEffect, useId, useRef, useState, type CSSProperties, type ReactNode } from 'react'
 import {
   ArrowUpRight,
   BookOpenText,
@@ -9,21 +9,40 @@ import {
   MessageSquareText,
   CircleAlert,
   Copy,
+  Bookmark,
+  Ellipsis,
+  Pencil,
+  Share2,
+  TextSelect,
   RefreshCw,
   Sparkles,
   ThumbsDown,
   ThumbsUp,
 } from 'lucide-react'
+import { versionIndex, answerText, sourceRanges } from './messageModel.ts'
+import { useYuaniLocale } from './localeContext.ts'
 import { MarkdownView } from './MarkdownView.tsx'
 
 export type BubbleStatus = 'loading' | 'streaming' | 'done' | 'error' | 'stopped'
 export type BubbleFeedback = 'up' | 'down' | null
 export type BubbleMedia = { type: 'image' | 'audio' | 'video'; src: string; label: string }
-export type BubbleProps = {
+type MessageVersion = { content: string; media?: readonly BubbleMedia[]; embedded?: ReactNode; format?: 'text' | 'markdown' }
+type AnswerOperations = {
+  onEdit?: (text: string, version: number) => void | Promise<void>
+  onRegenerate?: (part: { start: number; end: number; text: string; version: number }) => void | Promise<void>
+  onShare?: (text: string, version: number) => void | Promise<void>
+  bookmarked?: boolean
+  onBookmarkChange?: (value: boolean, version: number) => void
+  copySelection?: boolean
+  menu?: boolean
+  items?: readonly MessageAction[]
+  onAction?: (id: string) => void
+}
+export type BubbleProps = AnswerOperations & {
   media?: readonly BubbleMedia[]
   allowRemoteMedia?: boolean
   embedded?: ReactNode
-  versions?: readonly string[]
+  versions?: readonly (string | MessageVersion)[]
   version?: number
   onVersionChange?: (index: number) => void
   onFeedbackDetail?: (text: string) => void
@@ -63,9 +82,7 @@ export type MessageActionsProps = Pick<
   | 'feedback'
   | 'onFeedback'
   | 'copyable'
-> & {
-  items?: readonly MessageAction[]
-  onAction?: (id: string) => void
+> & AnswerOperations & {
   disabled?: boolean
   className?: string
   style?: CSSProperties
@@ -73,17 +90,11 @@ export type MessageActionsProps = Pick<
 }
 
 // Keep copy and local feedback scoped to one response, including standalone usage.
-function versionIndex(versions: readonly string[] | undefined, index?: number) {
-  if (!versions?.length) return 0
-  return Number.isFinite(index)
-    ? Math.max(0, Math.min(versions.length - 1, Math.floor(index!)))
-    : versions.length - 1
-}
 export function MessageActions(props: MessageActionsProps) {
   const [choice, pick] = useState<number>()
   const selected = versionIndex(props.versions, props.version ?? choice)
   const busy = props.status === 'loading' || props.status === 'streaming'
-  const text = busy ? props.content : (props.versions?.[selected] ?? props.content)
+  const text = busy ? props.content : answerText(props.versions?.[selected], props.content)
   function select(i: number) {
     if (props.version === undefined) pick(i)
     props.onVersionChange?.(i)
@@ -113,7 +124,7 @@ export function MessageActions(props: MessageActionsProps) {
           </button>
         </div>
       )}
-      <AnswerTools key={busy ? 'busy' : 'result:' + selected + ':' + text} {...props} content={text} />
+      <AnswerTools key={busy ? 'busy' : 'result:' + selected + ':' + text} {...props} content={text} version={selected} />
     </>
   )
 }
@@ -128,11 +139,62 @@ function AnswerTools({
   onFeedbackDetail,
   items = [],
   onAction,
-  disabled,
+  onEdit,
+  onShare,
+  onRegenerate,
+  onBookmarkChange,
+  bookmarked,
+  copySelection,
+  menu,
+  version = 0,
+  disabled: blocked,
   className,
   style,
   'aria-label': label = '消息操作',
 }: MessageActionsProps) {
+  const { t } = useYuaniLocale()
+  const [pending, wait] = useState(false)
+  const [error, warn] = useState(false)
+  const [mode, open] = useState<'edit' | 'part' | 'more'>()
+  const [draft, edit] = useState(content)
+  const [range, selectRange] = useState({ start:0, end:0 })
+  const [saved, bookmark] = useState(false)
+  const pinned = bookmarked ?? saved
+  const disabled = blocked || pending
+  const source = useRef<HTMLTextAreaElement>(null)
+  const trigger = useRef<HTMLButtonElement>(null)
+  const running = useRef(false)
+  function close() {
+    open(undefined)
+    warn(false)
+    trigger.current?.focus({preventScroll:true})
+  }
+  function show(button: HTMLButtonElement, next: 'edit'|'part'|'more') {
+    trigger.current = button
+    toggle(false)
+    edit(content)
+    selectRange({start:0,end:0})
+    warn(false)
+    open(mode === next ? undefined : next)
+  }
+  useEffect(() => {
+    if (mode === 'edit' || mode === 'part') source.current?.focus({preventScroll:true})
+  }, [mode])
+  async function run(action: () => void | Promise<void>) {
+    if (running.current || blocked) return
+    running.current = true
+    wait(true)
+    warn(false)
+    try {
+      await action()
+      close()
+    } catch {
+      warn(true)
+    } finally {
+      running.current = false
+      wait(false)
+    }
+  }
   const [rating, rate] = useState<BubbleFeedback>(null)
   const current = feedback === undefined ? rating : feedback
   const [message, report] = useState('')
@@ -143,12 +205,12 @@ function AnswerTools({
     const timer = window.setTimeout(() => report(''), 2300)
     return () => window.clearTimeout(timer)
   }, [message])
-  async function copy() {
+  async function copy(value = content) {
     try {
-      await navigator.clipboard.writeText(content)
-      report('已复制')
+      await navigator.clipboard.writeText(value)
+      report(t('已复制'))
     } catch {
-      report('无法复制，请手动选择文字')
+      report(t('无法复制，请手动选择文字'))
     }
   }
   function vote(value: BubbleFeedback) {
@@ -160,18 +222,45 @@ function AnswerTools({
   const busy = status === 'loading' || status === 'streaming'
   const canCopy = !busy && copyable && !!content
   const canExplain = status === 'done' && !!onFeedbackDetail && !!content
-  if (!canExplain && !canRate && (!onRetry || busy) && !canCopy && !items.length) return null
+  const enabled = !busy && !!content
+  const canSelect = onRegenerate || copySelection
+  if (!(enabled && (canSelect || onShare || onEdit || onBookmarkChange)) && !canExplain && !canRate && (!onRetry || busy) && !canCopy && !items.length) return null
   return (
     <div
       className={['yuani-message-actions yaim-actions', className].filter(Boolean).join(' ')}
       role="group"
       aria-label={label}
       style={style}
+      onKeyDown={e => {
+        if (mode === 'more' && e.key === 'Escape') {
+          e.stopPropagation()
+          close()
+        }
+      }}
     >
       {canCopy && (
-        <button type="button" title="复制原文" aria-label="复制原文" onClick={copy} disabled={disabled}>
-          {message === '已复制' ? <Check size={15} aria-hidden /> : <Copy size={15} aria-hidden />}
+        <button type="button" title="复制原文" aria-label="复制原文" onClick={() => void copy()} disabled={disabled}>
+          {message === t('已复制') ? <Check size={15} aria-hidden /> : <Copy size={15} aria-hidden />}
         </button>
+      )}
+      {enabled && onEdit && (
+        <button type="button" disabled={disabled} aria-expanded={mode === 'edit'} aria-label="编辑重发" title="编辑重发"
+          onClick={e => show(e.currentTarget, 'edit')}><Pencil size={15} aria-hidden /></button>
+      )}
+      {enabled && canSelect && (
+        <button type="button" disabled={disabled} aria-expanded={mode === 'part'} aria-label="选择片段" title="选择片段"
+          onClick={e => show(e.currentTarget, 'part')}><TextSelect size={15} aria-hidden /></button>
+      )}
+      {enabled && onBookmarkChange && (
+        <button type="button" aria-label="收藏回答" title="收藏回答" aria-pressed={pinned} disabled={disabled}
+          onClick={() => {
+            if (bookmarked === undefined) bookmark(!pinned)
+            onBookmarkChange(!pinned, version)
+          }}><Bookmark size={15} fill={pinned ? 'currentColor' : 'none'} aria-hidden /></button>
+      )}
+      {enabled && onShare && (
+        <button type="button" disabled={disabled} aria-label="分享回答" title="分享回答"
+          onClick={() => void run(() => onShare(content, version))}><Share2 size={15} aria-hidden /></button>
       )}
       {canRate && (
         <>
@@ -203,23 +292,56 @@ function AnswerTools({
           {status === 'error' ? '重试' : '重新生成'}
         </button>
       )}
-      {items.map((item) => (
+      {menu && items.length > 0 && (
+        <button type="button" aria-label="更多消息操作" aria-expanded={mode === 'more'} disabled={disabled}
+          onClick={e=>show(e.currentTarget, 'more')}><Ellipsis size={16} aria-hidden /></button>
+      )}
+      {(!menu || mode === 'more') && items.map((item) => (
         <button
           key={item.id}
           type="button"
           disabled={disabled || item.disabled || !onAction}
           aria-pressed={item.pressed}
-          onClick={() => onAction?.(item.id)}
+          onClick={() => { if (menu) close(); onAction?.(item.id) }}
         >
           {item.label}
         </button>
       ))}
       {canExplain && (
-        <button type="button" aria-expanded={details} disabled={disabled} onClick={() => toggle(!details)}>
+        <button type="button" aria-expanded={details} disabled={disabled} onClick={() => { open(undefined); toggle(!details) }}>
           <MessageSquareText size={14} aria-hidden />
           详细反馈
         </button>
       )}
+      {(mode === 'edit' || mode === 'part') && (
+        <div className="yaim-note yaim-revision" onKeyDown={e => {
+          if (e.key === 'Escape' && !pending) {
+            e.stopPropagation()
+            e.preventDefault()
+            close()
+          }
+        }}>
+          <textarea ref={source} rows={4} aria-label={mode === 'edit' ? '编辑消息' : '选取原文片段'}
+            value={draft} disabled={blocked} readOnly={mode === 'part' || pending}
+            onChange={e => edit(e.target.value)}
+            onSelect={e => selectRange({start:e.currentTarget.selectionStart,end:e.currentTarget.selectionEnd})}
+            onKeyUp={e => selectRange({start:e.currentTarget.selectionStart,end:e.currentTarget.selectionEnd})}
+            onPointerUp={e => selectRange({start:e.currentTarget.selectionStart,end:e.currentTarget.selectionEnd})}
+          />
+          {mode === 'part' && <small>{range.end - range.start || t('请先选择文字')}</small>}
+          <button type="button" disabled={disabled} onClick={close}>取消</button>
+          {mode === 'edit' && onEdit && <button type="button" disabled={disabled || !draft.trim()}
+            onClick={() => void run(() => onEdit(draft, version))}>保存并重发</button>}
+          {mode === 'part' && copySelection && <button type="button" disabled={disabled || range.end <= range.start}
+            onClick={() => void copy(content.slice(range.start,range.end))}>复制片段</button>}
+          {mode === 'part' && onRegenerate && <button type="button" disabled={disabled || range.end <= range.start}
+            onClick={() => void run(() => onRegenerate({ ...range, version, text:content.slice(range.start,range.end) }))}>
+            局部重新生成
+          </button>}
+        </div>
+      )}
+      {pending && <span role="status">正在提交…</span>}
+      {error && <span role="alert">操作失败，请重试</span>}
       {canExplain && details && (
         <div
           className="yaim-note"
@@ -250,7 +372,7 @@ function AnswerTools({
               onFeedbackDetail?.(reason.trim())
               note('')
               toggle(false)
-              report('已提交反馈')
+              report(t('已提交反馈'))
             }}
           >
             提交反馈
@@ -307,8 +429,8 @@ function MediaPart({ item, allowRemote }: { item: BubbleMedia; allowRemote?: boo
   )
 }
 export function Bubble({
-  media,
-  embedded,
+  media: initialMedia,
+  embedded: initialEmbedded,
   allowRemoteMedia,
   versions,
   version,
@@ -318,16 +440,22 @@ export function Bubble({
   content,
   name,
   status = 'done',
-  format = 'text',
+  format: initialFormat = 'text',
   copyable = role === 'assistant',
   onRetry,
   feedback,
   onFeedback,
+  ...operations
 }: BubbleProps) {
   const busy = status === 'loading' || status === 'streaming'
   const [current, pick] = useState<number>()
   const index = versionIndex(versions, version ?? current)
-  const text = busy ? content : (versions?.[index] ?? content)
+  const active = busy ? undefined : versions?.[index]
+  const part = typeof active === 'object' ? active : undefined
+  const text = answerText(active, content)
+  const media = part?.media ?? initialMedia
+  const embedded = part && 'embedded' in part ? part.embedded : initialEmbedded
+  const format = part?.format ?? initialFormat
   const author = name ?? (role === 'user' ? '我' : role === 'system' ? '系统' : 'AI 助手')
   return (
     <article className="yuani-bubble" data-author={role} data-status={status} aria-label={author}>
@@ -363,15 +491,16 @@ export function Bubble({
           ))}
       </div>
       {!!media?.length && (
-        <div className="yaim-media">
+        <div className="yaim-media" key={"media"+index}>
           {media.map((item, i) => (
             <MediaPart item={item} key={i + ':' + item.src} allowRemote={allowRemoteMedia} />
           ))}
         </div>
       )}
-      {embedded != null && <div className="yaim-embedded">{embedded}</div>}
+      {embedded != null && <div className="yaim-embedded" key={"embed"+index}>{embedded}</div>}
       {!busy && (
         <MessageActions
+          {...operations}
           versions={versions}
           version={index}
           onVersionChange={(i) => {
@@ -394,12 +523,15 @@ export function Bubble({
 export type SourceItem = {
   id: string
   title: string
+  reference?: number
+  ranges?: readonly {start:number;end:number}[]
   excerpt?: string
   content?: string
   page?: number
   url?: string
 }
 export type SourcesProps = {
+  onRangeLocate?: (id: string, start: number, end: number) => void
   mode?: 'list' | 'inline'
   text?: string
   onLocate?: (id: string, page: number) => void
@@ -421,30 +553,55 @@ function webLink(url?: string) {
   }
 }
 
-function sourceBody(item: SourceItem, onLocate?: SourcesProps['onLocate']) {
+function SourceBody({item,onLocate,onRangeLocate}: Pick<SourcesProps,'onLocate'|'onRangeLocate'> & {item:SourceItem}) {
+  const [index, move] = useState(0)
+  const original = useRef<HTMLDivElement>(null)
   const { content, excerpt, page, id } = item
   const link = webLink(item.url)
   const number = page && Number.isSafeInteger(page) && page > 0 ? page : undefined
-  const at = content && excerpt ? content.indexOf(excerpt) : -1
+  const ranges = sourceRanges(content ?? '', excerpt, item.ranges)
+  const current = Math.min(index, ranges.length - 1)
+  function focus(i:number) {
+    if (!ranges[i]) return
+    move(i)
+    const el = original.current
+    const mark = el?.querySelectorAll('mark')[i]
+    if (el && mark) el.scrollTop = mark.offsetTop - el.clientHeight / 2 + mark.offsetHeight / 2
+    onRangeLocate?.(id, ranges[i].start, ranges[i].end)
+  }
   if (link && number) link.hash = 'page=' + number
   return (
     <div className="yaim-excerpt">
       {content ? (
-        <div className="yaim-original">
-          {excerpt && at >= 0 ? (
-            <>
-              {content.slice(0, at)}
-              <mark>{excerpt}</mark>
-              {content.slice(at + excerpt.length)}
-            </>
-          ) : (
-            content
-          )}
+        <div className="yaim-original" ref={original}>
+          {ranges.map(({start,end}, i) => (
+            <span key={start}>
+              {content.slice(i ? ranges[i-1].end : 0, start)}
+              <mark aria-current={i === current ? 'true' : undefined}>{content.slice(start,end)}</mark>
+            </span>
+          ))}
+          {content.slice(ranges.at(-1)?.end ?? 0)}
         </div>
       ) : (
         excerpt && <div>{excerpt}</div>
       )}
-      {content && excerpt && at < 0 && <small>原文未匹配摘录 · {excerpt}</small>}
+      {ranges.length > 0 && (ranges.length > 1 || onRangeLocate) && (
+        <div className="yaim-hits">
+          {ranges.length > 1 && (
+            <>
+              <button type="button" aria-label="上一处摘录" disabled={current === 0} onClick={() => focus(current-1)}>
+                <ChevronLeft size={14} aria-hidden />
+              </button>
+              <span role="status">{current+1} / {ranges.length}</span>
+              <button type="button" aria-label="下一处摘录" disabled={current === ranges.length-1} onClick={() => focus(current+1)}>
+                <ChevronRight size={14} aria-hidden />
+              </button>
+            </>
+          )}
+          {onRangeLocate && <button type="button" onClick={() => focus(current)}>定位片段</button>}
+        </div>
+      )}
+      {content && excerpt && !ranges.length && <small>原文未匹配摘录 · {excerpt}</small>}
       {number &&
         (onLocate ? (
           <button className="yaim-locate" type="button" onClick={() => onLocate(id, number)}>
@@ -466,6 +623,7 @@ export function Sources({
   mode = 'list',
   text,
   onLocate,
+  onRangeLocate,
   items,
   title = '引用来源',
   selectedId,
@@ -481,24 +639,37 @@ export function Sources({
     collapse(open ? item.id : undefined)
     onSelect?.(item.id)
   }
+  const reserved = new Set(items.map(item => item.reference).filter((n):n is number => !!n && Number.isSafeInteger(n) && n>0))
+  const references = new Map<number,SourceItem>()
+  let cursor = 1
+  const numbers = items.map(item => {
+    const n = item.reference
+    if (n && reserved.has(n) && !references.has(n)) {
+      references.set(n, item)
+      return n
+    }
+    while (reserved.has(cursor)) cursor++
+    references.set(cursor,item)
+    return cursor++
+  })
   if (mode === 'inline') {
     const current = items.find((item) => item.id === selected && collapsed !== item.id)
-    const parts = text ? text.split(/(\[\d+\])/g) : items.map((_, i) => '[' + (i + 1) + ']')
+    const parts = text ? text.split(/(\[\d+\])/g) : numbers.map(n => '[' + n + ']')
     return (
       <section className="yuani-sources yaim-inline" aria-label={title}>
         {!items.length && <small>暂无引用来源</small>}
         <div>
           {parts.map((part, i) => {
             const match = part.match(/^\[(\d+)\]$/)
-            const item = match && items[Number(match[1]) - 1]
+            const item = match && references.get(Number(match[1]))
             if (!item) return part
             return (
               <button
                 type="button"
                 key={i}
-                aria-expanded={item === current}
+                aria-expanded={item.id === current?.id}
                 aria-label={part + ' ' + item.title}
-                onClick={() => activate(item, item === current)}
+                onClick={() => activate(item, item.id === current?.id)}
               >
                 {part}
               </button>
@@ -508,7 +679,7 @@ export function Sources({
         {current && (
           <div className="yaim-inline-body" key={current.id}>
             <b>{current.title}</b>
-            {sourceBody(current, onLocate)}
+            <SourceBody item={current} onLocate={onLocate} onRangeLocate={onRangeLocate} />
           </div>
         )}
       </section>
@@ -538,13 +709,13 @@ export function Sources({
               aria-pressed={active}
               onClick={() => activate(item, open)}
             >
-              <span className="yaim-number">{index + 1}</span>
+              <span className="yaim-number">{numbers[index]}</span>
               <span>{item.title}</span>
               {details && <ChevronDown size={16} aria-hidden />}
             </button>
             {details && (
               <div className="yaim-details" id={id} aria-hidden={!open} inert={!open}>
-                <div>{sourceBody(item, onLocate)}</div>
+                <div><SourceBody item={item} onLocate={onLocate} onRangeLocate={onRangeLocate} /></div>
               </div>
             )}
           </div>

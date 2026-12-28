@@ -132,7 +132,7 @@
 .yast-plain {
   white-space: pre-wrap;
 }
-.yuani-stream-text[data-status='streaming'] :is(.yast-plain, .yuani-prose > p:last-child)::after {
+.yuani-stream-text[data-status='streaming'] :is(.yast-plain, .yuani-prose:last-child > p:last-child)::after {
   content: '';
   display: inline-block;
   background: var(--yuani-primary);
@@ -234,7 +234,7 @@
   .yuani-stream-text[data-status='streaming'] .yast-wait i:nth-child(3) {
     animation-delay: calc(var(--yuani-ai-scan-duration) / 4);
   }
-  .yuani-stream-text[data-status='streaming'] :is(.yast-plain, .yuani-prose > p:last-child)::after {
+  .yuani-stream-text[data-status='streaming'] :is(.yast-plain, .yuani-prose:last-child > p:last-child)::after {
     animation: yast-blink var(--yuani-ai-scan-duration) ease-in-out 4 alternate;
   }
   @keyframes yast-arrive {
@@ -434,4 +434,25 @@
       transform: none;
     }
   }
+}
+
+.yast-output .yuani-prose + .yuani-prose { margin-block-start: 0.9em; }
+.yast-recovery {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 12px;
+  margin-block-start: 12px;
+  background: var(--yuani-primary-soft);
+  border-radius: var(--yuani-radius-md);
+  font-size: var(--yuani-text-sm);
+}
+.yast-recovery[data-error] { background: color-mix(in srgb, var(--yuani-warning) 10%, var(--yuani-surface)); }
+.yast-recovery > span { flex: 1 1 120px; min-width: 0; overflow-wrap: anywhere; }
+.yast-recovery > button { background: var(--yuani-surface); }
+@media (prefers-reduced-motion: no-preference) {
+  .yast-recovery { animation: yast-extend var(--yuani-duration-base) var(--yuani-ease-out); }
+  .yast-recovery [aria-busy='true'] svg { animation: yast-reconnect 1s linear infinite; }
+  @keyframes yast-reconnect { to { transform: rotate(1turn); } }
 }

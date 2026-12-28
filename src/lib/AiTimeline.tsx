@@ -1,6 +1,7 @@
 import { useMemo, useLayoutEffect, useRef, useState, type CSSProperties } from 'react'
 import { ArrowDown, Check, ChevronUp, CornerDownRight, MessagesSquare } from 'lucide-react'
 import { Bubble, type BubbleProps } from './AiMessages.tsx'
+import { branchPath, searchVersions, versionIndex } from './messageModel.ts'
 import { reducedMotion } from './motion.ts'
 
 export type MessageItem = BubbleProps & { id: string; group?: string; branch?: string }
@@ -9,6 +10,9 @@ export type MessageListProps = {
   virtual?: boolean
   searchable?: boolean
   branch?: string
+  branchParents?: Readonly<Record<string,string>>
+  positionKey?: string
+  onUnreadChange?: (count: number) => void
   onBranchChange?: (branch: string) => void
   height?: number
   follow?: boolean
@@ -32,6 +36,8 @@ type Snapshot = {
   status?: string
   selected?: string
   follow: boolean
+  branch?: string
+  cursor: string
 }
 
 function lowerBound(positions: number[], offset: number) {
@@ -49,6 +55,9 @@ export function MessageList({
   items: messages,
   virtual = false,
   branch,
+  branchParents,
+  positionKey,
+  onUnreadChange,
   onBranchChange,
   searchable,
   height = 360,
@@ -70,7 +79,12 @@ export function MessageList({
   const pinned = useRef(true)
   const [chosen, choose] = useState(defaultSelectedId)
   const [away, markAway] = useState(false)
-  const [unseen, markNew] = useState(false)
+  const [unread, updateUnread] = useState(0)
+  const [versions, selectVersions] = useState(new Map<string,number>())
+  const positionsByBranch = useRef(new Map<string,number>())
+  const notify = useRef(onUnreadChange)
+  notify.current = onUnreadChange
+  useLayoutEffect(() => { notify.current?.(unread) }, [unread])
   const selected = selectedId ?? chosen
   const [localBranch, chooseBranch] = useState('')
   const choices = useMemo(
@@ -79,20 +93,36 @@ export function MessageList({
   )
   const selectedBranch = selectedId && messages.find((item) => item.id === selectedId)?.branch
   const current = branch ?? (choices.includes(localBranch) ? localBranch : selectedBranch || choices[0])
-  const items = useMemo(
-    () => (!choices.length ? messages : messages.filter((item) => !item.branch || item.branch === current)),
-    [messages, choices, current],
-  )
+  const paths = useMemo(() => {
+    if (!branchParents) return choices.map(name=>[name])
+    const order = new Map<string,string[]>()
+    for (const name of choices) {
+      const path = branchPath(name,branchParents).filter(at=>choices.includes(at))
+      for(let i=0;i<path.length;i++) if (!order.has(path[i])) order.set(path[i], path.slice(0,i+1))
+    }
+    const positions = new Map([...order.keys()].map((name,index)=>[name,index]))
+    return [...order.values()].sort((a,b)=>{
+      for(let i=0;i<Math.min(a.length,b.length);i++) {
+        if(a[i]!==b[i]) return positions.get(a[i])! - positions.get(b[i])!
+      }
+      return a.length-b.length
+    })
+  }, [choices, branchParents])
+  const items = useMemo(() => {
+    if (!choices.length) return messages
+    const lineage = new Set(branchPath(current, branchParents))
+    return messages.filter(item => !item.branch || lineage.has(item.branch))
+  }, [messages, choices, current, branchParents])
+  const scrollKey = JSON.stringify(['yuani.timeline',positionKey,current])
   const [query, find] = useState('')
   const [located, locate] = useState('')
-  const matches = query.trim()
-    ? items.filter((item) =>
-        [item.content, item.name, item.group, item.id].some((text) =>
-          text?.toLowerCase().includes(query.trim().toLowerCase()),
-        ),
-      )
-    : []
-  const hit = matches.findIndex((item) => item.id === located)
+  const matches = useMemo(() => searchVersions(items,query,versions), [items, query, versions])
+  const [matchVersion, matchAt] = useState<number>()
+  const hit = matches.findIndex(item => item.id===located && item.version===matchVersion)
+  function changeVersion(item:MessageItem, version:number) {
+    if (item.version === undefined) selectVersions(prev=>new Map(prev).set(item.id,version))
+    item.onVersionChange?.(version)
+  }
   function go(direction: number) {
     if (!matches.length) return
     const next =
@@ -103,6 +133,12 @@ export function MessageList({
             : 0
           : (hit + matches.length + direction) % matches.length
       ]
+    const item = items.find(row=>row.id===next.id)
+    if (item && next.version !== undefined &&
+      next.version !== versionIndex(item.versions, item.version ?? versions.get(item.id))) {
+      changeVersion(item,next.version)
+    }
+    matchAt(next.version)
     locate(next.id)
     if (selectedId === undefined) choose(next.id)
     onSelect?.(next.id)
@@ -165,17 +201,38 @@ export function MessageList({
     const bottom = view.scrollHeight - view.scrollTop - view.clientHeight < 16
     pinned.current = bottom
     markAway(!bottom)
-    if (bottom) markNew(false)
+    if (bottom) updateUnread(0)
+    if (previous.current?.branch === scrollKey) {
+      positionsByBranch.current.set(scrollKey,view.scrollTop)
+      if (positionKey) {
+        try { sessionStorage.setItem(scrollKey, String(view.scrollTop)) } catch { /* Session storage may be unavailable. */ }
+      }
+    }
   }
 
   useLayoutEffect(() => {
     const view = viewport.current
     const list = stack.current
     if (!view || !list) return
-    const before = previous.current
+    const old = previous.current
+    const before = old?.branch === scrollKey ? old : null
+    let savedTop: number | undefined
+    if (!before) {
+      updateUnread(0)
+      savedTop = positionsByBranch.current.get(scrollKey)
+      if (positionKey && savedTop === undefined) {
+        try {
+          const raw = sessionStorage.getItem(scrollKey)
+          if (raw !== null && Number.isFinite(Number(raw))) savedTop = Math.max(0,Number(raw))
+        } catch { /* Fall back to the in-memory scroll position. */ }
+      }
+      pinned.current = true
+    }
     const first = items[0]?.id
     const tail = items[items.length - 1]
     const active = selected === undefined ? -1 : items.findIndex((item) => item.id === selected)
+    const cursor = JSON.stringify([located,matchVersion])
+    const moving = before?.selected !== selected || (!!located && located === selected && cursor !== before?.cursor)
     const row = list.children[active] as HTMLElement | undefined
     const oldIndex =
       before?.first !== undefined && before.first !== first
@@ -183,11 +240,13 @@ export function MessageList({
         : -1
     const changed =
       tail && (before?.last !== tail.id || before?.content !== tail.content || before?.status !== tail.status)
-    if (virtual) {
+    if (savedTop !== undefined && (active < 0 || old?.selected === selected)) {
+      view.scrollTop = savedTop
+    } else if (virtual) {
       const modified = lastHeights.current !== revision
       const saved = anchor.current
       const target = saved && modified ? items.findIndex((item) => item.id === saved.id) : -1
-      if (active >= 0 && before?.selected !== selected) {
+      if (active >= 0 && moving) {
         view.scrollTop = list.offsetTop + positions[active]
         pinned.current = false
       } else if (before && oldIndex > 0) {
@@ -197,9 +256,8 @@ export function MessageList({
       } else if (modified && target >= 0 && saved) {
         view.scrollTop = positions[target] + saved.delta
       }
-      if (before && changed && !pinned.current) markNew(true)
       lastHeights.current = revision
-    } else if (row && before?.selected !== selected) {
+    } else if (row && moving) {
       const top = list.offsetTop + row.offsetTop
       const bottom = top + row.offsetHeight
       if (top < view.scrollTop || row.offsetHeight > view.clientHeight) view.scrollTop = top
@@ -210,10 +268,16 @@ export function MessageList({
       view.scrollTop += list.offsetTop + anchor.offsetTop - before.offset
     } else if (follow && (pinned.current || !before?.follow)) {
       view.scrollTop = view.scrollHeight
-    } else if (before && changed) {
-      markNew(true)
+    } else if (!before) {
+      view.scrollTop = 0
+    }
+    if (before && changed && !pinned.current) {
+      const last = items.findIndex(row => row.id === before.last)
+      if (last >= 0) updateUnread(n => Math.max(1,n + items.length - last - 1))
     }
     previous.current = {
+      cursor,
+      branch:scrollKey,
       first,
       offset:
         list.offsetTop + (virtual ? 0 : ((list.firstElementChild as HTMLElement | null)?.offsetTop ?? 0)),
@@ -224,7 +288,7 @@ export function MessageList({
       follow,
     }
     measure()
-  }, [items, selected, follow, height, loading, onLoadMore, virtual, revision])
+  }, [items, selected, follow, height, loading, onLoadMore, virtual, revision, scrollKey, located, matchVersion])
 
   useLayoutEffect(() => {
     const view = viewport.current
@@ -251,11 +315,15 @@ export function MessageList({
   return (
     <div className={['yuani-message-list', className].filter(Boolean).join(' ')} style={style}>
       {choices.length > 0 && (
-        <div role="group" aria-label="对话分支" className="yait-branches">
-          {choices.map((name) => (
+        <div role="group" aria-label="对话分支" className="yait-branches" data-tree={branchParents ? true : undefined}>
+          {paths.map((path) => {
+            const name = path[path.length-1]
+            return (
             <button
               type="button"
               key={name}
+              style={branchParents ? {marginInlineStart:Math.min(5,path.length-1)*16} : undefined}
+              aria-label={path.join(' / ')}
               aria-pressed={name === current}
               onClick={() => {
                 if (branch === undefined) chooseBranch(name)
@@ -263,9 +331,10 @@ export function MessageList({
                 locate('')
               }}
             >
+              {path.length>1 && <CornerDownRight size={14} aria-hidden />}
               {name}
             </button>
-          ))}
+          )})}
         </div>
       )}
       {searchable && (
@@ -343,7 +412,13 @@ export function MessageList({
                 {item.group && item.group !== items[index - 1]?.group && (
                   <div className="yait-group">{item.group}</div>
                 )}
-                <Bubble {...item} />
+                <Bubble {...item}
+                  version={item.version ?? versions.get(id)}
+                  onVersionChange={i => {
+                    changeVersion(items[index],i)
+                    if (id === located) matchAt(i)
+                  }}
+                />
                 {onSelect && (
                   <button
                     type="button"
@@ -369,9 +444,9 @@ export function MessageList({
         </ol>
       </div>
       {away && (
-        <button type="button" className="yait-latest" data-unseen={unseen} onClick={jump}>
+        <button type="button" className="yait-latest" data-unseen={unread > 0} onClick={jump}>
           <ArrowDown size={15} aria-hidden />
-          <span aria-live="polite">{unseen ? '有新消息' : '回到底部'}</span>
+          <span aria-live="polite">{unread ? '有新消息' : '回到底部'}{unread>0 && <b className="yait-unread">{unread}</b>}</span>
         </button>
       )}
     </div>

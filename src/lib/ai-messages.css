@@ -507,3 +507,58 @@
     box-shadow: inset 0 0 transparent;
   }
 }
+
+.yaim-revision small { margin-inline-end:auto; color:var(--yuani-muted); }
+.yaim-revision textarea { line-height:1.65; }
+.yaim-actions button[aria-expanded='true'],
+.yaim-actions button[aria-expanded='true'] ~ button[aria-pressed] {
+  color:var(--yuani-primary);
+  background:var(--yuani-primary-soft);
+}
+.yaim-actions [role='alert'] { color:var(--yuani-danger-text); }
+.yaim-hits {
+  display:flex;
+  align-items:center;
+  flex-wrap:wrap;
+  gap:var(--yuani-space-2);
+  color:var(--yuani-muted);
+  font-variant-numeric:tabular-nums;
+}
+.yaim-hits button {
+  min-width:32px;
+  min-height:32px;
+  justify-content:center;
+  border-radius:var(--yuani-radius-md);
+}
+.yaim-hits button:hover:enabled {
+  background:var(--yuani-primary-soft);
+  color:var(--yuani-primary);
+}
+.yaim-hits button:disabled { opacity:.45;cursor:not-allowed; }
+.yaim-original {
+  position:relative;
+  max-height:18em;
+  overflow:auto;
+  scrollbar-width:thin;
+  scrollbar-color:var(--yuani-control-border) transparent;
+}
+.yaim-original mark[aria-current] {
+  color:var(--yuani-on-primary);
+  background:var(--yuani-primary);
+}
+@media (pointer:coarse) {
+  .yaim-hits button { min-width:44px;min-height:44px; }
+}
+@media (prefers-reduced-motion:no-preference) {
+  .yaim-original { scroll-behavior:smooth; }
+  .yaim-original mark {
+    transition: color var(--yuani-duration-fast), background-color var(--yuani-duration-base);
+  }
+  .yaim-actions button[aria-expanded=true] ~ button,
+  .yuani-bubble .yaim-text {
+    animation: yaim-enter var(--yuani-duration-base) var(--yuani-ai-ease);
+  }
+  .yaim-actions [role=alert] {
+    animation: yaim-enter var(--yuani-duration-fast) var(--yuani-ease-out);
+  }
+}
