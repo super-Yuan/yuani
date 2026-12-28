@@ -2,7 +2,7 @@
 
 > MIT components for React 19 and Vue 3.5. Each framework package includes standard UI, AI UI, styles and motion.
 
-- [Quick start](https://github.com/super-Yuan/yuani#安装)
+- [Quick start](https://ui.disshi.com/#docs/quick-start)
 - [Source and usage](https://github.com/super-Yuan/yuani)
 - [Release archives and standalone CSS](https://github.com/super-Yuan/yuani/releases/latest)
 

@@ -10,7 +10,7 @@ const end = '<!-- /yuani:website -->'
 let links = ''
 if (base) {
   const link = (label, path) => '[' + label + '](' + new URL(path, base).href + ')'
-  links = link('官网', '#home') + ' · ' + link('快速开始', '#docs/quick-start') + ' · ' + link('组件文档', '#docs') + '\n'
+  links = link('官网', '') + ' · ' + link('快速开始', '#docs/quick-start') + ' · ' + link('组件文档', '#docs') + '\n'
 }
 const file = readFileSync(path('README.md'), 'utf8').replaceAll('\r\n', '\n')
 const from = file.indexOf(start)

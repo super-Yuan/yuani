@@ -9,7 +9,7 @@ const state = { spacing: '分层', options: ['合拢', '分层', '展开'], moti
 
 $('#version').textContent = 'v' + __VERSION__
 if (__WEBSITE__) {
-  $('#website').href = new URL('#home', __WEBSITE__).href
+  $('#website').href = __WEBSITE__
   $('#website').hidden = false
 }
 // Only the bundled illustration is inline, so its layers can move independently.
